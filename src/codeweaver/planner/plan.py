@@ -199,19 +199,20 @@ def build_plan(
 ) -> MigrationPlan:
     """Build the plan for migrating *modules*, ordered by the dependency graph."""
     by_name = {module.name: module for module in modules}
-    unsupported_per_module = {
-        name: sum(1 for node in walk(module) if isinstance(node, IRUnsupported))
-        for name, module in by_name.items()
-    }
+    gaps: list[IRUnsupported] = []
+    unsupported_per_module: dict[str, int] = {}
+    for module in modules:
+        start = len(gaps)
+        gaps.extend(node for node in walk(module) if isinstance(node, IRUnsupported))
+        unsupported_per_module[module.name] = len(gaps) - start
     unresolved_per_module: Counter[str] = Counter()
-    unresolved_names: list[str] = []
+    unresolved_names: set[str] = set()
     for edge in graph.edges:
         if edge.resolved or edge.kind is not EdgeKind.IMPORT:
             continue
         unresolved_per_module[graph.module_of(edge.source)] += 1
         label = graph.nodes[edge.target].label if edge.target in graph.nodes else edge.target
-        if label not in unresolved_names:
-            unresolved_names.append(label)
+        unresolved_names.add(label)
 
     groups: list[PlannedGroup] = []
     for group in topological_groups(graph.module_adjacency()):
@@ -259,7 +260,7 @@ def build_plan(
         target_language=target_language,
         support_level=support_level,
         groups=groups,
-        unsupported=collect_unsupported(modules),
+        unsupported=group_unsupported(gaps),
         unresolved_imports=sorted(unresolved_names),
         required_toolchains=required_toolchains,
         missing_toolchains=missing_toolchains,
