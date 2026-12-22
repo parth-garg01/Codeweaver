@@ -242,7 +242,11 @@ def emit_expression(node: IRNode | None, ctx: CContext, expected: IRType | None 
     handler = _HANDLERS.get(type(node))
     if handler is None:
         return _unsupported(ctx, node.kind, "no C mapping for this expression", node)
-    return handler(node, ctx, expected)
+    result = handler(node, ctx, expected)
+    if node.meta.get("wrap32"):
+        # Both operands fit int32, so even their product plus the bias fits int64.
+        return Emitted(f"((((({result.text}) + 2147483648LL) & 4294967295LL) - 2147483648LL))")
+    return result
 
 
 def _truthy(node: IRNode | None, ctx: CContext) -> Emitted:

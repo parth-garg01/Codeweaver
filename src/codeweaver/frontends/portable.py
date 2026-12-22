@@ -13,6 +13,8 @@ from dataclasses import dataclass
 
 from codeweaver.diagnostics import DiagnosticBag, SourceSpan
 from codeweaver.frontends.python import ParseResult, parse_source
+from codeweaver.ir.base import walk
+from codeweaver.ir.expressions import IRBinary, IRUnary
 
 EXTENSIONS = {
     "c": (".c",),
@@ -210,7 +212,12 @@ class _Parser:
                     raise ValueError("expected assignment to a local integer")
                 op = self.token
                 self.expect(op)
-                self.lines.append(f"{indent}{name} {op} {self.expression()}")
+                rhs = self.expression()
+                if self.language == "java" and op != "=":
+                    # Lower compound updates before attaching arithmetic semantics.
+                    rhs = f"{name} {op[0]} ({rhs})"
+                    op = "="
+                self.lines.append(f"{indent}{name} {op} {rhs}")
             self.expect(";")
         return returns
 
@@ -282,4 +289,9 @@ class PortableFrontend:
         if result.module:
             result.module.source_language = self.language
             result.module.meta["portablePython"] = normalized
+            if self.language == "java":
+                result.module.meta["integerSemantics"] = "wrap32"
+                for node in walk(result.module):
+                    if isinstance(node, IRBinary | IRUnary):
+                        node.meta["wrap32"] = True
         return result

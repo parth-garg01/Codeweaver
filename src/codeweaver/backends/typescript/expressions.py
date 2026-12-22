@@ -131,7 +131,15 @@ def emit_expression(node: IRNode | None, ctx: EmitContext) -> Emitted:
             hint="the expression is emitted as a marker",
         )
         return Emitted(f"/* unmapped {node.kind} */ undefined")
-    return handler(node, ctx)
+    if node.meta.get("wrap32"):
+        if isinstance(node, IRBinary) and node.op is BinaryOp.MUL:
+            left = emit_expression(node.left, ctx).text
+            right = emit_expression(node.right, ctx).text
+            return Emitted(f"globalThis.Math.imul({left}, {right})", _MEMBER)
+    emitted = handler(node, ctx)
+    if node.meta.get("wrap32"):
+        return Emitted(f"(({emitted.text}) | 0)")
+    return emitted
 
 
 def _literal(node: IRLiteral, ctx: EmitContext) -> Emitted:

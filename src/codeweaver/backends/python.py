@@ -1,10 +1,24 @@
 """Python output for the portable function grammar."""
 
+import ast
 from pathlib import PurePosixPath
 from typing import Any
 
 from codeweaver.backends.common.files import GeneratedFile
 from codeweaver.ir.declarations import IRModule
+
+
+class _Wrap32(ast.NodeTransformer):
+    """Truncate after every Java arithmetic operation, including nested ones."""
+
+    def _wrap(self, node: ast.expr) -> ast.expr:
+        self.generic_visit(node)
+        biased = ast.BinOp(node, ast.Add(), ast.Constant(1 << 31))
+        low = ast.BinOp(biased, ast.BitAnd(), ast.Constant((1 << 32) - 1))
+        return ast.BinOp(low, ast.Sub(), ast.Constant(1 << 31))
+
+    visit_BinOp = _wrap
+    visit_UnaryOp = _wrap
 
 
 class PythonBackend:
@@ -20,10 +34,13 @@ class PythonBackend:
         return None
 
     def generate_module(self, module: IRModule) -> GeneratedFile:
+        text = module.meta["portablePython"]
+        if module.meta.get("integerSemantics") == "wrap32":
+            text = ast.unparse(_Wrap32().visit(ast.parse(text))) + "\n"
         return GeneratedFile(
             path=str(PurePosixPath(module.path).with_suffix(".py")),
             source_path=module.path,
-            contents=module.meta["portablePython"],
+            contents=text,
         )
 
     def generate_files(
