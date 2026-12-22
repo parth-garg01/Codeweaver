@@ -1,0 +1,267 @@
+"""Opt-in execution of trusted single-file integer libraries, in temporary copies."""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from statistics import median
+
+from codeweaver.errors import CodeWeaverError
+from codeweaver.evidence import MANIFEST, digest, encode, inspect_manifest
+from codeweaver.sync import atomic_write, safe_file
+from codeweaver.validation import ExecutionPolicy
+
+# A fresh parent for each measurement isolates the child peak from earlier compilers.
+_MEASURE = """
+import json, resource, subprocess, sys, time
+start = time.perf_counter_ns()
+p = subprocess.run(sys.argv[2:], timeout=float(sys.argv[1]), stdout=subprocess.PIPE,
+                   stderr=subprocess.PIPE, check=False)
+elapsed = time.perf_counter_ns() - start
+peak = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+print(json.dumps([p.returncode, elapsed, peak if sys.platform == 'darwin' else peak * 1024,
+                  p.stdout[:65536].decode(), p.stderr[:2048].decode(errors='replace')]))
+"""
+
+
+def check_cases(function: str, cases: list[list[int]]) -> None:
+    if not isinstance(function, str) or not re.fullmatch("[a-zA-Z_][a-zA-Z_0-9]*", function):
+        raise CodeWeaverError("provide a simple function name")
+    if not isinstance(cases, list) or not 1 <= len(cases) <= 256:
+        raise CodeWeaverError("provide 1 to 256 argument lists")
+    for row in cases:
+        if (
+            not isinstance(row, list)
+            or len(row) > 12
+            or len(row) != len(cases[0])
+            or any(type(v) is not int or not -(2**31) <= v < 2**31 for v in row)
+        ):
+            raise CodeWeaverError(
+                "cases require equal-length arrays of up to 12 signed int32 values"
+            )
+
+
+def _command(args: list[str], cwd: Path, timeout: float) -> str:
+    try:
+        proc = subprocess.run(args, cwd=cwd, timeout=timeout, capture_output=True, text=True)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise CodeWeaverError(f"cannot run {args[0]}: {exc}") from exc
+    if proc.returncode:
+        raise CodeWeaverError(f"{args[0]} failed: {(proc.stderr or proc.stdout)[:1500]}")
+    return proc.stdout
+
+
+def _driver(
+    folder: Path,
+    files: list[str],
+    language: str,
+    function: str,
+    cases: list[list[int]],
+    generated: bool,
+    timeout: float,
+) -> list[str]:
+    suffixes = {
+        "python": (".py",),
+        "c": (".c",),
+        "cpp": (".cc", ".cpp", ".cxx"),
+        "typescript": (".ts",),
+        "java": (".java",),
+    }
+    if language not in suffixes:
+        raise CodeWeaverError(f"no execution driver for {language}")
+    paths = [
+        p
+        for p in files
+        if p.endswith(suffixes[language]) and not (generated and p == "src/main/java/cwrt/Py.java")
+    ]
+    if len(paths) != 1 or not re.fullmatch(r"[a-zA-Z_0-9/]+\.[a-z]+", paths[0]):
+        raise CodeWeaverError("execution requires one library with a simple filename")
+    path = Path(paths[0])
+    rows = [",".join(map(str, row)) for row in cases]
+    if language == "python":
+        return [
+            sys.executable,
+            "-I",
+            "-c",
+            f"import runpy\nf=runpy.run_path({str(path)!r})[{function!r}]\nfor args in {cases!r}: print(f(*args))",
+        ]
+    if language == "typescript":
+        _command(
+            [
+                "tsc",
+                "--target",
+                "es2022",
+                "--module",
+                "es2022",
+                "--strict",
+                "--outDir",
+                "compiled",
+                str(path),
+            ],
+            folder,
+            timeout,
+        )
+        js = folder / "compiled" / path.with_suffix(".js").name
+        js.rename(folder / "library.mjs")
+        return [
+            "node",
+            "--input-type=module",
+            "-e",
+            f"import {{{function} as fn}} from './library.mjs';"
+            + f"for (const args of {json.dumps(cases)}) console.log(fn(...args));",
+        ]
+    if language == "java":
+        content = (folder / path).read_text()
+        cls = re.search(r"\bclass\s+([a-zA-Z_]\w*)", content)
+        if not cls:
+            raise CodeWeaverError("expected Java class")
+        package = re.search(r"^package ([\w.]+);", content, re.M)
+        prefix = package[1] + "." if package else ""
+        body = "".join(f"System.out.println({cls[1]}.{function}({row}));\n" for row in rows)
+        driver = (
+            (package[0] if package else "")
+            + "class CWProbe {public static void main(String[] args){"
+            + body
+            + "}}"
+        )
+        (folder / "CWProbe.java").write_text(driver)
+        _command(
+            ["javac", "-d", "classes", "CWProbe.java", *[p for p in files if p.endswith(".java")]],
+            folder,
+            timeout,
+        )
+        return ["java", "-cp", "classes", prefix + "CWProbe"]
+    cpp = language == "cpp"
+    header = path.with_suffix(".hpp" if cpp else ".h") if generated else path
+    prefix = ""
+    if generated and cpp:
+        namespace = re.search(r"^namespace ([\w:]+) \{", (folder / header).read_text(), re.M)
+        if not namespace:
+            raise CodeWeaverError("cannot resolve generated namespace")
+        prefix = namespace[1] + "::"
+    body = "".join(f'printf("%lld\\n", (long long){prefix}{function}({row}));\n' for row in rows)
+    driver = f'#include <stdio.h>\n#include "{header}"\nint main(void) {{\n{body}return 0;}}'
+    name = "cw_driver.cpp" if cpp else "cw_driver.c"
+    (folder / name).write_text(driver)
+    _command(
+        [
+            "c++" if cpp else "cc",
+            "-std=c++20" if cpp else "-std=c11",
+            "-O2",
+            name,
+            *(["-Isrc", str(path)] if generated else []),
+            "-o",
+            "cw_run",
+            "-lm",
+        ],
+        folder,
+        timeout,
+    )
+    return [str(folder / "cw_run")]
+
+
+def sample(
+    folder: Path,
+    files: dict[str, str],
+    language: str,
+    function: str,
+    cases: list[list[int]],
+    policy: ExecutionPolicy,
+    *,
+    generated: bool,
+    repeats: int = 1,
+) -> dict:
+    if not (policy.allow_tests and policy.allow_typecheck):
+        raise CodeWeaverError("executing trusted source and target code requires --allow-tests")
+    check_cases(function, cases)
+    timeout = min(policy.timeout_seconds, 30)
+    times, peaks = [], []
+    answers: list[int] = []
+    with tempfile.TemporaryDirectory() as tmp:
+        workspace = Path(tmp)
+        for name, expected in files.items():
+            src = safe_file(folder, name)
+            dest = safe_file(workspace, name)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(src.read_bytes())
+            if digest(dest) != expected:
+                raise CodeWeaverError(f"input changed: {name}")
+        command = _driver(workspace, list(files), language, function, cases, generated, timeout)
+        for _ in range(repeats):
+            code, elapsed, peak, stdout, err = json.loads(
+                _command(
+                    [sys.executable, "-I", "-c", _MEASURE, str(timeout), *command],
+                    workspace,
+                    timeout + 5,
+                )
+            )
+            if (
+                code
+                or len(stdout.splitlines()) != len(cases)
+                or not all(re.fullmatch("-?[0-9]+", line) for line in stdout.splitlines())
+            ):
+                raise CodeWeaverError(f"driver did not return one integer per case: {err}")
+            values = [int(line) for line in stdout.splitlines()]
+            if answers and values != answers:
+                raise CodeWeaverError("non-repeatable results")
+            answers = values
+            times.append(elapsed)
+            peaks.append(peak)
+    return {"values": answers, "medianNs": median(times), "peakBytes": max(peaks), "timesNs": times}
+
+
+def verify(
+    root: Path,
+    output: Path,
+    policy: ExecutionPolicy,
+    function: str | None = None,
+    cases: list[list[int]] | None = None,
+) -> dict:
+    data = inspect_manifest(root, output)
+    if not policy.allow_tests:
+        if function or cases is not None:
+            raise CodeWeaverError("supply --allow-tests to execute code")
+        return {
+            "integrity": "matched",
+            "behavior": "unverified",
+            "unsupported": data["unsupported"],
+        }
+    previous = data.get("witness", {})
+    if function is None and cases is None:
+        function, cases = previous.get("function"), previous.get("cases")
+    if not function or cases is None:
+        raise CodeWeaverError("supply --function and --cases to record the first witness")
+    expected = sample(
+        root, data["inputs"], data["source"], function, cases, policy, generated=False
+    )["values"]
+    actual = sample(
+        output, data["outputs"], data["target"], function, cases, policy, generated=True
+    )["values"]
+    witness = {
+        "function": function,
+        "cases": cases,
+        "sourceValues": expected,
+        "targetValues": actual,
+    }
+    if (
+        previous
+        and previous.get("function") == function
+        and previous.get("cases") == cases
+        and previous != witness
+    ):
+        raise CodeWeaverError("replay disagrees with saved observations")
+    if inspect_manifest(root, output) != data:
+        raise CodeWeaverError("translation changed during verification")
+    data["witness"] = witness
+    data["preserved"] = ["integer return values on recorded cases"] if actual == expected else []
+    atomic_write(output / MANIFEST, encode(data).encode())
+    return {
+        "integrity": "matched",
+        "behavior": "matched" if expected == actual else "different",
+        "cases": len(cases),
+        "mismatches": [i for i, (a, b) in enumerate(zip(expected, actual, strict=True)) if a != b],
+    }

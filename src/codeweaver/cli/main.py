@@ -105,6 +105,17 @@ def build_parser() -> argparse.ArgumentParser:
     sync.add_argument("--watch", action="store_true", help="repeat when source files change")
     sync.add_argument("--no-validate", action="store_true")
 
+    verify = subparsers.add_parser(
+        "verify", help="Check fingerprints or replay trusted integer functions"
+    )
+    verify.add_argument("project", type=Path)
+    verify.add_argument("--out", type=Path, required=True)
+    verify.add_argument("--function")
+    verify.add_argument("--cases", type=Path, help="JSON array of integer argument lists")
+    verify.add_argument(
+        "--allow-tests", action="store_true", help="execute trusted source and target code"
+    )
+
     plan_parser = with_project("plan", "Produce a migration plan for review.")
     plan_parser.add_argument(
         "--to",
@@ -236,6 +247,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "analyze": _cmd_analyze,
         "plan": _cmd_plan,
         "sync": _cmd_sync,
+        "verify": _cmd_verify,
         "migrate": _cmd_migrate,
         "validate": _cmd_validate,
         "report": _cmd_report,
@@ -367,6 +379,27 @@ def _cmd_plan(args: argparse.Namespace) -> int:
         print("  validation will be skipped and the result reported as unverified")
     print("Review this plan before running 'codeweaver migrate'.")
     return EXIT_OK
+
+
+def _cmd_verify(args: argparse.Namespace) -> int:
+    from codeweaver.probes import verify
+
+    try:
+        cases = json.loads(args.cases.read_text()) if args.cases else None
+        result = verify(
+            args.project,
+            args.out,
+            ExecutionPolicy(allow_tests=args.allow_tests),
+            args.function,
+            cases,
+        )
+    except (CodeWeaverError, OSError, ValueError, TypeError, KeyError) as exc:
+        print(f"verification failed: {exc}", file=sys.stderr)
+        return EXIT_FAILED
+    print(json.dumps(result, indent=2))
+    if result["behavior"] == "unverified":
+        return EXIT_INCOMPLETE
+    return EXIT_OK if result["behavior"] == "matched" else EXIT_FAILED
 
 
 def _cmd_sync(args: argparse.Namespace) -> int:

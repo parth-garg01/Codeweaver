@@ -30,6 +30,7 @@ from typing import Any
 import codeweaver.adapters  # noqa: F401
 from codeweaver.diagnostics import DiagnosticBag, SourceSpan
 from codeweaver.errors import CodeWeaverError, UnsupportedPairError
+from codeweaver.evidence import MANIFEST, encode, manifest
 from codeweaver.graph import DependencyGraph, build_dependency_graph, build_symbol_index
 from codeweaver.graph.project_index import ProjectIndex
 from codeweaver.ir import IR_SCHEMA_VERSION
@@ -235,7 +236,7 @@ def prepare_output_dir(
     """
     output = Path(output_dir).expanduser()
     resolved_source = source_root.resolve()
-    candidate = output.resolve() if output.exists() else output.absolute()
+    candidate = output.resolve()
     if candidate == resolved_source or resolved_source in candidate.parents:
         raise OutputDirectoryError(
             f"output directory {candidate} is inside the source project "
@@ -457,6 +458,12 @@ def _generate(
         translated=translated,
     )
     report.unsupported = merge_backend_gaps(report.unsupported, backend_gaps)
+    if not cancelled:
+        evidence = manifest(analysis, report, output, options.scan)
+        _write(output, MANIFEST, encode(evidence))
+        written.append(MANIFEST)
+        report.generated_files = sorted(written)
+        report.duration_seconds = time.monotonic() - started
     return MigrationOutcome(
         report=report, analysis=analysis, plan=plan, written_files=written, cancelled=cancelled
     )
@@ -495,7 +502,9 @@ def _merge_pass_names(result: Any, applied: list[str], skipped: list[str]) -> No
 
 
 def _write(output: Path, relative: str, contents: str) -> None:
-    target_path = output / relative
+    from codeweaver.sync import safe_file
+
+    target_path = safe_file(output, relative)
     target_path.parent.mkdir(parents=True, exist_ok=True)
     target_path.write_text(contents, encoding="utf-8")
 

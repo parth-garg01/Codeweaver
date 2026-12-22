@@ -9,6 +9,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 from codeweaver.errors import CodeWeaverError
+from codeweaver.evidence import MANIFEST, digest, encode
 from codeweaver.pipeline import MigrationOptions, run_batch
 from codeweaver.project_intake.paths import normalise_root
 from codeweaver.project_intake.scanner import ScanOptions, scan_project
@@ -105,6 +106,8 @@ def sync_once(
             if run.report.errors or run.report.unsupported_total or run.analysis.parse_failures:
                 raise CodeWeaverError(f"{target}: translation incomplete, no sync published")
             for filename in run.written_files:
+                if filename == MANIFEST:
+                    continue
                 key = f"{target}/{filename}"
                 generated = safe_file(stage, key)
                 incoming = generated.read_bytes().decode()
@@ -144,6 +147,23 @@ def sync_once(
                     raise CodeWeaverError(
                         f"{target}: merged code failed validation, no sync published"
                     )
+        for target in targets:
+            key = f"{target}/{MANIFEST}"
+            path = safe_file(output, key)
+            local = path.read_text() if path.exists() else None
+            evidence = json.loads((stage / key).read_text())
+            evidence["outputs"] = {
+                name: digest(stage / target / name) for name in evidence["outputs"]
+            }
+            evidence["localEdits"] = [name for name in edited if name.startswith(target + "/")]
+            evidence["syncValidation"] = result["validation"].get(target)
+            encoded = encode(evidence)
+            if encoded != local:
+                if local is not None and key not in previous:
+                    result["conflicts"][key] = {"incoming": encoded}
+                    return result
+                writes[key] = (local, encoded)
+            baseline[key] = encoded
         if snapshot(root, source, options.scan) != before:
             raise CodeWeaverError("source changed during sync, retry")
         for key, (original, _) in writes.items():
