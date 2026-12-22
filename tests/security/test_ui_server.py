@@ -97,7 +97,12 @@ class StaticServingTests(LiveServerTestCase):
 class ApiOverHttpTests(LiveServerTestCase):
     def test_languages_endpoint(self) -> None:
         payload = json.loads(self.get("/api/languages").read())
-        self.assertEqual(payload["matrix"]["pairs"][0]["source"], "python")
+        languages = {"python", "c", "cpp", "java", "typescript"}
+        pairs = payload["matrix"]["pairs"]
+        self.assertEqual(
+            {(p["source"], p["target"]) for p in pairs if p["runnable"]},
+            {(a, b) for a in languages for b in languages if a != b},
+        )
 
     def test_execution_ceiling_is_reported(self) -> None:
         payload = json.loads(self.get("/api/languages").read())
