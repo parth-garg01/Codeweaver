@@ -6,6 +6,9 @@ PYTHONPATH=src python3 benchmarks/run.py --convert --modules 1000
 PYTHONPATH=src python3 benchmarks/run.py --runtime --repeat 5
 ```
 
+See the [cross-language study](cross-language.md) for all 20 source and
+target combinations, batch conversion timings and executable checks.
+
 ## Conversion speed
 
 `run.py` synthesises a project of `--modules` modules (classes in a deep
