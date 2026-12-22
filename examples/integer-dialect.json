@@ -1,0 +1,10 @@
+{
+  "language": "integer_demo",
+  "extension": ".idemo",
+  "grammar": {
+    "style": "postfix",
+    "tokens": {"function": "fn", "return": "give", "let": "var", "*": "times"}
+  },
+  "types": {"int32": "i32"},
+  "semantics": {"overflow": "wrap32"}
+}

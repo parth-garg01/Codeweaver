@@ -59,7 +59,9 @@ _RESERVED = {
 
 
 class _Parser:
-    def __init__(self, source: str, language: str):
+    def __init__(self, source: str, language: str, tokens: dict[str, str] | None, wrap: bool):
+        self.spellings = tokens or {}
+        self.wrap = wrap
         self.source = source
         self.language = language
         self.ts = language == "typescript"
@@ -75,7 +77,10 @@ class _Parser:
 
     @property
     def token(self) -> str:
-        return self.current[0] if self.current else ""
+        if self.current is None:
+            return ""
+        raw = self.current[0]
+        return self.spellings.get(raw, raw)
 
     def accept(self, token: str) -> bool:
         if self.token != token:
@@ -213,7 +218,7 @@ class _Parser:
                 op = self.token
                 self.expect(op)
                 rhs = self.expression()
-                if self.language == "java" and op != "=":
+                if self.wrap and op != "=":
                     # Lower compound updates before attaching arithmetic semantics.
                     rhs = f"{name} {op[0]} ({rhs})"
                     op = "="
@@ -261,6 +266,9 @@ class PortableFrontend:
     language: str
     display_name: str
     file_extensions: tuple[str, ...]
+    grammar: str = ""
+    tokens: dict[str, str] | None = None
+    wrap32: bool = False
     supported_constructs: tuple[str, ...] = (
         "integer functions, local assignments, calls, if/else, while, + - *",
     )
@@ -270,9 +278,10 @@ class PortableFrontend:
     )
 
     def parse_module(self, source: str, path: str) -> ParseResult:
-        parser = _Parser(source, self.language)
+        wrap = self.language == "java" or self.wrap32
+        parser = _Parser(source, self.grammar or self.language, self.tokens, wrap)
         try:
-            if self.language in ("c", "cpp") and re.search(r"\\[\r\n]", source):
+            if parser.language in ("c", "cpp") and re.search(r"\\[\r\n]", source):
                 raise ValueError("line splicing is unsupported")
             normalized = parser.parse()
             result = parse_source(normalized, path)
@@ -289,7 +298,7 @@ class PortableFrontend:
         if result.module:
             result.module.source_language = self.language
             result.module.meta["portablePython"] = normalized
-            if self.language == "java":
+            if wrap:
                 result.module.meta["integerSemantics"] = "wrap32"
                 for node in walk(result.module):
                     if isinstance(node, IRBinary | IRUnary):

@@ -28,6 +28,7 @@ from pathlib import Path
 import codeweaver.adapters  # noqa: F401  (registers the bundled adapters)
 from codeweaver import __version__
 from codeweaver.errors import CodeWeaverError
+from codeweaver.frontends.spec import adapter_scope
 from codeweaver.language_registry import registry
 from codeweaver.persistence import Checkpoint, CheckpointStore, StaleCheckpointError
 from codeweaver.pipeline import (
@@ -62,6 +63,9 @@ def build_parser() -> argparse.ArgumentParser:
             "representation. Nothing is uploaded and no model is called."
         ),
         epilog="Exit codes: 0 ok, 1 failed, 2 usage error, 3 incomplete (unverified).",
+    )
+    parser.add_argument(
+        "--adapter", type=Path, help="JSON grammar and integer semantics for a source dialect"
     )
     parser.add_argument("--version", action="version", version=f"codeweaver {__version__}")
     subparsers = parser.add_subparsers(dest="command", metavar="<command>")
@@ -232,7 +236,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         "ui": _cmd_ui,
     }[args.command]
     try:
-        return handler(args)
+        with adapter_scope(args.adapter):
+            return handler(args)
     except CodeWeaverError as exc:
         print(f"codeweaver: {exc}", file=sys.stderr)
         return EXIT_USAGE
