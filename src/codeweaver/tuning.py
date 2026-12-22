@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from codeweaver.boundaries import boundary_cases
 from codeweaver.errors import CodeWeaverError
 from codeweaver.evidence import MANIFEST, encode, inspect_manifest
 from codeweaver.frontends.python import parse_source
@@ -98,9 +99,10 @@ def _variant(analysis: AnalysisResult, name: str) -> tuple[AnalysisResult, dict]
         raise CodeWeaverError("no arithmetic operations to tune")
     proof = {
         "expression": ast.unparse(expr),
-        "steps": list(bindings.items()),
+        "steps": [[k, v] for k, v in bindings.items()],
         "return": final,
-        "arguments": sorted(names),
+        "arguments": [a.arg for a in fn.args.args],
+        "function": name,
     }
     check_schedule(proof)
     lines = [f"{var}: int = {rhs}" for var, rhs in bindings.items()]
@@ -144,14 +146,34 @@ def check_schedule(proof: dict) -> None:
     try:
         env = {name: -(i + 1) for i, name in enumerate(proof["arguments"])}
         original = intern(ast.parse(proof["expression"], mode="eval").body, env)
+        size = len(ids)
         for name, rhs in proof["steps"]:
             if name in env:
                 raise CodeWeaverError("schedule redefines a binding")
             env[name] = intern(ast.parse(rhs, mode="eval").body, env)
-        if original != env[proof["return"]]:
+        if original != env[proof["return"]] or len(ids) != size:
             raise CodeWeaverError("schedule changes expression structure")
     except (KeyError, TypeError, SyntaxError, ValueError, RecursionError) as exc:
         raise CodeWeaverError("malformed arithmetic schedule") from exc
+
+
+def check_tuning(root: Path, data: dict) -> None:
+    """Reconstruct the schedule and probe selection from the fingerprinted source."""
+    record = data["tuning"]
+    proof = record["schedule"]
+    analysis = analyse_project(root, source_language=data["source"])
+    if len(analysis.modules) != 1:
+        raise CodeWeaverError("expected a single library")
+    _, derived = _variant(analysis, proof["function"])
+    if derived != proof:
+        raise CodeWeaverError("schedule does not match source")
+    workload = record["workload"]
+    check_cases(proof["function"], workload)
+    if len(workload[0]) != len(proof["arguments"]):
+        raise CodeWeaverError("incorrect workload arity")
+    coverage = boundary_cases(proof, workload) if data["source"] == "java" else None
+    if record["boundaryCases"] != coverage:
+        raise CodeWeaverError("boundary selection does not match source")
 
 
 def tune(
@@ -176,6 +198,10 @@ def tune(
     alternate, proof = _variant(analysis, function)
     if len(proof["arguments"]) != len(cases[0]):
         raise CodeWeaverError("case arity does not match function")
+    workload = cases
+    coverage = boundary_cases(proof, workload) if source == "java" else None
+    if coverage:
+        cases = [*workload, *coverage["added"]]
     inputs = {item.path: item.sha256 for item in analysis.scan.files_for(source)}
     expected = sample(root, inputs, source, function, cases, policy, generated=False)["values"]
     original_ops = sum(
@@ -213,6 +239,7 @@ def tune(
                     policy,
                     generated=True,
                     repeats=5,
+                    timed_count=len(workload),
                 )
             except CodeWeaverError as exc:
                 scores[label] = {"rejected": str(exc)}
@@ -252,7 +279,9 @@ def tune(
             "memoryMiB": memory_mib,
             "candidates": scores,
             "schedule": proof,
-            "callsPerSample": max(100, 100_000 // len(cases)) * len(cases),
+            "workload": workload,
+            "boundaryCases": coverage,
+            "callsPerSample": max(100, 100_000 // len(workload)) * len(workload),
         }
         (chosen / MANIFEST).write_text(encode(data))
         chosen.rename(output)

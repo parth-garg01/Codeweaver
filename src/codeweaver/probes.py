@@ -64,6 +64,7 @@ def _driver(
     generated: bool,
     timeout: float,
     benchmark: bool,
+    timed_count: int | None,
 ) -> list[str]:
     suffixes = {
         "python": (".py",),
@@ -83,11 +84,12 @@ def _driver(
         raise CodeWeaverError("execution requires one library with a simple filename")
     path = Path(paths[0])
     rows = [",".join(map(str, row)) for row in cases]
-    iterations = max(100, 100_000 // len(rows))
+    timed = rows[:timed_count]
+    iterations = max(100, 100_000 // len(timed))
     if language == "python":
         driver = f"import runpy,time\nf=runpy.run_path({str(path)!r})[{function!r}]\ncases={cases!r}\nfor args in cases: print(f(*args))\n"
         if benchmark:
-            driver += f"start=time.perf_counter_ns()\nfor _ in range({iterations}):\n for args in cases: f(*args)\nprint(time.perf_counter_ns()-start)"
+            driver += f"cases=cases[:{len(timed)}]\nstart=time.perf_counter_ns()\nfor _ in range({iterations}):\n for args in cases: f(*args)\nprint(time.perf_counter_ns()-start)"
         return [sys.executable, "-I", "-c", driver]
     if language == "typescript":
         _command(
@@ -113,7 +115,7 @@ def _driver(
         )
         if benchmark:
             driver += (
-                "let sink=0;const start=process.hrtime.bigint();"
+                f"cases.length={len(timed)};let sink=0;const start=process.hrtime.bigint();"
                 + f"for(let i=0;i<{iterations};i++) for(const args of cases) sink ^= fn(...args);"
                 + "globalThis.sink=sink;console.log(String(process.hrtime.bigint()-start));"
             )
@@ -127,7 +129,7 @@ def _driver(
         prefix = package[1] + "." if package else ""
         body = "".join(f"System.out.println({cls[1]}.{function}({row}));\n" for row in rows)
         if benchmark:
-            table = ",".join("{" + row + "}" for row in rows)
+            table = ",".join("{" + row + "}" for row in timed)
             args = ",".join(f"row[{k}]" for k in range(len(cases[0])))
             body += (
                 f"int[][] table = {{{table}}}; long start = System.nanoTime();"
@@ -157,12 +159,12 @@ def _driver(
         prefix = namespace[1] + "::"
     body = "".join(f'printf("%lld\\n", (long long){prefix}{function}({row}));\n' for row in rows)
     if benchmark:
-        table = ",".join("{" + (row or "0") + "}" for row in rows)
+        table = ",".join("{" + (row or "0") + "}" for row in timed)
         args = ",".join(f"table[j][{k}]" for k in range(len(cases[0])))
         body += (
             f"volatile int table[][{max(1, len(cases[0]))}]={{{table}}};volatile long long sink;"
             + "struct timespec start,end;clock_gettime(CLOCK_MONOTONIC,&start);"
-            + f"for(int i=0;i<{iterations};i++) for(int j=0;j<{len(rows)};j++) sink={prefix}{function}({args});"
+            + f"for(int i=0;i<{iterations};i++) for(int j=0;j<{len(timed)};j++) sink={prefix}{function}({args});"
             + 'clock_gettime(CLOCK_MONOTONIC,&end);printf("%lld\\n", (long long)(end.tv_sec-start.tv_sec)*1000000000LL+end.tv_nsec-start.tv_nsec);'
         )
     driver = f'#define _POSIX_C_SOURCE 200809L\n#include <time.h>\n#include <stdio.h>\n#include "{header}"\nint main(void) {{\n{body}return 0;}}'
@@ -195,6 +197,7 @@ def sample(
     *,
     generated: bool,
     repeats: int = 1,
+    timed_count: int | None = None,
 ) -> dict:
     if not (policy.allow_tests and policy.allow_typecheck):
         raise CodeWeaverError("executing trusted source and target code requires --allow-tests")
@@ -212,7 +215,15 @@ def sample(
             if digest(dest) != expected:
                 raise CodeWeaverError(f"input changed: {name}")
         command = _driver(
-            workspace, list(files), language, function, cases, generated, timeout, repeats > 1
+            workspace,
+            list(files),
+            language,
+            function,
+            cases,
+            generated,
+            timeout,
+            repeats > 1,
+            timed_count,
         )
         for _ in range(repeats):
             code, elapsed, peak, stdout, err = json.loads(
@@ -251,9 +262,9 @@ def verify(
 ) -> dict:
     data = inspect_manifest(root, output)
     if "tuning" in data:
-        from codeweaver.tuning import check_schedule
+        from codeweaver.tuning import check_tuning
 
-        check_schedule(data["tuning"]["schedule"])
+        check_tuning(root, data)
     if not policy.allow_tests:
         if function or cases is not None:
             raise CodeWeaverError("supply --allow-tests to execute code")
@@ -263,6 +274,8 @@ def verify(
             "unsupported": data["unsupported"],
         }
     previous = data.get("witness", {})
+    if not isinstance(previous, dict):
+        raise CodeWeaverError("invalid saved witness")
     if function is None and cases is None:
         function, cases = previous.get("function"), previous.get("cases")
     if not function or cases is None:
