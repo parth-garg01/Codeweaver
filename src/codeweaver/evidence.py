@@ -53,7 +53,9 @@ def manifest(
             "use_default_ignores": scan.use_default_ignores,
         },
         "inputs": {item.path: item.sha256 for item in analysis.scan.files_for(source)},
-        "outputs": {name: digest(output / name) for name in report.generated_files},
+        "outputs": {
+            name: digest(output / name) for name in report.generated_files if name != MANIFEST
+        },
         "checks": [
             {"name": check.name, "outcome": check.outcome.value}
             for check in report.validation.checks

@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from codeweaver.evidence import MANIFEST
+from codeweaver.evidence import MANIFEST, inspect_manifest
 from codeweaver.pipeline import MigrationOptions
 from codeweaver.sync import sync_once
 
@@ -50,7 +50,7 @@ class SyncTests(unittest.TestCase):
 
             sync()
             path = out / "python" / MANIFEST
-            data = json.loads(path.read_text())
+            data = inspect_manifest(root, out / "python")
             self.assertTrue(data["checks"])
             data["witness"] = {
                 "function": "f",
