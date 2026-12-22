@@ -82,6 +82,14 @@ codeweaver validate ../my-project-ts
 codeweaver report ./my-project --format markdown
 ```
 
+Translate one project to several targets in a single run with
+`codeweaver migrate ./integer-lib --from java --to c,cpp,python,typescript --out ../ports`.
+Each language gets a directory under `../ports` and its own validation result.
+The batch shares parsing, graph construction and compatible transforms for
+that invocation. The first report includes shared setup time. Use
+`--format json` to capture all reports as an array. The project checkpoint
+and `codeweaver report` retain the last requested target.
+
 Or open the local UI:
 
 ```bash

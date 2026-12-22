@@ -173,6 +173,20 @@ class MigrateTests(unittest.TestCase):
         _, out, _ = self.migrate(UNSUPPORTED, "--no-validate")
         self.assertIn("does not verify behavioural equivalence", out)
 
+    def test_batch_reports_every_target(self) -> None:
+        code, out, err = self.migrate(
+            CLEAN, "--to", "typescript,cpp", "--no-validate", "--format", "json"
+        )
+        self.assertEqual(code, 3, err)
+        self.assertEqual([r["targetLanguage"] for r in json.loads(out)], ["typescript", "cpp"])
+        self.assertTrue((self.out / "typescript/tsconfig.json").is_file())
+        self.assertTrue((self.out / "cpp/CMakeLists.txt").is_file())
+
+    def test_batch_rejects_unknown_target_before_writing(self) -> None:
+        code, _, _ = self.migrate(CLEAN, "--to", "c,rust", "--no-validate")
+        self.assertEqual(code, 2)
+        self.assertFalse((self.out / "c").exists())
+
     def test_generated_files_are_written(self) -> None:
         self.migrate(CLEAN, "--no-validate")
         self.assertTrue((self.out / "pkg" / "models.ts").is_file())

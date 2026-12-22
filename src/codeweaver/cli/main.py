@@ -34,6 +34,7 @@ from codeweaver.pipeline import (
     MigrationOptions,
     analyse_project,
     plan_migration,
+    run_batch,
     run_migration,
 )
 from codeweaver.project_intake.scanner import ScanOptions, scan_project
@@ -106,7 +107,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--to",
         dest="target",
         default="typescript",
-        help="target language: python, typescript, cpp, java or c (default: typescript)",
+        help="target language or comma-separated targets, e.g. cpp,java (default: typescript)",
     )
     migrate_parser.add_argument(
         "--out", type=Path, required=True, help="output directory (must be outside the project)"
@@ -364,6 +365,22 @@ def _cmd_migrate(args: argparse.Namespace) -> int:
         policy=_policy(args),
         run_validation=not args.no_validate,
     )
+    if "," in args.target:
+        targets = [name.strip() for name in args.target.split(",")]
+        outcomes = run_batch(
+            args.project, args.out, targets, options, source_language=args.source_language
+        )
+        reports = [item.report for item in outcomes.values()]
+        if args.format == "json":
+            print(json.dumps([report.to_dict() for report in reports], indent=2, sort_keys=True))
+        else:
+            for report in reports:
+                print(_render(report, args.format))
+        _store_report(args.project, outcomes[targets[-1]])
+        codes = {report.status.exit_code for report in reports}
+        if EXIT_FAILED in codes:
+            return EXIT_FAILED
+        return EXIT_INCOMPLETE if EXIT_INCOMPLETE in codes else EXIT_OK
     outcome = run_migration(args.project, args.out, options, source_language=args.source_language)
     report = outcome.report
     _store_report(args.project, outcome)
