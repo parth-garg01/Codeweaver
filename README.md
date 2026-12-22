@@ -21,6 +21,12 @@ you exactly what it did not.
 | Python 3.11+ | Java 17 | partial — documented construct subset | `javac` |
 | Python 3.11+ | C11 | partial — narrower subset (no dict/set/tuple, no try/except) | `cc -std=c11 -fsyntax-only` |
 
+C, C++, Java and TypeScript can also serve as inputs for **integer function
+libraries**. Each translates to the other three and to Python. This gives
+20 directed pairs with different coverage. Check the
+[portable subset](docs/support-matrix.md#portable-integer-functions) before
+using these newer directions. Python output is syntax-checked with `compile()`.
+
 The native targets are built for speed as well as fidelity: int is a 64-bit
 integer, float a double, indexing inside `for i in range(len(xs))` skips the
 bounds check it provably cannot fail, and only methods that are actually
@@ -30,7 +36,7 @@ than CPython (about 32x with int overflow checks turned off), C++ about 14x
 and Java about 5x, with byte-identical output. A 64-bit int result that
 Python would grow past raises `OverflowError` rather than wrapping.
 
-`partial` is not a softer word for `supported`. A deliberately scoped set of
+For Python input, `partial` is not a softer word for `supported`. A deliberately scoped set of
 constructs is translated; everything else produces a diagnostic, a
 `CODEWEAVER-UNSUPPORTED` marker in the generated file, and a line in the report.
 See [`docs/support-matrix.md`](docs/support-matrix.md) for the exact lists,
@@ -70,6 +76,8 @@ codeweaver migrate ./my-project --to typescript --out ../my-project-ts
 codeweaver migrate ./my-project --to cpp  --out ../my-project-cpp    # CMake project
 codeweaver migrate ./my-project --to java --out ../my-project-java   # Maven project
 codeweaver migrate ./my-project --to c    --out ../my-project-c      # CMake project
+codeweaver migrate ./integer-lib --from java --to cpp --out ../integer-cpp
+codeweaver migrate ./integer-lib --from c --to python --out ../integer-py
 codeweaver validate ../my-project-ts
 codeweaver report ./my-project --format markdown
 ```

@@ -10,7 +10,43 @@ parsing, IR mapping, code generation and target-toolchain validation.
 | Python 3.11+ | Java 17 | partial | Maven project; single-file runtime; validated with `javac`. |
 | Python 3.11+ | C11 | partial | CMake project; header-only runtime; validated with a C11 compiler. Narrowest subset. |
 
-Every target reports a construct it cannot express the same way: a
+## Portable integer functions
+
+| Source | Available targets | Input form |
+| --- | --- | --- |
+| C | C++, Java, Python, TypeScript | `.c` files with free functions |
+| C++ | C, Java, Python, TypeScript | `.cpp`, `.cc`, `.cxx` files with free functions |
+| Java | C, C++, Python, TypeScript | One class per file with static methods |
+| TypeScript | C, C++, Java, Python | Named functions with explicit `number` types |
+
+Use `--from c`, `--from cpp`, `--from java` or `--from typescript`.
+Each file must be self-contained. The parser accepts `int` parameters and
+returns, initialized function-level locals (`let x: number = ...;` in
+TypeScript), assignment, `+=`, `-=`, `*=`, calls, addition, subtraction,
+multiplication, unary minus and parentheses. Use braces for `while` and
+`if`/`else`, with a single comparison as the condition. End statements
+with semicolons. Every path must return a value.
+
+Use integer arguments and keep all intermediate values in signed 32-bit
+range. The translator does not prove these bounds. Overflow, fractional
+inputs, division, remainder, imports, entry points, pointers, class state
+and overloaded functions fall outside this contract. Python built-in names
+are reserved. The parser rejects unsupported syntax with a file diagnostic
+and omits that file. Check that the input compiles in its source language.
+Generated Python uses the typed function text produced during parsing and
+is syntax-checked without execution. Other targets use the shared IR.
+Generated line mappings refer to normalized function text.
+
+Run `PYTHONPATH=src:. python3 benchmarks/language_matrix.py` to measure
+median conversion time over five runs per direction, excluding validation.
+Run `PYTHONPATH=src python3 -m unittest tests.integration.test_language_matrix`
+to compare source and target executions. Install all five toolchains and
+Node.js for complete coverage. The fixture evaluates a two-function library
+on 231 input pairs, including negatives and zero.
+
+## Python input
+
+For Python input, an unsupported construct produces a
 diagnostic, a `CODEWEAVER-UNSUPPORTED` marker in the generated source, and an
 entry in the report, which makes the migration **incomplete** (exit code 3).
 That holds whether the frontend or the backend found the gap, so a `dict` that
@@ -29,7 +65,7 @@ diagnostic plus a marker in the generated source.
 Run `codeweaver languages` for the live matrix, which is generated from the
 adapters themselves rather than from this document.
 
-All four targets translate `match` on an integer variable into an `if` chain.
+All four Python output destinations translate `match` on an integer variable into an `if` chain.
 Cases can use integer literals, alternatives such as `case -1 | 0:`, and an
 optional final `case _:`. Guards, captures, structured patterns and computed
 subjects are reported as unsupported.
