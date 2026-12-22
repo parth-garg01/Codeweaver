@@ -9,7 +9,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 from codeweaver.errors import CodeWeaverError
-from codeweaver.evidence import MANIFEST, digest, encode
+from codeweaver.evidence import MANIFEST, encode, manifest
 from codeweaver.pipeline import MigrationOptions, run_batch
 from codeweaver.project_intake.paths import normalise_root
 from codeweaver.project_intake.scanner import ScanOptions, scan_project
@@ -86,6 +86,8 @@ def sync_once(
     if state and state.get("identity") != identity:
         raise CodeWeaverError("existing sync belongs to a different source or target set")
     previous = state.get("baseline", {})
+    if any(not isinstance(value, str) for value in previous.values()):
+        raise CodeWeaverError("invalid sync baseline")
     before = snapshot(root, source, options.scan)
     if not before:
         raise CodeWeaverError("no input files to synchronize")
@@ -129,7 +131,8 @@ def sync_once(
                     generated.write_bytes(merged.encode())
                 if local != merged:
                     writes[key] = (local, merged)
-        retired = sorted(set(previous) - set(baseline))
+        manifests = {f"{target}/{MANIFEST}" for target in targets}
+        retired = sorted(set(previous) - set(baseline) - manifests)
         result: dict = {
             "conflicts": conflicts,
             "retired": retired,
@@ -142,6 +145,7 @@ def sync_once(
         if options.run_validation:
             for target in targets:
                 checks = validate_project(stage / target, target=target, policy=options.policy)
+                runs[target].report.validation = checks
                 result["validation"][target] = checks.summary()
                 if checks.has_failures:
                     raise CodeWeaverError(
@@ -151,19 +155,37 @@ def sync_once(
             key = f"{target}/{MANIFEST}"
             path = safe_file(output, key)
             local = path.read_text() if path.exists() else None
-            evidence = json.loads((stage / key).read_text())
-            evidence["outputs"] = {
-                name: digest(stage / target / name) for name in evidence["outputs"]
-            }
+            run = runs[target]
+            evidence = manifest(run.analysis, run.report, stage / target, options.scan)
             evidence["localEdits"] = [name for name in edited if name.startswith(target + "/")]
-            evidence["syncValidation"] = result["validation"].get(target)
+            baseline[key] = encode(evidence)
+            base = previous.get(key)
+            if local != base and local != baseline[key]:
+                # Verification adds observations without changing the generated baseline.
+                try:
+                    observed = json.loads(local or "null")
+                    prior = json.loads(base or "null")
+                except ValueError:
+                    observed = prior = None
+                if (
+                    not isinstance(observed, dict)
+                    or not isinstance(prior, dict)
+                    or not isinstance(observed.get("witness"), dict)
+                    or {
+                        **prior,
+                        "witness": observed["witness"],
+                        "preserved": observed.get("preserved"),
+                    }
+                    != observed
+                ):
+                    conflicts[key] = {"previous": base, "incoming": baseline[key]}
+                    return result
+                if all(prior[field] == evidence[field] for field in ("inputs", "outputs")):
+                    evidence["witness"] = observed["witness"]
+                    evidence["preserved"] = observed["preserved"]
             encoded = encode(evidence)
             if encoded != local:
-                if local is not None and key not in previous:
-                    result["conflicts"][key] = {"incoming": encoded}
-                    return result
                 writes[key] = (local, encoded)
-            baseline[key] = encoded
         if snapshot(root, source, options.scan) != before:
             raise CodeWeaverError("source changed during sync, retry")
         for key, (original, _) in writes.items():
