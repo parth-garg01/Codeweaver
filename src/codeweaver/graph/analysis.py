@@ -54,7 +54,8 @@ def strongly_connected_components(adjacency: dict[str, set[str]]) -> list[tuple[
     component are sorted so the result is deterministic.
     """
     nodes = sorted(adjacency)
-    successors = {node: sorted(adjacency.get(node, set()) & set(nodes)) for node in nodes}
+    known = set(nodes)
+    successors = {node: sorted(adjacency[node] & known) for node in nodes}
 
     index_of: dict[str, int] = {}
     low: dict[str, int] = {}

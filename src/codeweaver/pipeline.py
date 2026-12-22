@@ -405,8 +405,10 @@ def _write(output: Path, relative: str, contents: str) -> None:
 
 def _ordered_modules(modules: list[IRModule], plan: MigrationPlan) -> list[IRModule]:
     by_name = {module.name: module for module in modules}
-    ordered = [by_name[name] for name in plan.module_order if name in by_name]
-    remaining = [module for module in modules if module.name not in plan.module_order]
+    order = plan.module_order
+    planned = set(order)
+    ordered = [by_name[name] for name in order if name in by_name]
+    remaining = [module for module in modules if module.name not in planned]
     return [*ordered, *remaining]
 
 
