@@ -90,6 +90,11 @@ that invocation. The first report includes shared setup time. Use
 `--format json` to capture all reports as an array. The project checkpoint
 and `codeweaver report` retain the last requested target.
 
+Use [verification, synchronization and tuning](docs/semantic-migration.md)
+to replay trusted integer functions, merge source changes into editable
+targets with `sync --watch`, compare arithmetic implementations on the host,
+or derive an input adapter from a dialect declaration.
+
 Or open the local UI:
 
 ```bash
@@ -109,8 +114,8 @@ prints.
 | `2` | used incorrectly, or the environment prevents it |
 | `3` | **incomplete**: unsupported constructs were left in the output, or no check ran |
 
-`3` is the one worth wiring into CI. It means files were produced and nothing
-verified them.
+`3` is the one worth wiring into CI. Check the report for missing validation,
+unsupported constructs or unverified behavior.
 
 ## What it will not do
 

@@ -27,8 +27,10 @@ multiplication, unary minus and parentheses. Use braces for `while` and
 `if`/`else`, with a single comparison as the condition. End statements
 with semicolons. Every path must return a value.
 
-Use integer arguments and keep all intermediate values in signed 32-bit
-range. The translator does not prove these bounds. Overflow, fractional
+Use signed 32-bit integer arguments. Java inputs preserve signed 32-bit
+wraparound after each supported arithmetic operation on every target.
+For other built-in portable inputs keep all intermediate values in signed
+32-bit range. The translator does not prove these bounds. Fractional
 inputs, division, remainder, imports, entry points, pointers, class state
 and overloaded functions fall outside this contract. Python built-in names
 are reserved. The parser rejects unsupported syntax with a file diagnostic
@@ -105,7 +107,9 @@ subjects are reported as unsupported.
   every `raise` site
 - Instance fields that Python only ever assigns, declared on the class
 - `if`/`elif`/`else`, `while`, `for ... in ...`, `break`, `continue`
-- `try`/`except`/`else`/`finally`, `raise`, `raise ... from ...`, `assert`
+- `try`/`except`/`else`/`finally`, `raise`, `raise ... from ...`, `assert`.
+  Exceptions in `else` bypass the preceding handlers.
+- One-argument `round(x)` on finite numbers rounds ties to even.
 
 ### Reported, not translated
 
@@ -141,8 +145,9 @@ occurrence, because a passing `tsc` run does not make them safe:
   lose precision and `/` is no longer exact.
 - **Keyword arguments** become a trailing options object; the callee must
   accept one.
-- **`try`/`else`** bodies move inside the `try` block, so exceptions they raise
-  become catchable.
+- **`await asyncio.gather(...)`** uses `Promise.all` for positional calls
+  when all uses of the module import match this form. Results retain input
+  order. Scheduling and cancellation can differ.
 - **`while`/`else`** and **`for`/`else`** bodies are not emitted at all.
 - **Chained comparisons** evaluate the middle operand twice.
 - **Membership tests** (`x in xs`) assume an array or string unless the
@@ -155,7 +160,8 @@ occurrence, because a passing `tsc` run does not make them safe:
 - **`sorted()`** becomes `[...xs].sort()`, which compares elements as strings
   unless a comparator is supplied.
 - **`int()`** truncates toward zero and accepts inputs Python's `int()` rejects.
-- **`round()`** rounds halves up; Python rounds halves to even.
+- **Integer literals** that cannot be represented exactly in binary64
+  produce warning `CW0678`.
 - **`isinstance(x, int)`** becomes a `typeof number` test and cannot tell
   integers from floats.
 
@@ -243,8 +249,9 @@ In C, a function that contains a gap is replaced by a stub that stops with
   literal gets a `CW0682` warning. Java counts UTF-16 units, which matches
   Python for every character outside the astral planes. Format widths and
   precisions count characters on all three.
-- **C++ containers have value semantics**: assigning a list to a second name
-  copies it. Java and C share references, as Python does.
+- **C++ container aliases** borrow stable local list, dict and set bindings.
+  Rebinding or escaping aliases can still produce copies. Java and C share
+  references.
 - **C never frees memory**; define `CW_ALLOC` (for example as Boehm GC's
   `GC_MALLOC`) for long-running programs.
 - **`/=` on an int variable** keeps the integer type in the target.
