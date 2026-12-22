@@ -41,8 +41,10 @@ Run `PYTHONPATH=src:. python3 benchmarks/language_matrix.py` to measure
 median conversion time over five runs per direction, excluding validation.
 Run `PYTHONPATH=src python3 -m unittest tests.integration.test_language_matrix`
 to compare source and target executions. Install all five toolchains and
-Node.js for complete coverage. The fixture evaluates a two-function library
-on 231 input pairs, including negatives and zero.
+Node.js for complete coverage. The tests exercise loops, calls and recursion
+on 231 input pairs per workload, including negatives and zero. Integer
+results use one zero. TypeScript code relying on a distinct negative zero
+falls outside the integer subset.
 
 ## Python input
 

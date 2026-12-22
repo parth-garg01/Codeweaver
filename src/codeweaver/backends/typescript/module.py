@@ -29,7 +29,7 @@ from codeweaver.diagnostics import DiagnosticBag
 from codeweaver.ir.declarations import IRClass, IRFunction, IRImport, IRModule, Visibility
 from codeweaver.ir.expressions import IRName
 from codeweaver.ir.statements import IRVarDecl
-from codeweaver.ir.types import TypeKind
+from codeweaver.ir.types import TypeKind, t_int
 
 __all__ = ["GeneratedFile", "ModuleLayout", "generate_module", "output_path_for"]
 
@@ -219,7 +219,9 @@ def _emit_function(
     name = safe_identifier(function.name)
     writer.line(f"{prefix}{asynchronous}function {name}({params}): {returns} {{", function.span)
     writer.indent()
+    ctx.integer_returns = function.return_type == t_int()
     emit_block(function.body, writer, ctx)
+    ctx.integer_returns = False
     writer.dedent()
     writer.line("}")
 
@@ -332,7 +334,9 @@ def _emit_method(method: IRFunction, writer: CodeWriter, ctx: EmitContext) -> No
     writer.indent()
     previous_receiver = ctx.receiver
     ctx.receiver = str(method.meta.get("pythonReceiver", ""))
+    ctx.integer_returns = method.return_type == t_int()
     emit_block(method.body, writer, ctx)
+    ctx.integer_returns = False
     ctx.receiver = previous_receiver
     writer.dedent()
     writer.line("}")

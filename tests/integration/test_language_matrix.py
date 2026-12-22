@@ -56,9 +56,40 @@ def score(x: int, y: int) -> int:
 }
 
 
-def fixture(root: Path, language: str) -> None:
+RECURSION = """int score(int x, int y) {
+    if (x < 0) { return -score(-x, y); }
+    if (x == 0) { return y; }
+    y *= -1;
+    return (x + 2) * (x - 2) + score(x - 1, y);
+}"""
+
+RECURSIVE_SOURCES = {
+    "c": RECURSION,
+    "cpp": RECURSION,
+    "java": "class Mathbox { public static " + RECURSION + " }",
+    "typescript": """
+export function score(x: number, y: number): number {
+    if (x < 0) { return 0 - score(-x, y); }
+    if (x === 0) { return y + 0; }
+    y *= -1;
+    return (x + 2) * (x - 2) + score(x - 1, y);
+}
+""",
+    "python": """
+def score(x: int, y: int) -> int:
+    if x < 0:
+        return -score(-x, y)
+    if x == 0:
+        return y
+    y *= -1
+    return (x + 2) * (x - 2) + score(x - 1, y)
+""",
+}
+
+
+def fixture(root: Path, language: str, sources: dict[str, str] = SOURCES) -> None:
     (root / "app").mkdir(parents=True)
-    (root / "app" / ("mathbox." + SUFFIX[language])).write_text(SOURCES[language])
+    (root / "app" / ("mathbox." + SUFFIX[language])).write_text(sources[language])
 
 
 def execute(root: Path, lang: str, generated: bool) -> str:
@@ -136,13 +167,19 @@ def execute(root: Path, lang: str, generated: bool) -> str:
 
 class LanguageMatrixTests(unittest.TestCase):
     def test_all_directions(self) -> None:
+        self.check_matrix(SOURCES)
+
+    def test_recursive_integer_returns(self) -> None:
+        self.check_matrix(RECURSIVE_SOURCES)
+
+    def check_matrix(self, sources: dict[str, str]) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             for source in SOURCES:
                 # Compile the driver away from the migration input.
                 root = Path(tmp) / source
-                fixture(root, source)
+                fixture(root, source, sources)
                 reference = root.parent / ("reference-" + source)
-                fixture(reference, source)
+                fixture(reference, source, sources)
                 with self.subTest(reference=source):
                     expected = execute(reference, source, False)
                     self.assertEqual(len(expected.splitlines()), 231)

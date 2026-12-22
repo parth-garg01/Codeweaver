@@ -150,7 +150,11 @@ def _return(node: IRReturn, writer: CodeWriter, ctx: EmitContext) -> None:
     if node.value is None:
         writer.line("return;", node.span)
         return
-    writer.line(f"return {emit_expression(node.value, ctx).text};", node.span)
+    value = emit_expression(node.value, ctx).text
+    if ctx.integer_returns:
+        # Negation and multiplication can introduce JS -0 even for integer inputs.
+        value = f"({value}) + 0"
+    writer.line(f"return {value};", node.span)
 
 
 def _if(node: IRIf, writer: CodeWriter, ctx: EmitContext) -> None:

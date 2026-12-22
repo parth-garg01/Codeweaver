@@ -125,7 +125,11 @@ class FunctionEmitTests(unittest.TestCase):
     def test_function_is_exported_with_types(self) -> None:
         generated = generate("def add(a: int, b: int) -> int:\n    return a + b\n")
         self.assertIn("export function add(a: number, b: number): number {", generated.contents)
-        self.assertIn("return a + b;", generated.contents)
+        self.assertIn("return (a + b) + 0;", generated.contents)
+
+    def test_signed_zero_is_preserved_for_floats(self) -> None:
+        generated = generate("def negate(x: float) -> float:\n    return -x\n")
+        self.assertIn("return -x;", generated.contents)
 
     def test_private_function_is_not_exported(self) -> None:
         generated = generate("def _helper():\n    pass\n")

@@ -29,6 +29,7 @@ class EmitContext:
     #: Name of the method receiver in the body being emitted (Python's
     #: ``self``/``cls``).  References to it become ``this``.
     receiver: str = ""
+    integer_returns: bool = False
 
     def record_gap(self, node: IRUnsupported) -> str:
         """Record an unsupported node and return the marker comment text."""
