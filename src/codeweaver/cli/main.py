@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -97,6 +98,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     with_project("scan", "Inspect a repository and show the files that would be used.")
     with_project("analyze", "Parse the source and build the project model.")
+
+    sync = with_project("sync", "Merge changes from an authoritative source into editable targets.")
+    sync.add_argument("--to", required=True)
+    sync.add_argument("--out", type=Path, required=True)
+    sync.add_argument("--watch", action="store_true", help="repeat when source files change")
+    sync.add_argument("--no-validate", action="store_true")
 
     plan_parser = with_project("plan", "Produce a migration plan for review.")
     plan_parser.add_argument(
@@ -228,6 +235,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "scan": _cmd_scan,
         "analyze": _cmd_analyze,
         "plan": _cmd_plan,
+        "sync": _cmd_sync,
         "migrate": _cmd_migrate,
         "validate": _cmd_validate,
         "report": _cmd_report,
@@ -359,6 +367,40 @@ def _cmd_plan(args: argparse.Namespace) -> int:
         print("  validation will be skipped and the result reported as unverified")
     print("Review this plan before running 'codeweaver migrate'.")
     return EXIT_OK
+
+
+def _cmd_sync(args: argparse.Namespace) -> int:
+    from codeweaver.sync import snapshot, sync_once
+
+    targets = [name.strip() for name in args.to.split(",")]
+    options = MigrationOptions(scan=_scan_options(args), run_validation=not args.no_validate)
+    last = None
+    first = True
+    while True:
+        try:
+            if not first:
+                time.sleep(1)
+            first = False
+            current = snapshot(args.project, args.source_language, options.scan)
+            if last != current:
+                result = sync_once(args.project, args.out, args.source_language, targets, options)
+                print(json.dumps(result, sort_keys=True), flush=True)
+                incomplete = (
+                    not options.run_validation
+                    or result["retired"]
+                    or any(not check["passed"] for check in result["validation"].values())
+                )
+                if not args.watch:
+                    if result["conflicts"]:
+                        return EXIT_FAILED
+                    return EXIT_INCOMPLETE if incomplete else EXIT_OK
+                last = current
+        except (ValueError, OSError, CodeWeaverError) as exc:
+            if not args.watch:
+                raise CodeWeaverError(str(exc)) from exc
+            print(f"sync paused: {exc}", file=sys.stderr)
+        except KeyboardInterrupt:
+            return EXIT_OK
 
 
 def _cmd_migrate(args: argparse.Namespace) -> int:
