@@ -19,7 +19,7 @@ from __future__ import annotations
 import shutil
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -57,6 +57,7 @@ __all__ = [
     "OutputDirectoryError",
     "analyse_project",
     "plan_migration",
+    "run_batch",
     "run_migration",
 ]
 
@@ -268,6 +269,122 @@ def run_migration(
     analysis = analyse_project(
         root, source_language=source_language, options=options.scan, progress=progress
     )
+    return _generate(analysis, output_dir, options, started, started_at, progress, should_cancel)
+
+
+def run_batch(
+    root: Path | str,
+    output_dir: Path | str,
+    targets: list[str],
+    options: MigrationOptions | None = None,
+    *,
+    source_language: str = "python",
+) -> dict[str, MigrationOutcome]:
+    """Translate one snapshot into one subdirectory per target.
+
+    The target list overrides options.target. Only this call shares analysis
+    and read-only transformed modules. Every backend validates independently.
+    """
+    options = options or MigrationOptions()
+    if not targets or len(set(targets)) != len(targets):
+        raise UnsupportedPairError("provide a nonempty list of distinct target languages")
+    for target in targets:
+        registry.resolve(source_language, target)
+    started = time.monotonic()
+    started_at = datetime.now(UTC).isoformat(timespec="seconds")
+    snapshot = analyse_project(root, source_language=source_language, options=options.scan)
+    base = Path(output_dir).expanduser().resolve()
+    for target in targets:
+        destination = base / target
+        if destination.is_symlink() or destination.parent != base:
+            raise OutputDirectoryError(f"unsafe target directory: {destination}")
+        prepare_output_dir(destination, snapshot.root, overwrite=options.overwrite)
+
+    prepared: dict[bool, _Prepared] = {}
+    outcomes = {}
+    for target in targets:
+        # Diagnostics emitted by one backend must not leak into another report.
+        analysis = replace(snapshot, diagnostics=DiagnosticBag())
+        analysis.diagnostics.extend(list(snapshot.diagnostics))
+        outcomes[target] = _generate(
+            analysis,
+            base / target,
+            replace(options, target=target),
+            started,
+            started_at,
+            None,
+            None,
+            prepared,
+        )
+        # The first target accounts for shared setup, later ones for incremental work.
+        started = time.monotonic()
+        started_at = datetime.now(UTC).isoformat(timespec="seconds")
+    return outcomes
+
+
+@dataclass
+class _Prepared:
+    modules: list[IRModule]
+    index: ProjectIndex | None
+    applied: list[str]
+    skipped: list[str]
+    diagnostics: DiagnosticBag
+    shareable: bool
+
+
+def _transform(analysis: AnalysisResult, target: str, infer: bool) -> _Prepared:
+    diagnostics = DiagnosticBag()
+    shareable = True
+    transformed: list[IRModule] = []
+    applied: list[str] = []
+    skipped: list[str] = []
+    inherited_fields = collect_inherited_fields(analysis.modules)
+    for module in analysis.modules:
+        # The construction pass needs project-wide knowledge, so it is built
+        # per module from the symbol index rather than bundled with the
+        # module-local default passes.
+        pipeline = default_pipeline(target, inherited_fields=inherited_fields)
+        pipeline.passes.insert(0, ClassConstructionPass.for_module(module, analysis.graph.symbols))
+        if any(p.targets for p in pipeline.passes):
+            shareable = False
+        result = pipeline.run(module, diagnostics)
+        transformed.append(result.module)
+        _merge_pass_names(result, applied, skipped)
+
+    # Project-level passes need every module's local passes to have run first:
+    # type inference reads fields the field pass declared in other modules.
+    index = ProjectIndex.build(transformed) if infer else None
+    # Imported modules first, so inferred module-variable types reach importers.
+    finished: dict[str, IRModule] = {}
+    project = project_pipeline(target, index)
+    if any(p.targets for p in project.passes):
+        shareable = False
+    for module in inference_order(transformed):
+        result = project.run(module, diagnostics)
+        finished[module.name] = result.module
+        _merge_pass_names(result, applied, skipped)
+    transformed = [finished[module.name] for module in transformed]
+    if index is not None:
+        # Backends resolve names against the final, fully typed IR.
+        index = ProjectIndex.build(transformed)
+    # A pass that had work to do in any module counts as applied; listing it as
+    # both applied and skipped would tell the reader nothing.
+    skipped = [name for name in skipped if name not in applied]
+
+    return _Prepared(transformed, index, applied, skipped, diagnostics, shareable)
+
+
+def _generate(
+    analysis: AnalysisResult,
+    output_dir: Path | str,
+    options: MigrationOptions,
+    started: float,
+    started_at: str,
+    progress: ProgressCallback | None,
+    should_cancel: CancelCallback | None,
+    cache: dict[bool, _Prepared] | None = None,
+) -> MigrationOutcome:
+    source_language = analysis.source_language
     resolved_root = analysis.root
 
     try:
@@ -280,38 +397,15 @@ def run_migration(
     plan = plan_migration(analysis, target=options.target)
     output = prepare_output_dir(output_dir, resolved_root, overwrite=options.overwrite)
 
-    transformed: list[IRModule] = []
-    applied: list[str] = []
-    skipped: list[str] = []
-    inherited_fields = collect_inherited_fields(analysis.modules)
-    for module in analysis.modules:
-        # The construction pass needs project-wide knowledge, so it is built
-        # per module from the symbol index rather than bundled with the
-        # module-local default passes.
-        pipeline = default_pipeline(options.target, inherited_fields=inherited_fields)
-        pipeline.passes.insert(0, ClassConstructionPass.for_module(module, analysis.graph.symbols))
-        result = pipeline.run(module, analysis.diagnostics)
-        transformed.append(result.module)
-        _merge_pass_names(result, applied, skipped)
-
-    # Project-level passes need every module's local passes to have run first:
-    # type inference reads fields the field pass declared in other modules.
-    index = (
-        ProjectIndex.build(transformed) if getattr(backend, "uses_type_inference", False) else None
-    )
-    # Imported modules first, so inferred module-variable types reach importers.
-    finished: dict[str, IRModule] = {}
-    for module in inference_order(transformed):
-        result = project_pipeline(options.target, index).run(module, analysis.diagnostics)
-        finished[module.name] = result.module
-        _merge_pass_names(result, applied, skipped)
-    transformed = [finished[module.name] for module in transformed]
-    if index is not None:
-        # Backends resolve names against the final, fully typed IR.
-        index = ProjectIndex.build(transformed)
-    # A pass that had work to do in any module counts as applied; listing it as
-    # both applied and skipped would tell the reader nothing.
-    skipped = [name for name in skipped if name not in applied]
+    infer = getattr(backend, "uses_type_inference", False)
+    prepared = cache.get(infer) if cache is not None else None
+    if prepared is None:
+        prepared = _transform(analysis, options.target, infer)
+        if cache is not None and prepared.shareable:
+            cache[infer] = prepared
+    analysis.diagnostics.extend(list(prepared.diagnostics))
+    transformed, index = prepared.modules, prepared.index
+    applied, skipped = list(prepared.applied), list(prepared.skipped)
 
     written: list[str] = []
     backend_gaps: list[IRUnsupported] = []
