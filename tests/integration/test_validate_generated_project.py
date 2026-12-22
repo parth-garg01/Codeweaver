@@ -33,6 +33,8 @@ CLEAN_SOURCE = (
     "    for i in range(len(accounts)):\n"
     "        running += accounts[i].balance\n"
     "    return running\n"
+    "\n"
+    "print(total([]))\n"
 )
 
 

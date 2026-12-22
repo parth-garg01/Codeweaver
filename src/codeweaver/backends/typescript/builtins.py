@@ -129,6 +129,7 @@ def _isinstance(args: list[str], call: IRCall, ctx: EmitContext) -> str:
 
 
 def _print(args: list[str], call: IRCall, ctx: EmitContext) -> str:  # noqa: ARG001
+    ctx.helpers.add("console")
     return f"console.log({', '.join(args)})"
 
 

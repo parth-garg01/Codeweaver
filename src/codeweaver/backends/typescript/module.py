@@ -127,6 +127,12 @@ def generate_module(
         writer.blank()
         _emit_function(function, writer, ctx, exported=True)
 
+    if "console" in ctx.helpers:
+        # ES2022 has no host types. Keep the declaration local, even for scripts.
+        writer.blank()
+        writer.line("export {};")
+        writer.line("declare const console: { log(...args: unknown[]): void };")
+
     return GeneratedFile(
         path=output_path,
         source_path=module.path,
