@@ -63,6 +63,7 @@ def _driver(
     cases: list[list[int]],
     generated: bool,
     timeout: float,
+    benchmark: bool,
 ) -> list[str]:
     suffixes = {
         "python": (".py",),
@@ -82,13 +83,12 @@ def _driver(
         raise CodeWeaverError("execution requires one library with a simple filename")
     path = Path(paths[0])
     rows = [",".join(map(str, row)) for row in cases]
+    iterations = max(100, 100_000 // len(rows))
     if language == "python":
-        return [
-            sys.executable,
-            "-I",
-            "-c",
-            f"import runpy\nf=runpy.run_path({str(path)!r})[{function!r}]\nfor args in {cases!r}: print(f(*args))",
-        ]
+        driver = f"import runpy,time\nf=runpy.run_path({str(path)!r})[{function!r}]\ncases={cases!r}\nfor args in cases: print(f(*args))\n"
+        if benchmark:
+            driver += f"start=time.perf_counter_ns()\nfor _ in range({iterations}):\n for args in cases: f(*args)\nprint(time.perf_counter_ns()-start)"
+        return [sys.executable, "-I", "-c", driver]
     if language == "typescript":
         _command(
             [
@@ -107,13 +107,17 @@ def _driver(
         )
         js = folder / "compiled" / path.with_suffix(".js").name
         js.rename(folder / "library.mjs")
-        return [
-            "node",
-            "--input-type=module",
-            "-e",
+        driver = (
             f"import {{{function} as fn}} from './library.mjs';"
-            + f"for (const args of {json.dumps(cases)}) console.log(fn(...args));",
-        ]
+            + f"const cases={json.dumps(cases)};for (const args of cases) console.log(fn(...args));"
+        )
+        if benchmark:
+            driver += (
+                "let sink=0;const start=process.hrtime.bigint();"
+                + f"for(let i=0;i<{iterations};i++) for(const args of cases) sink ^= fn(...args);"
+                + "globalThis.sink=sink;console.log(String(process.hrtime.bigint()-start));"
+            )
+        return ["node", "--input-type=module", "-e", driver]
     if language == "java":
         content = (folder / path).read_text()
         cls = re.search(r"\bclass\s+([a-zA-Z_]\w*)", content)
@@ -122,9 +126,17 @@ def _driver(
         package = re.search(r"^package ([\w.]+);", content, re.M)
         prefix = package[1] + "." if package else ""
         body = "".join(f"System.out.println({cls[1]}.{function}({row}));\n" for row in rows)
+        if benchmark:
+            table = ",".join("{" + row + "}" for row in rows)
+            args = ",".join(f"row[{k}]" for k in range(len(cases[0])))
+            body += (
+                f"int[][] table = {{{table}}}; long start = System.nanoTime();"
+                + f"for(int i=0;i<{iterations};i++) for(int[] row:table) sink = {cls[1]}.{function}({args});"
+                + "System.out.println(System.nanoTime()-start);"
+            )
         driver = (
             (package[0] if package else "")
-            + "class CWProbe {public static void main(String[] args){"
+            + "class CWProbe {static volatile long sink; public static void main(String[] args){"
             + body
             + "}}"
         )
@@ -144,7 +156,16 @@ def _driver(
             raise CodeWeaverError("cannot resolve generated namespace")
         prefix = namespace[1] + "::"
     body = "".join(f'printf("%lld\\n", (long long){prefix}{function}({row}));\n' for row in rows)
-    driver = f'#include <stdio.h>\n#include "{header}"\nint main(void) {{\n{body}return 0;}}'
+    if benchmark:
+        table = ",".join("{" + (row or "0") + "}" for row in rows)
+        args = ",".join(f"table[j][{k}]" for k in range(len(cases[0])))
+        body += (
+            f"volatile int table[][{max(1, len(cases[0]))}]={{{table}}};volatile long long sink;"
+            + "struct timespec start,end;clock_gettime(CLOCK_MONOTONIC,&start);"
+            + f"for(int i=0;i<{iterations};i++) for(int j=0;j<{len(rows)};j++) sink={prefix}{function}({args});"
+            + 'clock_gettime(CLOCK_MONOTONIC,&end);printf("%lld\\n", (long long)(end.tv_sec-start.tv_sec)*1000000000LL+end.tv_nsec-start.tv_nsec);'
+        )
+    driver = f'#define _POSIX_C_SOURCE 200809L\n#include <time.h>\n#include <stdio.h>\n#include "{header}"\nint main(void) {{\n{body}return 0;}}'
     name = "cw_driver.cpp" if cpp else "cw_driver.c"
     (folder / name).write_text(driver)
     _command(
@@ -190,7 +211,9 @@ def sample(
             dest.write_bytes(src.read_bytes())
             if digest(dest) != expected:
                 raise CodeWeaverError(f"input changed: {name}")
-        command = _driver(workspace, list(files), language, function, cases, generated, timeout)
+        command = _driver(
+            workspace, list(files), language, function, cases, generated, timeout, repeats > 1
+        )
         for _ in range(repeats):
             code, elapsed, peak, stdout, err = json.loads(
                 _command(
@@ -199,6 +222,11 @@ def sample(
                     timeout + 5,
                 )
             )
+            if repeats > 1 and not code:
+                stdout, _, duration = stdout.rstrip().rpartition("\n")
+                elapsed = int(duration)
+                if elapsed <= 0:
+                    raise CodeWeaverError("invalid measurement duration")
             if (
                 code
                 or len(stdout.splitlines()) != len(cases)
@@ -222,6 +250,10 @@ def verify(
     cases: list[list[int]] | None = None,
 ) -> dict:
     data = inspect_manifest(root, output)
+    if "tuning" in data:
+        from codeweaver.tuning import check_schedule
+
+        check_schedule(data["tuning"]["schedule"])
     if not policy.allow_tests:
         if function or cases is not None:
             raise CodeWeaverError("supply --allow-tests to execute code")

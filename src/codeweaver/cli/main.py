@@ -105,6 +105,18 @@ def build_parser() -> argparse.ArgumentParser:
     sync.add_argument("--watch", action="store_true", help="repeat when source files change")
     sync.add_argument("--no-validate", action="store_true")
 
+    tune = subparsers.add_parser("tune", help="Compare trusted integer functions on this host")
+    tune.add_argument("project", type=Path)
+    tune.add_argument("--from", dest="source_language", default="python")
+    tune.add_argument("--to", required=True)
+    tune.add_argument("--out", type=Path, required=True)
+    tune.add_argument("--function", required=True)
+    tune.add_argument("--cases", type=Path, required=True)
+    tune.add_argument("--memory-mib", type=int)
+    tune.add_argument(
+        "--allow-tests", action="store_true", help="execute source and both candidates"
+    )
+
     verify = subparsers.add_parser(
         "verify", help="Check fingerprints or replay trusted integer functions"
     )
@@ -248,6 +260,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "plan": _cmd_plan,
         "sync": _cmd_sync,
         "verify": _cmd_verify,
+        "tune": _cmd_tune,
         "migrate": _cmd_migrate,
         "validate": _cmd_validate,
         "report": _cmd_report,
@@ -378,6 +391,27 @@ def _cmd_plan(args: argparse.Namespace) -> int:
         print(f"MISSING toolchains: {', '.join(plan.missing_toolchains)}")
         print("  validation will be skipped and the result reported as unverified")
     print("Review this plan before running 'codeweaver migrate'.")
+    return EXIT_OK
+
+
+def _cmd_tune(args: argparse.Namespace) -> int:
+    from codeweaver.tuning import tune
+
+    try:
+        results = tune(
+            args.project,
+            args.out,
+            args.source_language,
+            args.to,
+            args.function,
+            json.loads(args.cases.read_text()),
+            ExecutionPolicy(allow_tests=args.allow_tests),
+            args.memory_mib,
+        )
+    except (CodeWeaverError, OSError, ValueError) as exc:
+        print(f"tuning failed: {exc}", file=sys.stderr)
+        return EXIT_FAILED
+    print(json.dumps(results, indent=2))
     return EXIT_OK
 
 
