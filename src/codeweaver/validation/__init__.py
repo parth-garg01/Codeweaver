@@ -65,6 +65,23 @@ def validate_project(
         toolchains = detect_toolchains(TYPESCRIPT_TOOLS, project_root=root)
         report.tool_versions = toolchains.versions()
         report.add(run_typecheck(root, policy=policy, toolchains=toolchains, source_map=source_map))
+    elif target == "python":
+        name = "Python syntax check"
+        sources = sorted(root.rglob("*.py"))
+        if not policy.permits("typecheck"):
+            report.add(CheckResult.skipped(name, policy.refusal_reason("typecheck")))
+        elif not sources:
+            report.add(CheckResult.skipped(name, "no Python sources"))
+        else:
+            try:
+                for path in sources:
+                    if path.is_symlink():
+                        raise ValueError(f"refusing to compile symlink {path}")
+                    compile(path.read_text(encoding="utf-8"), str(path), "exec", dont_inherit=True)
+            except (OSError, SyntaxError, ValueError, RecursionError) as exc:
+                report.add(CheckResult(name, CheckOutcome.FAILED, reason=str(exc)))
+            else:
+                report.add(CheckResult(name, CheckOutcome.PASSED))
     elif target in PROFILES:
         check = run_compile_check(root, PROFILES[target], policy=policy, source_map=source_map)
         report.add(check)

@@ -14,7 +14,9 @@ from __future__ import annotations
 from codeweaver.backends.c import CBackend
 from codeweaver.backends.cpp import CppBackend
 from codeweaver.backends.java import JavaBackend
+from codeweaver.backends.python import PythonBackend
 from codeweaver.backends.typescript import TypeScriptBackend
+from codeweaver.frontends.portable import EXTENSIONS, PortableFrontend
 from codeweaver.frontends.python import PythonFrontend
 from codeweaver.language_registry import LanguagePair, LanguageRegistry, SupportLevel, registry
 
@@ -77,6 +79,17 @@ def register_all(target: LanguageRegistry | None = None) -> LanguageRegistry:
             ),
         )
     )
+    into.register_backend(PythonBackend())
+    for source, extensions in EXTENSIONS.items():
+        frontend = PortableFrontend(source, into.backends[source].display_name, extensions)
+        into.register_frontend(frontend)
+        for destination in into.target_languages():
+            if source != destination:
+                into.declare_pair(
+                    LanguagePair(
+                        source, destination, SupportLevel.PARTIAL, frontend.known_limitations[0]
+                    )
+                )
     return into
 
 

@@ -131,7 +131,7 @@ class RegistrationTests(unittest.TestCase):
         from codeweaver.adapters import register_all
 
         matrix = register_all(LanguageRegistry()).support_matrix()
-        self.assertEqual(matrix["sources"][0]["language"], "python")
+        self.assertIn("python", [source["language"] for source in matrix["sources"]])
         self.assertIn("typescript", [target["language"] for target in matrix["targets"]])
 
 

@@ -67,7 +67,11 @@ class LanguagesTests(unittest.TestCase):
         code, out, _ = run("languages", "--json")
         self.assertEqual(code, 0)
         payload = json.loads(out)
-        self.assertEqual(payload["pairs"][0]["source"], "python")
+        languages = {"python", "typescript", "java", "cpp", "c"}
+        self.assertEqual(
+            {(pair["source"], pair["target"]) for pair in payload["pairs"]},
+            {(a, b) for a in languages for b in languages if a != b},
+        )
 
 
 class ScanTests(unittest.TestCase):

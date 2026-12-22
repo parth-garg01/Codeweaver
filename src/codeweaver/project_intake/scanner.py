@@ -39,6 +39,10 @@ DEFAULT_MAX_FILE_BYTES = 2 * 1024 * 1024
 #: Extensions the scanner recognises as source input.  Recognition is not the
 #: same as support: the language registry decides what can actually be parsed.
 SOURCE_EXTENSIONS: dict[str, str] = {
+    ".c": "c",
+    ".cc": "cpp",
+    ".cpp": "cpp",
+    ".cxx": "cpp",
     ".py": "python",
     ".pyi": "python",
     ".ts": "typescript",

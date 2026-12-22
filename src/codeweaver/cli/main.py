@@ -72,7 +72,7 @@ def build_parser() -> argparse.ArgumentParser:
             "--from",
             dest="source_language",
             default="python",
-            help="source language (default: python)",
+            help="source language: python, typescript, cpp, java or c (default: python)",
         )
         sub.add_argument(
             "--max-file-bytes",
@@ -98,7 +98,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--to",
         dest="target",
         default="typescript",
-        help="target language: typescript, cpp, java or c (default: typescript)",
+        help="target language: python, typescript, cpp, java or c (default: typescript)",
     )
 
     migrate_parser = with_project("migrate", "Generate the target project.")
@@ -106,7 +106,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--to",
         dest="target",
         default="typescript",
-        help="target language: typescript, cpp, java or c (default: typescript)",
+        help="target language: python, typescript, cpp, java or c (default: typescript)",
     )
     migrate_parser.add_argument(
         "--out", type=Path, required=True, help="output directory (must be outside the project)"
@@ -147,7 +147,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--to",
         dest="target",
         default="typescript",
-        help="target language: typescript, cpp, java or c (default: typescript)",
+        help="target language: python, typescript, cpp, java or c (default: typescript)",
     )
     validate_parser.add_argument(
         "--allow-tests", action="store_true", help="run tests; this executes generated code"
