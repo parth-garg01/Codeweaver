@@ -14,7 +14,7 @@ Every target reports a construct it cannot express the same way: a
 diagnostic, a `CODEWEAVER-UNSUPPORTED` marker in the generated source, and an
 entry in the report, which makes the migration **incomplete** (exit code 3).
 That holds whether the frontend or the backend found the gap, so a `dict` that
-C cannot represent counts just like a `match` statement no target supports.
+C cannot represent counts just like a mapping pattern no target supports.
 
 The TypeScript project is checked with `tsc --noEmit` under `strict`. The one
 strictness option left off is `noUncheckedIndexedAccess`: it models a language
@@ -28,6 +28,11 @@ diagnostic plus a marker in the generated source.
 
 Run `codeweaver languages` for the live matrix, which is generated from the
 adapters themselves rather than from this document.
+
+All four targets translate `match` on an integer variable into an `if` chain.
+Cases can use integer literals, alternatives such as `case -1 | 0:`, and an
+optional final `case _:`. Guards, captures, structured patterns and computed
+subjects are reported as unsupported.
 
 ## Python → TypeScript
 
@@ -73,7 +78,7 @@ the generated file:
 | --------- | ------ |
 | Multi-clause comprehensions; other generator expressions | Not lowered by this build |
 | `with` / `async with` | No direct equivalent; needs explicit try/finally |
-| `match` | No structural pattern matching in the target |
+| Other `match` forms | Only integer cases as described above |
 | Nested `def` / `class` | Not lifted to module scope |
 | Starred or nested destructuring, starred `for` targets | Needs explicit element access |
 | `global` / `nonlocal` | No equivalent scoping |
@@ -180,7 +185,7 @@ against CPython.
 | `try`/`except` | translated | translated | reported |
 | `try`/`finally` without handlers | translated | translated | translated (finally is skipped if the body raises, which ends the program) |
 | Lambdas, nested functions, closures | lambdas only | lambdas only | reported |
-| Generators, `async`, `with`, `match` | reported | reported | reported |
+| Generators, `async`, `with`, other `match` forms | reported | reported | reported |
 | Values whose type inference cannot determine | `auto`/templates | `Object` | reported |
 | Multiple inheritance | first base only | first base only | first base only |
 

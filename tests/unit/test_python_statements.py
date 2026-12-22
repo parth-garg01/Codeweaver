@@ -226,8 +226,11 @@ class UnsupportedStatementTests(StatementTestCase):
     def test_global_and_nonlocal_are_reported(self) -> None:
         self.assertIsInstance(self.one("global x"), IRUnsupported)
 
-    def test_match_is_reported(self) -> None:
-        node = self.one("match x:\n    case 1:\n        pass")
+    def test_integer_match_becomes_if(self) -> None:
+        self.assertIsInstance(self.one("match x:\n    case 1:\n        pass"), IRIf)
+
+    def test_guarded_match_is_reported(self) -> None:
+        node = self.one("match x:\n    case 1 if ready:\n        pass")
         self.assertIsInstance(node, IRUnsupported)
         self.assertIn("if/elif", node.hint)
 

@@ -421,10 +421,46 @@ def _scope_declaration(node: ast.stmt, ctx: ConversionContext) -> IRNode:
     )
 
 
-def _match(node: ast.stmt, ctx: ConversionContext) -> IRNode:
+def _match_test(subject: ast.Name, pattern: ast.pattern) -> ast.expr | None:
+    """Only compare literals, so testing alternatives cannot rebind the subject."""
+    alternatives = pattern.patterns if isinstance(pattern, ast.MatchOr) else [pattern]
+    tests: list[ast.expr] = []
+    for item in alternatives:
+        if not isinstance(item, ast.MatchValue):
+            return None
+        value = item.value
+        literal = (
+            value.operand
+            if isinstance(value, ast.UnaryOp) and isinstance(value.op, ast.USub)
+            else value
+        )
+        if not isinstance(literal, ast.Constant) or type(literal.value) is not int:
+            return None
+        tests.append(ast.copy_location(ast.Compare(subject, [ast.Eq()], [value]), item))
+    if len(tests) == 1:
+        return tests[0]
+    return ast.copy_location(ast.BoolOp(ast.Or(), tests), pattern)
+
+
+def _match(node: ast.Match, ctx: ConversionContext) -> IRNode:
+    # Validate the entire chain before converting any bindings or diagnostics.
+    if isinstance(node.subject, ast.Name) and all(case.guard is None for case in node.cases):
+        tail: list[ast.stmt] = []
+        for case in reversed(node.cases):
+            pattern = case.pattern
+            if isinstance(pattern, ast.MatchAs) and pattern.name is None and not tail:
+                tail = case.body
+                continue
+            test = _match_test(node.subject, pattern)
+            if test is None:
+                break
+            tail = [ast.copy_location(ast.If(test, case.body, tail), pattern)]
+        else:
+            if isinstance(node.cases[0].pattern, ast.MatchValue | ast.MatchOr):
+                return convert_statement(tail[0], ctx)
     return ctx.unsupported(
         node,
-        "structural pattern matching has no IR mapping",
+        "only integer literal patterns on a named subject without guards are supported",
         hint="rewrite as an if/elif chain",
     )
 

@@ -2,7 +2,18 @@ from app.algo import LIMIT, SQUARES, bubble_sort, collatz, fib, find_first, mean
 from app.shapes import Circle, Rect, Shape, Square, total_area
 
 
+def classify(value: int) -> int:
+    match value:
+        case -1 | 0:
+            return 10
+        case 1:
+            return 20
+        case _:
+            return 30
+
+
 def main() -> None:
+    print(classify(-1), classify(0), classify(1), classify(2))
     print("fib", fib(30), fib(90))
     primes = primes_below(LIMIT)
     print("primes", primes, len(primes))
