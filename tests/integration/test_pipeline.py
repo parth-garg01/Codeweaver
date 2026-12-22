@@ -5,6 +5,7 @@ from __future__ import annotations
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from codeweaver.pipeline import (
     MigrationOptions,
@@ -101,6 +102,15 @@ class PlanTests(unittest.TestCase):
 
     def test_required_toolchain_is_declared(self) -> None:
         self.assertEqual(self.plan.required_toolchains, ("tsc",))
+
+    def test_planning_checks_path_without_starting_compilers(self) -> None:
+        with patch("subprocess.run", side_effect=AssertionError("unexpected version probe")):
+            with patch("shutil.which", return_value=None):
+                self.assertEqual(
+                    plan_migration(analyse_project(FIXTURE)).missing_toolchains, ("tsc",)
+                )
+            with patch("shutil.which", return_value="/bin/tsc"):
+                self.assertEqual(plan_migration(analyse_project(FIXTURE)).missing_toolchains, ())
 
     def test_known_limitations_come_from_both_adapters(self) -> None:
         joined = " ".join(self.plan.known_limitations)

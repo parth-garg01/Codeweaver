@@ -16,6 +16,7 @@ Three safety rules are enforced here rather than left to callers:
 
 from __future__ import annotations
 
+import shutil
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -47,7 +48,7 @@ from codeweaver.transforms import default_pipeline, project_pipeline
 from codeweaver.transforms.construction import ClassConstructionPass
 from codeweaver.transforms.inference import inference_order
 from codeweaver.transforms.inheritance import collect_inherited_fields
-from codeweaver.validation import ExecutionPolicy, detect_toolchains, validate_project
+from codeweaver.validation import ExecutionPolicy, validate_project
 
 __all__ = [
     "AnalysisResult",
@@ -206,7 +207,9 @@ def analyse_project(
 def plan_migration(analysis: AnalysisResult, *, target: str = "typescript") -> MigrationPlan:
     """Build the migration plan for an analysed project."""
     frontend, backend, pair = registry.resolve(analysis.source_language, target)
-    toolchains = detect_toolchains(backend.required_toolchains)
+    # Planning only needs executable presence. Validation probes versions and
+    # runs the actual compiler, including when a local tool overrides PATH.
+    missing = tuple(name for name in backend.required_toolchains if not shutil.which(name))
     return build_plan(
         analysis.modules,
         analysis.graph,
@@ -214,7 +217,7 @@ def plan_migration(analysis: AnalysisResult, *, target: str = "typescript") -> M
         target_language=target,
         support_level=pair.level.value,
         required_toolchains=backend.required_toolchains,
-        missing_toolchains=tuple(toolchains.missing(backend.required_toolchains)),
+        missing_toolchains=missing,
         known_limitations=tuple(frontend.known_limitations) + tuple(backend.known_limitations),
     )
 
