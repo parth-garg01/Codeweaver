@@ -30,6 +30,7 @@ class EmitContext:
     #: ``self``/``cls``).  References to it become ``this``.
     receiver: str = ""
     integer_returns: bool = False
+    gather_calls: set[int] = field(default_factory=set)
 
     def record_gap(self, node: IRUnsupported) -> str:
         """Record an unsupported node and return the marker comment text."""

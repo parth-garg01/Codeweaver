@@ -6,8 +6,7 @@ approximated, and each one reports what it did:
 * ``except A: ... except B: ...`` becomes a single ``catch`` with an
   ``instanceof`` chain that re-throws anything unmatched, because JavaScript
   has no typed catch clauses;
-* ``try/else`` moves into the ``try`` block, which means an exception raised in
-  the else clause becomes catchable — reported as a behaviour change;
+* ``try/else`` uses a completion flag so handlers cannot catch else failures;
 * ``while/else`` and ``for/else`` have no equivalent and are reported rather
   than dropped.
 """
@@ -297,25 +296,38 @@ def _emit_thrown(value, ctx: EmitContext) -> str:
 
 
 def _try(node: IRTry, writer: CodeWriter, ctx: EmitContext) -> None:
-    writer.line("try {", node.span)
-    writer.indent()
-    emit_block(node.body, writer, ctx)
-    if node.else_body is not None and not node.else_body.is_empty:
-        ctx.warn(
-            "CW0626",
-            "try/else body is emitted inside the try block, so exceptions it "
-            "raises become catchable",
-            span=node.span,
-            hint="move the else body after the try statement if that matters",
-        )
-        writer.line("// try/else body")
-        emit_block(node.else_body, writer, ctx)
-    writer.dedent()
-    if node.handlers:
+    otherwise = node.else_body
+    if otherwise and node.handlers:
+        # A block scopes the synthetic name, even in nested or adjacent tries.
+        writer.line("try {" if node.finally_body else "{", node.span)
+        writer.indent()
+        writer.line("let $cwCompleted = false;")
+        writer.line("try {")
+        writer.indent()
+        emit_block(node.body, writer, ctx)
+        writer.line("$cwCompleted = true;")
+        writer.dedent()
         writer.line(f"}} catch ({_CAUGHT}) {{")
         writer.indent()
         _emit_handlers(node.handlers, writer, ctx)
         writer.dedent()
+        writer.line("}")
+        writer.line("if ($cwCompleted) {")
+        writer.indent()
+        emit_block(otherwise, writer, ctx)
+        writer.dedent()
+        writer.line("}")
+        writer.dedent()
+    else:
+        writer.line("try {", node.span)
+        writer.indent()
+        emit_block(node.body, writer, ctx)
+        writer.dedent()
+        if node.handlers:
+            writer.line(f"}} catch ({_CAUGHT}) {{")
+            writer.indent()
+            _emit_handlers(node.handlers, writer, ctx)
+            writer.dedent()
     if node.finally_body is not None and not node.finally_body.is_empty:
         writer.line("} finally {")
         writer.indent()

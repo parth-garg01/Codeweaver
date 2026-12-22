@@ -160,10 +160,10 @@ class ExceptionEmitTests(StatementEmitTestCase):
         rendered = self.emit("try:\n    f()\nfinally:\n    g()")
         self.assertIn("} finally {", rendered)
 
-    def test_try_else_is_inlined_and_reported(self) -> None:
+    def test_try_else_runs_outside_catch(self) -> None:
         rendered = self.emit("try:\n    f()\nexcept A:\n    g()\nelse:\n    h()")
-        self.assertIn("// try/else body", rendered)
-        self.assertIn("CW0626", self.codes())
+        self.assertLess(rendered.index("catch ("), rendered.index("if ($cwCompleted)"))
+        self.assertLess(rendered.index("if ($cwCompleted)"), rendered.index("h();"))
 
     def test_raise(self) -> None:
         self.assertEqual(self.emit("raise MyError('x')"), 'throw new MyError("x");\n')

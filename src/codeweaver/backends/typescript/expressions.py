@@ -268,6 +268,8 @@ def _call(node: IRCall, ctx: EmitContext) -> Emitted:
         arguments = ", ".join(emit_expression(item, ctx).text for item in node.args)
         return Emitted(f"super({arguments})", _MEMBER)
     arguments = [emit_expression(argument, ctx).text for argument in node.args]
+    if id(node) in ctx.gather_calls:
+        return Emitted(f"globalThis.Promise.all([{', '.join(arguments)}])", _MEMBER)
     builtin = map_builtin_call(node, arguments, ctx)
     if builtin is not None:
         return Emitted(builtin, _MEMBER)

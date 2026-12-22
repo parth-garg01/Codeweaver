@@ -133,6 +133,11 @@ def _print(args: list[str], call: IRCall, ctx: EmitContext) -> str:  # noqa: ARG
     return f"console.log({', '.join(args)})"
 
 
+def _round(args: list[str], call: IRCall, ctx: EmitContext) -> str:  # noqa: ARG001
+    ctx.need_helper("roundEven")
+    return f"$cwRoundEven({args[0]})"
+
+
 def _min_max(name: str) -> _Mapping:
     def render(args: list[str], call: IRCall, ctx: EmitContext) -> str:
         if len(args) == 1:
@@ -161,10 +166,7 @@ _MAPPINGS: dict[str, _Mapping] = {
     "float": _simple("Number({0})"),
     "bool": _simple("Boolean({0})"),
     "abs": _simple("Math.abs({0})"),
-    "round": _simple(
-        "Math.round({0})",
-        note="Python rounds halves to even; Math.round rounds halves up",
-    ),
+    "round": _Mapping(_round, (1, 1)),
     "list": _simple("Array.from({0})"),
     "tuple": _simple("Array.from({0})"),
     "set": _simple("new Set({0})"),

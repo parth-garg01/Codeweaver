@@ -39,9 +39,9 @@ class ConversionBuiltinTests(BuiltinEmitTestCase):
         self.assertEqual(self.emit("int(x)"), "Math.trunc(Number(x))")
         self.assertIn("CW0666", self.codes())
 
-    def test_round_difference_is_reported(self) -> None:
-        self.assertEqual(self.emit("round(x)"), "Math.round(x)")
-        self.assertIn("CW0666", self.codes())
+    def test_round_calls_ties_to_even_helper(self) -> None:
+        self.assertEqual(self.emit("round(x)"), "$cwRoundEven(x)")
+        self.assertIn("roundEven", self.ctx.helpers)
 
     def test_abs(self) -> None:
         self.assertEqual(self.emit("abs(x)"), "Math.abs(x)")

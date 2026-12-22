@@ -26,8 +26,9 @@ from codeweaver.backends.typescript.statements import emit_block, emit_statement
 from codeweaver.backends.typescript.types import render_return_type, render_type
 from codeweaver.backends.typescript.writer import CodeWriter
 from codeweaver.diagnostics import DiagnosticBag
+from codeweaver.ir.base import walk
 from codeweaver.ir.declarations import IRClass, IRFunction, IRImport, IRModule, Visibility
-from codeweaver.ir.expressions import IRName
+from codeweaver.ir.expressions import IRAttribute, IRAwait, IRCall, IRName, IRParam
 from codeweaver.ir.statements import IRVarDecl
 from codeweaver.ir.types import TypeKind, t_int
 
@@ -127,6 +128,13 @@ def generate_module(
         writer.blank()
         _emit_function(function, writer, ctx, exported=True)
 
+    if "roundEven" in ctx.helpers:
+        writer.blank()
+        writer.line("function $cwRoundEven(x: number): number {")
+        writer.line('  if (!Number.isFinite(x)) throw new RangeError("non-finite round");')
+        writer.line("  const n = Math.floor(x);")
+        writer.line("  return (x - n === 0.5 ? n + Math.abs(n % 2) : Math.round(x)) + 0;")
+        writer.line("}")
     if "console" in ctx.helpers:
         # ES2022 has no host types. Keep the declaration local, even for scripts.
         writer.blank()
@@ -151,6 +159,32 @@ def _emit_doc_comment(text: str, writer: CodeWriter) -> None:
     writer.line(" */")
 
 
+def _gather_only(module: IRModule, name: str) -> set[int]:
+    """Recognize awaited gather calls only when every use is accounted for."""
+    uses = set()
+    receivers = set()
+    calls = set()
+    for node in walk(module):
+        if isinstance(node, IRParam | IRVarDecl | IRFunction | IRClass) and node.name == name:
+            return set()
+        if isinstance(node, IRName) and node.name == name:
+            uses.add(id(node))
+        if not isinstance(node, IRAwait) or not isinstance(node.operand, IRCall):
+            continue
+        call = node.operand
+        attr = call.callee
+        if (
+            isinstance(attr, IRAttribute)
+            and attr.name == "gather"
+            and isinstance(attr.target, IRName)
+            and attr.target.name == name
+            and not (call.keywords or call.star_args or call.star_keywords)
+        ):
+            receivers.add(id(attr.target))
+            calls.add(id(call))
+    return calls if receivers == uses else set()
+
+
 def _emit_import(
     imported: IRImport,
     module: IRModule,
@@ -162,6 +196,21 @@ def _emit_import(
 
     absolute = resolve_relative_import(module.name, imported.module, imported.level)
     specifier = layout.specifier(module.name, absolute)
+    if (
+        specifier is None
+        and absolute == "asyncio"
+        and not imported.level
+        and imported.imports_whole_module
+    ):
+        calls = _gather_only(module, imported.module_alias or "asyncio")
+        if calls:
+            ctx.gather_calls.update(calls)
+            ctx.warn(
+                "CW0679",
+                "awaited gather uses Promise.all. Scheduling and cancellation may differ.",
+                span=imported.span,
+            )
+            return
     if specifier is None:
         ctx.warn(
             "CW0640",
