@@ -69,6 +69,16 @@ class NodeFoundationTests(unittest.TestCase):
         kinds = [node.kind for node in walk(tree)]
         self.assertEqual(kinds, ["binary", "binary", "name", "name", "name"])
 
+    def test_walk_preserves_child_order_after_mutation(self) -> None:
+        call = IRCall(IRName("f"), [IRName("a"), IRName("b")], [IRKeyword("x", IRName("c"))])
+        self.assertEqual(
+            [n.name for n in walk(call) if isinstance(n, IRName)], ["f", "a", "b", "c"]
+        )
+        call.args.reverse()
+        self.assertEqual(
+            [n.name for n in walk(call) if isinstance(n, IRName)], ["f", "b", "a", "c"]
+        )
+
     def test_every_registered_kind_resolves_to_its_class(self) -> None:
         for kind in registered_kinds():
             self.assertEqual(node_class(kind).kind, kind)

@@ -17,7 +17,7 @@ from collections import Counter
 
 from codeweaver.diagnostics import DiagnosticBag, SourceSpan
 from codeweaver.errors import IRSchemaError
-from codeweaver.ir.base import IRNode, IRUnsupported, registered_kinds, walk
+from codeweaver.ir.base import IRNode, IRUnsupported, is_registered_kind, walk
 from codeweaver.ir.declarations import IRClass, IRFunction, IRImport, IRModule
 from codeweaver.ir.expressions import IRExpression, IRParam
 from codeweaver.ir.statements import IRBlock, IRStatement, IRTry
@@ -77,7 +77,7 @@ def validate_node(
     diagnostics = bag if bag is not None else DiagnosticBag()
     span = node.span or (SourceSpan(module_path) if module_path else None)
 
-    if node.kind not in registered_kinds():
+    if not is_registered_kind(node.kind):
         diagnostics.error(
             "CW0305",
             f"node kind {node.kind!r} is not registered in the IR schema",

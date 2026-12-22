@@ -28,6 +28,7 @@ __all__ = [
     "decode_value",
     "encode_value",
     "ir_node",
+    "is_registered_kind",
     "node_class",
     "node_from_dict",
     "registered_kinds",
@@ -47,6 +48,8 @@ _NODE_TYPES: dict[str, type[IRNode]] = {}
 #: answer on every call, and traversal asks once per node visited, so caching
 #: per class is the single largest saving in a whole-project run.
 _PAYLOAD_NAMES: dict[type, tuple[str, ...]] = {}
+_REVERSE_FIELDS: dict[type, tuple[str, ...]] = {}
+_SEQUENCES = (list, tuple)
 _PAYLOAD_FIELDS: dict[type, tuple[dataclasses.Field[Any], ...]] = {}
 
 T = TypeVar("T", bound="type[IRNode]")
@@ -142,6 +145,11 @@ def node_class(kind: str) -> type[IRNode]:
         raise IRSchemaError(f"unknown IR node kind: {kind!r}") from None
 
 
+def is_registered_kind(kind: str) -> bool:
+    """Check membership without sorting the registry for each validated node."""
+    return kind in _NODE_TYPES
+
+
 def registered_kinds() -> list[str]:
     return sorted(_NODE_TYPES)
 
@@ -189,14 +197,27 @@ def walk(node: IRNode):
     """
     stack: list[IRNode] = [node]
     pop = stack.pop
-    extend = stack.extend
+    push = stack.append
     while stack:
         current = pop()
         yield current
-        children = current.children()
-        if children:
-            children.reverse()
-            extend(children)
+        # Push in reverse field and element order to avoid allocating a
+        # children list per visit. Cache field order only, never node values.
+        cls = type(current)
+        names = _REVERSE_FIELDS.get(cls)
+        if names is None:
+            if cls.children is not IRNode.children:
+                stack.extend(reversed(current.children()))
+                continue
+            names = _REVERSE_FIELDS[cls] = cls.payload_names()[::-1]
+        for name in names:
+            value = getattr(current, name)
+            if isinstance(value, IRNode):
+                push(value)
+            elif isinstance(value, _SEQUENCES):
+                for child in reversed(value):
+                    if isinstance(child, IRNode):
+                        push(child)
 
 
 @ir_node
