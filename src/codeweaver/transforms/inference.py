@@ -969,30 +969,32 @@ def inference_order(modules: list[IRModule]) -> list[IRModule]:
 
     Inference publishes module-variable types as it goes, so inferring in
     import order lets ``from config import LIMITS`` see the inferred type of
-    ``LIMITS``.  Import cycles keep their source order.
+    ``LIMITS``.  Cycles finish in depth-first traversal order.
     """
     from codeweaver.graph.dependency import resolve_relative_import
 
     by_name = {module.name: module for module in modules}
     ordered: list[IRModule] = []
-    state: dict[str, int] = {}
-
-    def visit(module: IRModule) -> None:
-        if state.get(module.name):
-            return
-        state[module.name] = 1
-        for imported in module.imports:
-            absolute = resolve_relative_import(module.name, imported.module, imported.level)
-            candidates = [absolute] + [f"{absolute}.{name.name}" for name in imported.names]
-            for candidate in candidates:
-                dependency = by_name.get(candidate)
-                if dependency is not None and dependency is not module:
-                    visit(dependency)
-        ordered.append(module)
-        state[module.name] = 2
-
-    for module in modules:
-        visit(module)
+    seen: set[str] = set()
+    # Explicit exit frames preserve recursive postorder even for import chains
+    # deeper than Python's call stack. Mark on entry to break cycles.
+    for root in modules:
+        stack = [(root, False)]
+        while stack:
+            module, exiting = stack.pop()
+            if exiting:
+                ordered.append(module)
+                continue
+            if module.name in seen:
+                continue
+            seen.add(module.name)
+            stack.append((module, True))
+            for imported in reversed(module.imports):
+                absolute = resolve_relative_import(module.name, imported.module, imported.level)
+                candidates = [absolute] + [f"{absolute}.{name.name}" for name in imported.names]
+                for candidate in reversed(candidates):
+                    if candidate in by_name and candidate not in seen:
+                        stack.append((by_name[candidate], False))
     return ordered
 
 
