@@ -136,6 +136,16 @@ def _var_decl(node: IRVarDecl, writer: CodeWriter, ctx: CppContext) -> None:
         return
     spelled = declared_type(node.name, node.var_type, ctx, span=node.span)
     value = emit_expression(node.value, ctx, node.var_type).text
+    if (
+        ctx.function
+        and ctx.layout
+        and isinstance(node.value, IRName)
+        and node.value.name in ctx.locals
+        and node.name in ctx.layout.mutability.aliases.get(id(ctx.function), {})
+    ):
+        # Borrow only a stable enclosing binding. A temporary would dangle.
+        writer.line(f"auto& {name} = {value};", node.span)
+        return
     prefix = "const " if node.is_const and spelled != "auto" else ""
     writer.line(f"{prefix}{spelled} {name} = {value};", node.span)
 

@@ -229,6 +229,7 @@ class ParamMutability:
 
     #: ``id(IRFunction)`` -> mutated parameter names.
     mutated: dict[int, set[str]] = field(default_factory=dict)
+    aliases: dict[int, dict[str, str]] = field(default_factory=dict)
 
     @classmethod
     def compute(cls, index: ProjectIndex) -> ParamMutability:
@@ -244,7 +245,24 @@ class ParamMutability:
         result = cls()
         for _, function, _ in functions:
             params = {param.name for param in function.params}
-            result.mutated[id(function)] = _directly_mutated(function) & params
+            aliases: dict[str, str] = {}
+            for statement in function.body.statements:
+                if (
+                    isinstance(statement, IRVarDecl)
+                    and isinstance(statement.value, IRName)
+                    and statement.value.value_type.name in ("list", "dict", "set")
+                ):
+                    aliases[statement.name] = statement.value.name
+            if aliases:
+                rebound = rebound_names(function)
+                stable: dict[str, str] = {}
+                for alias, owner in aliases.items():
+                    if alias not in rebound and owner not in rebound:
+                        stable[alias] = stable.get(owner, owner)
+                result.aliases[id(function)] = stable
+            mutated = _directly_mutated(function)
+            origins = result.aliases.get(id(function), {})
+            result.mutated[id(function)] = {origins.get(n, n) for n in mutated} & params
 
         # Propagate through calls until nothing changes: passing a parameter to
         # a project function that mutates that argument mutates it here too.
@@ -254,6 +272,7 @@ class ParamMutability:
             for module, function, owner in functions:
                 params = {param.name for param in function.params}
                 current = result.mutated[id(function)]
+                origins = result.aliases.get(id(function), {})
                 for node in walk(function.body):
                     if not isinstance(node, IRCall):
                         continue
@@ -266,20 +285,21 @@ class ParamMutability:
                             break
                         if (
                             isinstance(argument, IRName)
-                            and argument.name in params
-                            and argument.name not in current
+                            and (origin := origins.get(argument.name, argument.name)) in params
+                            and origin not in current
                             and callee.params[position].name in callee_mutated
                         ):
-                            current.add(argument.name)
+                            current.add(origin)
                             changed = True
                     for keyword in node.keywords:
                         if (
                             isinstance(keyword.value, IRName)
-                            and keyword.value.name in params
-                            and keyword.value.name not in current
+                            and (origin := origins.get(keyword.value.name, keyword.value.name))
+                            in params
+                            and origin not in current
                             and keyword.name in callee_mutated
                         ):
-                            current.add(keyword.value.name)
+                            current.add(origin)
                             changed = True
         return result
 

@@ -77,3 +77,25 @@ def branch() -> None:
                 check=True,
             )
             self.assertEqual(run.stdout, "[2,-2,0,4]\n7\noutside\n")
+
+    def test_cpp_stable_alias_mutates_owner_through_call(self) -> None:
+        code = """def add(xs: list[int], x: int) -> None:
+    xs.append(x)
+
+def update(xs: list[int], y: int) -> None:
+    alias = xs
+    add(alias, y)
+
+def score(x: int, y: int) -> int:
+    values = [x]
+    update(values, y)
+    return sum(values)
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            root, out = Path(tmp) / "src", Path(tmp) / "out"
+            fixture(root, "python", {"python": code})
+            result = run_batch(root, out, ["cpp"])["cpp"]
+            if result.plan.missing_toolchains:
+                self.skipTest("C++ compiler unavailable")
+            self.assertEqual(result.report.status.value, "passed", result.report.to_dict())
+            self.assertEqual(execute(out / "cpp", "cpp", True), execute(root, "python", False))
