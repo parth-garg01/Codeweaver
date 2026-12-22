@@ -44,6 +44,10 @@ class LiteralEmitTests(EmitTestCase):
 
 
 class OperatorEmitTests(EmitTestCase):
+    def test_repeated_signs_never_mutate_the_operand(self) -> None:
+        self.assertEqual(self.emit("-(-x)"), "-(-x)")
+        self.assertEqual(self.emit("+(+x)"), "+(+x)")
+
     def test_arithmetic(self) -> None:
         self.assertEqual(self.emit("a + b"), "a + b")
         self.assertEqual(self.emit("a * b"), "a * b")

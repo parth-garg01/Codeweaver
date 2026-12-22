@@ -201,6 +201,9 @@ def _binary(node: IRBinary, ctx: EmitContext) -> Emitted:
 def _unary(node: IRUnary, ctx: EmitContext) -> Emitted:
     spelling = _UNARY_SPELLING[node.op]
     operand = emit_expression(node.operand, ctx).at_least(_UNARY)
+    # Adjacent signs would tokenize as increment or decrement.
+    if spelling in ("+", "-") and operand.startswith(spelling):
+        operand = f"({operand})"
     return Emitted(f"{spelling}{operand}", _UNARY)
 
 

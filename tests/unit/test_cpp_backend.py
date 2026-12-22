@@ -24,6 +24,9 @@ class ArithmeticTests(unittest.TestCase):
         out = cpp("X: int = 9000000000\n")
         self.assertIn("INT64_C(9000000000)", out)
 
+    def test_repeated_unary_plus_is_not_increment(self) -> None:
+        self.assertIn("+(+x)", cpp("def f(x: int) -> int:\n    return +(+x)\n"))
+
     def test_ints_and_floats_have_fixed_width_types(self) -> None:
         out = cpp("def f(a: int, b: float) -> bool:\n    return a > b\n")
         self.assertIn("bool f(std::int64_t a, double b)", out)

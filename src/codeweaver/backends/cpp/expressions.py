@@ -450,7 +450,7 @@ def _unary(node: IRUnary, ctx: CppContext, expected: IRType | None) -> Emitted:
         return Emitted(f"!{inner.at_least(UNARY)}", UNARY)
     spelling = {UnaryOp.NEG: "-", UnaryOp.POS: "+", UnaryOp.BIT_NOT: "~"}[node.op]
     operand = emit_expression(node.operand, ctx).at_least(UNARY)
-    if spelling == "-" and operand.startswith("-"):
+    if spelling in ("+", "-") and operand.startswith(spelling):
         operand = f"({operand})"
     return Emitted(f"{spelling}{operand}", UNARY)
 
