@@ -79,12 +79,9 @@ def _is_generic(function: IRFunction, ctx: CppContext) -> bool:
 
 
 def _param_text(
-    param: IRParam, function: IRFunction, ctx: CppContext, *, with_default: bool
+    param: IRParam, ctx: CppContext, *, with_default: bool, rebound: bool, mutated: bool
 ) -> str:
     name = safe_identifier(param.name)
-    layout = ctx.layout
-    mutated = layout.mutability.of(function) if layout is not None else set()
-    rebound = param.name in rebound_names(function)
     if param.style == "var_positional":
         element = render_type(param.param_type, ctx)
         spelled = f"std::vector<{element}>" if element else None
@@ -101,11 +98,11 @@ def _param_text(
                 span=param.span,
                 hint="annotate it so the function can be compiled once, out of line",
             )
-        base = "auto" if rebound else "auto&" if param.name in mutated else "const auto&"
+        base = "auto" if rebound else "auto&" if mutated else "const auto&"
         text = f"{base} {name}"
     elif _passed_by_value(param.param_type) or rebound:
         text = f"{spelled} {name}"
-    elif param.name in mutated:
+    elif mutated:
         text = f"{spelled}& {name}"
     else:
         text = f"const {spelled}& {name}"
@@ -124,8 +121,20 @@ def _passed_by_value(ir_type: IRType) -> bool:
 
 
 def _params(function: IRFunction, ctx: CppContext, *, with_default: bool) -> str:
+    # Scalar arguments are always passed by value. Only reference candidates
+    # need a body scan, shared across the entire parameter list.
+    needs_analysis = any(not _passed_by_value(p.param_type) for p in function.params)
+    rebound = rebound_names(function) if needs_analysis else set()
+    mutated = ctx.layout.mutability.of(function) if needs_analysis and ctx.layout else set()
     return ", ".join(
-        _param_text(param, function, ctx, with_default=with_default) for param in function.params
+        _param_text(
+            param,
+            ctx,
+            with_default=with_default,
+            rebound=param.name in rebound,
+            mutated=param.name in mutated,
+        )
+        for param in function.params
     )
 
 
