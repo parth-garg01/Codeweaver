@@ -150,6 +150,16 @@ def _literal(node: IRLiteral, ctx: EmitContext) -> Emitted:
         return Emitted("null")
     if isinstance(value, bool):
         return Emitted("true" if value else "false")
+    if isinstance(value, int) and value.bit_length() > 53:
+        # Above 2**53 only multiples of the local binary64 spacing are exact.
+        bits = value.bit_length()
+        if bits > 1024 or value % (1 << (bits - 53)):
+            ctx.warn(
+                "CW0678",
+                "integer literal cannot be represented exactly as a TypeScript number",
+                span=node.span,
+                hint="use a bigint representation consistently across this computation",
+            )
     if isinstance(value, int | float):
         return Emitted(node.source_text or repr(value))
     if isinstance(value, str):

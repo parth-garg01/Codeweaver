@@ -28,6 +28,16 @@ class EvidenceTests(unittest.TestCase):
             with self.assertRaisesRegex(CodeWeaverError, "changed"):
                 verify(root, py, TRUSTED, "score", [[1, 2]])
 
+    def test_inexact_literal_identified_without_rejecting_exact_large_powers(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root, out = Path(tmp) / "src", Path(tmp) / "out"
+            root.mkdir()
+            (root / "numbers.py").write_text("A = 9007199254740992\nB = 9007199254740993\n")
+            run_batch(root, out, ["typescript"], MigrationOptions(run_validation=False))
+            data = json.loads((out / "typescript" / MANIFEST).read_text())
+            self.assertEqual([item["code"] for item in data["unpreserved"]], ["CW0678"])
+            self.assertTrue(data["unpreserved"][0]["span"])
+
     def test_all_routes(self) -> None:
         for tool in ("cc", "c++", "node", "tsc", "javac", "java"):
             if not shutil.which(tool):

@@ -40,7 +40,9 @@ def manifest(
         if target == "cpp"
         else "target runtime",
         "mutability": "container identity beyond local bindings unverified",
-        "exceptions": "try/else outside handlers, exception type identity unverified",
+        "exceptions": "exception handlers unsupported"
+        if target == "c"
+        else "try/else outside handlers, exception type identity unverified",
         "concurrency": "scheduling, cancellation and races unverified",
     }
     return {
@@ -70,6 +72,7 @@ def manifest(
             "exception identity",
             "concurrency",
         ],
+        "unpreserved": [item.to_dict() for item in report.warnings if item.code == "CW0678"],
         "unsupported": [item.to_dict() for item in report.unsupported],
         "failedInputs": analysis.parse_failures,
         "warnings": sorted({item.code for item in report.warnings}),
