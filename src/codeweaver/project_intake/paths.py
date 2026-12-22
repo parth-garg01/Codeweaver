@@ -9,7 +9,7 @@ means.
 
 from __future__ import annotations
 
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 from codeweaver.errors import CodeWeaverError
 
@@ -57,12 +57,20 @@ def resolve_within(root: Path, candidate: Path | str) -> Path:
     ``candidate`` may be absolute or relative to *root*.  The returned path is
     always absolute and fully resolved.
     """
-    root_resolved = root.resolve()
+    return _resolve_under(root.resolve(), candidate)
+
+
+def _resolve_under(root_resolved: Path, candidate: Path | str) -> Path:
+    """Check and return the same resolved path under a canonical root."""
     raw = Path(candidate)
     joined = raw if raw.is_absolute() else root_resolved / raw
-    if not contains_path(root_resolved, joined):
+    try:
+        resolved = joined.resolve()
+    except OSError as exc:
+        raise PathSafetyError(f"cannot resolve path {candidate}: {exc}") from exc
+    if not resolved.is_relative_to(root_resolved):
         raise PathSafetyError(f"path escapes project root: {candidate}")
-    return joined.resolve()
+    return resolved
 
 
 def safe_relative_path(root: Path, candidate: Path) -> str:
@@ -72,6 +80,5 @@ def safe_relative_path(root: Path, candidate: Path) -> str:
     migration report store, so that records stay comparable between machines
     and never leak absolute filesystem paths.
     """
-    resolved = resolve_within(root, candidate)
-    relative = resolved.relative_to(root.resolve())
-    return str(PurePosixPath(relative))
+    canonical = root.resolve()
+    return _resolve_under(canonical, candidate).relative_to(canonical).as_posix()

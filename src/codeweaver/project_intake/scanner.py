@@ -19,9 +19,9 @@ from codeweaver.diagnostics import DiagnosticBag, SourceSpan
 from codeweaver.project_intake.ignore import IgnoreRules, load_ignore_rules
 from codeweaver.project_intake.paths import (
     PathSafetyError,
+    _resolve_under,
     contains_path,
     normalise_root,
-    safe_relative_path,
 )
 
 __all__ = [
@@ -190,7 +190,7 @@ def scan_project(
 
 def _relative_or_none(root: Path, child: Path, result: ScanResult) -> str | None:
     try:
-        return safe_relative_path(root, child)
+        return _resolve_under(root, child).relative_to(root).as_posix()
     except PathSafetyError as exc:
         name = child.name
         result.skipped.append(SkippedPath(name, "escapes-root", str(exc)))
