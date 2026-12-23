@@ -14,7 +14,9 @@ object.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 from codeweaver.backends.typescript.builtins import map_builtin_call
 from codeweaver.backends.typescript.context import EmitContext
@@ -275,8 +277,8 @@ def _call(node: IRCall, ctx: EmitContext) -> Emitted:
         and node.callee.name == "__init__"
         and _is_super(node.callee.target)
     ):
-        arguments = ", ".join(emit_expression(item, ctx).text for item in node.args)
-        return Emitted(f"super({arguments})", _MEMBER)
+        super_args = ", ".join(emit_expression(item, ctx).text for item in node.args)
+        return Emitted(f"super({super_args})", _MEMBER)
     arguments = [emit_expression(argument, ctx).text for argument in node.args]
     if id(node) in ctx.gather_calls:
         return Emitted(f"globalThis.Promise.all([{', '.join(arguments)}])", _MEMBER)
@@ -467,7 +469,9 @@ def emit_params(params: list[IRParam], ctx: EmitContext) -> str:
     return ", ".join(rendered)
 
 
-_HANDLERS: dict[type[IRNode], object] = {
+# The exact node subclass is selected by the dispatch key.
+_Handler = Callable[[Any, EmitContext], Emitted]
+_HANDLERS: dict[type[IRNode], _Handler] = {
     IRLiteral: _literal,
     IRName: _name,
     IRBinary: _binary,
