@@ -1,5 +1,6 @@
 """Exercise reviewed function bodies from an installed CPython and pip distribution."""
 
+import argparse
 import ast
 import hashlib
 import importlib.metadata
@@ -48,10 +49,14 @@ FIXTURES = [
 ]
 
 
-def extract(module: str, name: str, args: list[str], result: str) -> tuple[str, str]:
+def source_path(module: str) -> Path:
     stdlib = Path(sysconfig.get_path("stdlib"))
     vendor = Path(importlib.metadata.distribution("pip").locate_file("pip/_vendor"))
-    path = (vendor if "/" in module else stdlib) / (module + ".py")
+    return (vendor if "/" in module else stdlib) / (module + ".py")
+
+
+def extract(module: str, name: str, args: list[str], result: str) -> tuple[str, str]:
+    path = source_path(module)
     (fn,) = [
         node
         for node in ast.parse(path.read_bytes()).body
@@ -79,7 +84,42 @@ def extract(module: str, name: str, args: list[str], result: str) -> tuple[str, 
     return ast.unparse(fn) + "\n", digest
 
 
+def audit_modules():
+    """Report compile and unsupported-feature gaps without running any library."""
+    with TemporaryDirectory() as tmp:
+        for module, *_ in FIXTURES:
+            root = Path(tmp) / module
+            src = root / "src"
+            src.mkdir(parents=True)
+            path = source_path(module)
+            (src / path.name).write_bytes(path.read_bytes())
+            for target in ("c", "cpp", "java", "typescript"):
+                outcome = run_batch(src, root / ("out-" + target), [target], MigrationOptions())[
+                    target
+                ]
+                report = outcome.report
+                print(
+                    json.dumps(
+                        {
+                            "module": module,
+                            "target": target,
+                            "status": report.status.value,
+                            "gaps": report.unsupported_total,
+                            "errors": len(report.errors),
+                            "checks": report.validation.summary(),
+                        }
+                    ),
+                    flush=True,
+                )
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--modules", action="store_true", help="audit whole files with compiler checks only"
+    )
+    if parser.parse_args().modules:
+        return audit_modules()
     failures = 0
     policy = ExecutionPolicy(allow_tests=True)
     print(json.dumps({"python": sys.version.split()[0], "pip": importlib.metadata.version("pip")}))
