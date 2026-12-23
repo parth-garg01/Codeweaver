@@ -48,6 +48,18 @@ on 231 input pairs per workload, including negatives and zero. Integer
 results use one zero. TypeScript code relying on a distinct negative zero
 falls outside the integer subset.
 
+## Portable binary64 functions
+
+The same four built-in readers also accept homogeneous floating-point
+files. Declare all parameters, locals and results as `double` in C, C++
+and Java. Start TypeScript files with `// codeweaver: binary64` on the
+first line and use `number`. Use finite decimal literals such as `1.0`
+with digits on both sides of the point and no exponent. The integer
+subset's control flow, calls and arithmetic operators carry over. Mixed
+numeric types and division are unsupported. Use
+[typed verification](semantic-migration.md#check-binary64-results-in-all-20-directions)
+to check rounding and signed zeros on concrete inputs.
+
 ## Python input
 
 For Python input, an unsupported construct produces a
@@ -145,9 +157,11 @@ occurrence, because a passing `tsc` run does not make them safe:
   lose precision and `/` is no longer exact.
 - **Keyword arguments** become a trailing options object; the callee must
   accept one.
-- **`await asyncio.gather(...)`** uses `Promise.all` for positional calls
-  when all uses of the module import match this form. Results retain input
-  order. Scheduling and cancellation can differ.
+- **`await asyncio.gather(...)`** uses `Promise.all` by default or with
+  literal `return_exceptions=False`. Literal `True` uses `Promise.allSettled`
+  and collects results and rejection reasons in input order. Dynamic
+  flags are unsupported. Scheduling, exception identity and cancellation
+  can differ.
 - **`while`/`else`** and **`for`/`else`** bodies are not emitted at all.
 - **Chained comparisons** evaluate the middle operand twice.
 - **Membership tests** (`x in xs`) assume an array or string unless the
@@ -249,8 +263,9 @@ In C, a function that contains a gap is replaced by a stub that stops with
   bytes in C/C++ or UTF-16 units in Java and TypeScript. Non-ASCII
   literals in C/C++ receive a `CW0682` warning.
 - **C++ container aliases** borrow stable local list, dict and set bindings.
-  Rebinding or escaping aliases can still produce copies. Java and C share
-  references.
+  Straight-line rebinding keeps earlier references alive. List `+=`
+  mutates the existing list and snapshots self-extension. Conditional
+  rebinding or escaping aliases can still produce copies.
 - **C never frees memory**; define `CW_ALLOC` (for example as Boehm GC's
   `GC_MALLOC`) for long-running programs.
 - **`/=` on an int variable** keeps the integer type in the target.

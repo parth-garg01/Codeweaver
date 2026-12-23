@@ -9,6 +9,9 @@ PYTHONPATH=src python3 benchmarks/run.py --runtime --repeat 5
 See the [cross-language study](cross-language.md) for all 20 source and
 target combinations, batch conversion timings and executable checks.
 
+See [semantic verification results](semantic-results.md) for binary64 replay,
+shared-list fault detection and the full-module audit.
+
 ## Verification across all 20 directions
 
 The following benchmarks execute trusted repository fixtures using all

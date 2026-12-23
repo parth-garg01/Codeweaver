@@ -21,8 +21,8 @@ you exactly what it did not.
 | Python 3.11+ | Java 17 | partial — documented construct subset | `javac` |
 | Python 3.11+ | C11 | partial — narrower subset (no dict/set/tuple, no try/except) | `cc -std=c11 -fsyntax-only` |
 
-C, C++, Java and TypeScript can also serve as inputs for **integer function
-libraries**. Each translates to the other three and to Python. This gives
+C, C++, Java and TypeScript can also serve as inputs for **integer or binary64
+function libraries**. Each translates to the other three and to Python. This gives
 20 directed pairs with different coverage. Check the
 [portable subset](docs/support-matrix.md#portable-integer-functions) before
 using these newer directions. Python output is syntax-checked with `compile()`.
@@ -92,8 +92,11 @@ and `codeweaver report` retain the last requested target.
 
 Use [verification, synchronization and tuning](docs/semantic-migration.md)
 to generate distinguishing inputs with `verify --generate`, replay
-integer return certificates with a standalone checker, or try a repair
-in a new tree with `--repair-to`. For deterministic libraries,
+certificates with a standalone checker, or try an integer repair
+in a new tree with `--repair-to`. Use `verify --observe` to compare
+floating-point results in all 20 directions or to check typed Python
+returns and list mutations. See the [measured coverage and limitations](benchmarks/semantic-results.md).
+For deterministic integer libraries,
 `--incremental DIR` reuses unchanged observations. The guide also covers
 `sync --watch`, host tuning and declarative dialects.
 

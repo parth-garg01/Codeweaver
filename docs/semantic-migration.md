@@ -2,7 +2,7 @@
 
 The [support matrix](support-matrix.md) defines the input languages and each
 target's limits. Python has the broadest input coverage. The other four
-readers handle self-contained integer libraries. All commands run locally.
+readers handle self-contained integer or binary64 libraries. All commands run locally.
 
 ## Run a small example
 
@@ -51,7 +51,7 @@ Additional unlisted output files are outside the integrity check.
 
 - `codeweaver verify java-lib --out ports/python` checks fingerprints
   without running library code. Exit 3 means behavior remains unverified.
-- With `--allow-tests`, supply a function and either `--generate` or a JSON
+- For integer verification with `--allow-tests`, supply a function and either `--generate` or a JSON
   array of 1–256 argument lists of equal length, each with up to 12 signed
   int32 values. Use a trusted single-file integer library with a simple filename.
   Check source-language preconditions, especially signed overflow in C and
@@ -60,10 +60,80 @@ Additional unlisted output files are outside the integrity check.
   gives exit 1 and zero-based case indices. Repeating with only
   `--allow-tests` replays the saved observations. Supplying new inputs
   replaces the witness. Sync drops stale observations after edits.
-- `preserved` covers observed return values only. `unverified` lists gaps
+- `preserved` lists the observations that matched. `unverified` lists gaps
   such as side effects and scheduling. `unpreserved` identifies known
   losses such as inexact integer literals. `unsupported` and `failedInputs`
   describe constructs or files the translator could not handle.
+
+## Check binary64 results in all 20 directions
+
+Use one self-contained file and a simple function name. A TypeScript
+source needs the first line `// codeweaver: binary64` and an exported
+function. Use `double` in C, C++ and Java, or `float` annotations in Python.
+
+```sh
+mkdir products
+echo 'double product(double x, double y) { return x * y; }' > products/lib.c
+codeweaver migrate products --from c --to python --out products-py
+codeweaver verify products --out products-py --function product --observe --generate --allow-tests
+python3 -I src/codeweaver/certificate.py products products-py --allow-tests
+```
+
+For functions returning one expression of up to 64 arithmetic operations
+on float arguments and constants, `--generate` models a change at one
+operation at a time. It propagates rounding to binary32, loss of a zero
+sign, flushing a subnormal to signed zero or saturation of an infinity to
+the return. An input earns credit only for changes still visible there.
+The selector greedily adds up to 16 rows from a fixed boundary pool.
+`distinguished` and `uncovered` refer to modeled changes found in that pool.
+They cannot establish coverage of all possible inputs or compiler behaviors.
+
+For other supported functions, pass `--cases` with finite JSON decimals
+such as `[[0.0,-0.0],[5e-324,1.0]]`. Each float result is compared by its
+binary64 bits, including the sign of zero. All NaNs compare alike. Native
+replay disables contraction with `-ffp-contract=off`. A different compiler
+or production build can change the result.
+
+## Check shared state from Python
+
+```sh
+mkdir lists
+printf 'def subject(a: list[int], b: list[int]) -> int:\n    a.append(7)\n    return len(b)\n' > lists/lib.py
+echo '[[[4],[4]]]' > controls.json
+codeweaver migrate lists --from python --to cpp --out lists-cpp
+codeweaver verify lists --out lists-cpp --function subject --cases controls.json --observe --generate --allow-tests
+codeweaver verify lists --out lists-cpp --allow-tests
+```
+
+The control passes two distinct lists with the same contents. The added
+case `[[4],{"ref":0}]` passes one list twice. The return changes from
+1 to 2 in Python. Each target must agree on both returns and the contents
+of each list after each call. A backward reference uses a zero-based
+argument index. Supply such cases directly by omitting `--generate`.
+
+Starting from separate equal-valued lists, the generator ranks sharing
+pairs by whether a write affects a later read of length or elements,
+then by lexical order of writes and reads. It follows simple local aliases.
+It can miss branch conditions, indirect effects and writes that leave
+values unchanged. `selection.contrasts` pairs controls with generated
+variants. `sharingFailures` identifies differing fields where the control
+passed and the shared variant failed. A failed control remains a mismatch.
+
+Python input supports an undecorated top-level positional function with
+`bool`, `int`, `float`, `str` or `list[int]` annotations. A return may also
+be `None`. Async results require TypeScript. Use 1–256 rows with at most
+12 arguments, signed 32-bit input integers, at most 1,024 integers per list
+and at most 4,096 UTF-8 bytes per string without NUL. Backend support
+still applies. Annotations alone cannot make an unsupported body executable.
+
+Omit `--allow-tests` for a preview. A matching typed run records the
+contract, cases and observations in the witness. The standalone checker
+rederives the source signature and reruns both sides. It shares the trusted
+`observations.py` driver with the verifier and runs independently of the
+translator. Keep both checker files together. These finite checks leave
+object lifetimes, returned object identity, exception identity, task
+scheduling and unobserved state unverified. Automatic repair, caching
+and tuning currently apply to integer libraries only.
 
 ## Find and repair a precision mismatch
 
@@ -204,7 +274,7 @@ inputs by how many new events each would expose. Greedily add up to 16 cases
 within the 256-case cap. Run those cases on both implementations and the
 source, timing only the original workload. `tuning.boundaryCases` records
 simulated coverage. Unobserved events can be impossible or simply missed.
-The target drivers currently observe returns only.
+The integer tuning drivers observe returns only. See the [comparison](../benchmarks/semantic-results.md) for typed verification and sharing probes.
 
 **Next experiment**
 
