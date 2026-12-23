@@ -80,7 +80,10 @@ def _stage(root: Path, dest: Path, files: dict) -> None:
 
 def _replay(cwd: Path, files: dict, lang: str, generated: bool, witness: dict) -> list[int]:
     def run(*args: str) -> str:
-        result = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=30)
+        try:
+            result = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=30)
+        except subprocess.TimeoutExpired as exc:
+            raise ValueError(f"{args[0]} timed out during independent replay") from exc
         if result.returncode:
             raise ValueError(f"{args[0]} failed: {result.stderr[:500]}")
         return result.stdout

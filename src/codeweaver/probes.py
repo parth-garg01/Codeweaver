@@ -312,6 +312,8 @@ def verify(
 
         if not function:
             raise CodeWeaverError("supply --function with --generate")
+        if cases is not None:
+            check_cases(function, cases)
         analysis = analyse_project(root, source_language=data["source"])
         selection = generate(analysis, function, data["target"], cases or [])
         cases = [*(cases or []), *selection["added"]]

@@ -87,7 +87,7 @@ def inspect_manifest(root: Path, output: Path) -> dict[str, Any]:
     from codeweaver.sync import safe_file
 
     data = json.loads(safe_file(output, MANIFEST).read_text(encoding="utf-8"))
-    if not isinstance(data, dict) or data.get("version") != 1:
+    if not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] != 1:
         raise CodeWeaverError("unrecognized verification format")
     scan = data.get("scan")
     if (

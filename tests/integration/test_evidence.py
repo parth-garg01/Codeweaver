@@ -27,6 +27,14 @@ class EvidenceTests(unittest.TestCase):
             self.assertEqual(verify(root, py, ExecutionPolicy())["behavior"], "unverified")
             with self.assertRaises(CodeWeaverError):
                 verify(root, py, ExecutionPolicy(), "score", [[1, 2]])
+            with self.assertRaisesRegex(CodeWeaverError, "1 to 256"):
+                verify(root, py, ExecutionPolicy(), "score", [], generate_cases=True)
+            manifest = py / MANIFEST
+            data = json.loads(manifest.read_bytes())
+            manifest.write_text(json.dumps({**data, "version": True}))
+            with self.assertRaisesRegex(CodeWeaverError, "verification format"):
+                verify(root, py, ExecutionPolicy())
+            manifest.write_text(json.dumps(data))
             (py / "app/mathbox.py").write_text("raise RuntimeError()")
             with self.assertRaisesRegex(CodeWeaverError, "changed"):
                 verify(root, py, TRUSTED, "score", [[1, 2]])
