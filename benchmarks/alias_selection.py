@@ -51,6 +51,7 @@ def main():
     trusted = ExecutionPolicy(allow_tests=True)
     hits = {
         "ranked": 0.0,
+        "orderOnly": 0.0,
         "firstPair": 0.0,
         "uniformPair": 0.0,
         "allShared": 0.0,
@@ -74,6 +75,11 @@ def main():
             first = select(program, "subject", spec, rows[:1], budget=1)["added"][0]
             elapsed.append(perf_counter_ns() - start)
             selected = rows.index(first)
+            lexical = rows.index(
+                select(program, "subject", spec, rows[:1], budget=1, match_effects=False)["added"][
+                    0
+                ]
+            )
             for folder, dest in ((src, "reference"), (altered, "mutant")):
                 run_batch(folder, root / dest, TARGETS, MigrationOptions(run_validation=False))
             for target in TARGETS:
@@ -91,6 +97,7 @@ def main():
                 if 0 in failed or not failed:
                     raise ValueError(f"invalid fault fixture: {target} {i}")
                 hits["ranked"] += selected in failed
+                hits["orderOnly"] += lexical in failed
                 hits["firstPair"] += 1 in failed
                 hits["uniformPair"] += sum(j in failed for j in range(1, 7)) / 6
                 hits["allShared"] += 7 in failed
