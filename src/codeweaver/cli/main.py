@@ -124,6 +124,12 @@ def build_parser() -> argparse.ArgumentParser:
     verify.add_argument("--out", type=Path, required=True)
     verify.add_argument("--function")
     verify.add_argument(
+        "--incremental",
+        type=Path,
+        metavar="DIR",
+        help="reuse deterministic integer returns in a trusted cache outside both projects",
+    )
+    verify.add_argument(
         "--repair-to", type=Path, help="on mismatch, validate a repair in a new directory"
     )
     verify.add_argument(
@@ -436,6 +442,7 @@ def _cmd_verify(args: argparse.Namespace) -> int:
             cases,
             generate_cases=args.generate,
             repair_to=args.repair_to,
+            incremental=args.incremental,
         )
     except (CodeWeaverError, OSError, ValueError, TypeError, KeyError) as exc:
         print(f"verification failed: {exc}", file=sys.stderr)

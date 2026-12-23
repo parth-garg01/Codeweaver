@@ -263,7 +263,16 @@ def verify(
     *,
     generate_cases: bool = False,
     repair_to: Path | None = None,
+    incremental: Path | None = None,
 ) -> dict:
+    if incremental is not None:
+        if not (policy.allow_tests and policy.allow_typecheck):
+            raise CodeWeaverError("incremental verification requires --allow-tests")
+        incremental = incremental.expanduser().resolve()
+        if incremental.is_relative_to(root.resolve()) or incremental.is_relative_to(
+            output.resolve()
+        ):
+            raise CodeWeaverError("keep the incremental cache outside source and output trees")
     if repair_to is not None and not policy.allow_tests:
         raise CodeWeaverError("repair requires --allow-tests")
     data = inspect_manifest(root, output)
@@ -307,12 +316,37 @@ def verify(
         function, cases = previous.get("function"), previous.get("cases")
     if not function or cases is None:
         raise CodeWeaverError("supply --function and --cases to record the first witness")
-    expected = sample(
-        root, data["inputs"], data["source"], function, cases, policy, generated=False
-    )["values"]
-    actual = sample(
-        output, data["outputs"], data["target"], function, cases, policy, generated=True
-    )["values"]
+    reuse: dict = {}
+    if incremental is None:
+        expected = sample(
+            root, data["inputs"], data["source"], function, cases, policy, generated=False
+        )["values"]
+        actual = sample(
+            output, data["outputs"], data["target"], function, cases, policy, generated=True
+        )["values"]
+    else:
+        from codeweaver.incremental import observe
+
+        expected, reuse["source"] = observe(
+            incremental,
+            root,
+            data["inputs"],
+            data["source"],
+            function,
+            cases,
+            policy,
+            generated=False,
+        )
+        actual, reuse["target"] = observe(
+            incremental,
+            output,
+            data["outputs"],
+            data["target"],
+            function,
+            cases,
+            policy,
+            generated=True,
+        )
     witness = {
         "function": function,
         "cases": cases,
@@ -338,6 +372,7 @@ def verify(
         "behavior": "matched" if expected == actual else "different",
         "cases": len(cases),
         **({"selection": selection} if selection else {}),
+        **({"incremental": reuse} if reuse else {}),
         "counterexamples": [
             {"inputs": row, "source": a, "target": b}
             for row, a, b in zip(cases, expected, actual, strict=True)
