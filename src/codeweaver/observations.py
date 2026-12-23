@@ -302,14 +302,14 @@ def _compiled(
     body = "\n".join(chunks)
     if spec["returns"] == "None":
         if java:
-            classes = {
+            param_types = {
                 "int": "long",
                 "bool": "boolean",
                 "float": "double",
                 "str": "String",
                 LIST: "java.util.List",
             }
-            params = "".join(f",{classes[t]}.class" for t in spec["arguments"])
+            params = "".join(f",{param_types[t]}.class" for t in spec["arguments"])
             body = (
                 f'if({path.stem}.class.getDeclaredMethod("{name}"{params}).getReturnType()!=void.class) '
                 'throw new IllegalArgumentException("expected void");' + body
