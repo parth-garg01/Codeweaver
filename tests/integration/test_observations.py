@@ -118,3 +118,15 @@ class ObservationTests(unittest.TestCase):
             [{"case": 0, "field": "argument 0", "source": "L42,3", "target": "L42"}],
         )
         self.assertNotIn("certificate", json.loads((out / MANIFEST).read_text())["witness"])
+
+    @unittest.skipUnless(shutil.which("node") and shutil.which("tsc"), "needs TypeScript")
+    def test_python_literal_replacement(self):
+        (self.root / "lib.py").write_text(
+            "def rewrite(s: str, old: str, new: str) -> str:\n    return s.replace(old, new).replace('-', '_')\n"
+        )
+        self.translate(["typescript"])
+        cases = [["a.a.b--", ".", "$&"], ["🌎a", "", "b"], ["", "", "-"]]
+        result = verify(
+            self.root, self.out / "typescript", TRUSTED, "rewrite", cases, observe_types=True
+        )
+        self.assertEqual(result["behavior"], "matched", result)

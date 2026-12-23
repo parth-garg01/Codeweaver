@@ -270,6 +270,20 @@ def _logical(node: IRLogical, ctx: EmitContext) -> Emitted:
     return Emitted(f" {spelling} ".join(parts), precedence)
 
 
+def _str_replace(node: IRCall) -> bool:
+    if (
+        not isinstance(node.callee, IRAttribute)
+        or node.callee.name != "replace"
+        or len(node.args) != 2
+        or node.keywords
+        or node.star_args
+        or node.star_keywords
+    ):
+        return False
+    owner = node.callee.target
+    return owner.value_type.name == "str" or (isinstance(owner, IRCall) and _str_replace(owner))
+
+
 def _call(node: IRCall, ctx: EmitContext) -> Emitted:
     # `super().__init__(a)` is `super(a)` in TypeScript, not a method call.
     if (
@@ -291,6 +305,10 @@ def _call(node: IRCall, ctx: EmitContext) -> Emitted:
         # push returns the new length. Python append instead returns None.
         owner = emit_expression(node.callee.target, ctx).text
         return Emitted(f"({owner}.push({arguments[0]}), null)")
+    if isinstance(node.callee, IRAttribute) and _str_replace(node):
+        ctx.need_helper("strReplace")
+        text = emit_expression(node.callee.target, ctx).text
+        return Emitted(f"$cwReplace({text}, {arguments[0]}, {arguments[1]})", _MEMBER)
     if id(node) in ctx.gather_calls:
         # Promise.all accepts non-awaitables, whereas gather rejects them.
         tasks = f"[{', '.join(arguments)}] satisfies PromiseLike<unknown>[]"

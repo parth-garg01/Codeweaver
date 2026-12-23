@@ -148,6 +148,16 @@ def generate_module(
         writer.blank()
         _emit_function(function, writer, ctx, portable="portablePython" in module.meta)
 
+    if "strReplace" in ctx.helpers:
+        writer.blank()
+        writer.line("function $cwReplace(text: string, old: string, replacement: string): string {")
+        # Replacement text can include JavaScript's special dollar patterns.
+        writer.line('  if (old !== "") return text.replaceAll(old, () => replacement);')
+        writer.line('  if (text === "") return replacement;')
+        writer.line(
+            "  return replacement + globalThis.Array.from(text).join(replacement) + replacement;"
+        )
+        writer.line("}")
     if "roundEven" in ctx.helpers:
         writer.blank()
         writer.line("function $cwRoundEven(x: number): number {")
