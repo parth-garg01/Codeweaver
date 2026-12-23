@@ -1,4 +1,4 @@
-"""Parse the shared integer-function subset of C, C++, Java and TypeScript.
+"""Parse the shared numeric-function subset of C, C++, Java and TypeScript.
 
 Normalize the checked grammar to typed Python and reuse the existing IR builder.
 Never evaluate source expressions or copy arbitrary source text into the output.
@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import builtins
 import keyword
+import math
 import re
 from dataclasses import dataclass
 
@@ -23,7 +24,7 @@ EXTENSIONS = {
     "typescript": (".ts",),
 }
 _TOKEN = re.compile(
-    r"\s+|//[^\n]*|/\*.*?\*/|[a-zA-Z_][a-zA-Z_0-9]*|[0-9]+|"
+    r"\s+|//[^\n]*|/\*.*?\*/|[a-zA-Z_][a-zA-Z_0-9]*|[0-9]+(?:\.[0-9]+)?|"
     r"===|!==|==|!=|<=|>=|\+\+|--|\+=|-=|\*=|.",
     re.S,
 )
@@ -59,12 +60,26 @@ _RESERVED = {
 
 
 class _Parser:
-    def __init__(self, source: str, language: str, tokens: dict[str, str] | None, wrap: bool):
+    def __init__(
+        self,
+        source: str,
+        language: str,
+        tokens: dict[str, str] | None,
+        wrap: bool,
+        *,
+        allow_binary64: bool,
+    ):
         self.spellings = tokens or {}
         self.wrap = wrap
         self.source = source
         self.language = language
         self.ts = language == "typescript"
+        self.allow_binary64 = allow_binary64
+        self.binary64 = (
+            allow_binary64
+            and self.ts
+            and source.partition("\n")[0].strip() == "// codeweaver: binary64"
+        )
         self.tokens = (
             m
             for m in _TOKEN.finditer(source)
@@ -74,6 +89,14 @@ class _Parser:
         self.lines: list[str] = []
         self.functions: dict[str, int] = {}
         self.calls: list[tuple[str, int]] = []
+
+    @property
+    def native_type(self) -> str:
+        return "double" if self.binary64 else "int"
+
+    @property
+    def python_type(self) -> str:
+        return "float" if self.binary64 else "int"
 
     @property
     def token(self) -> str:
@@ -98,6 +121,7 @@ class _Parser:
             not _IDENT.fullmatch(name)
             or keyword.iskeyword(name)
             or name in _RESERVED
+            or (self.binary64 and not self.ts and name == "double")
             or hasattr(builtins, name)
         ):
             raise ValueError(f"unsupported identifier {name!r}")
@@ -117,7 +141,7 @@ class _Parser:
         if java:
             self.expect("}")
         if self.token or not self.functions:
-            raise ValueError("expected a file of integer functions")
+            raise ValueError("expected a file of numeric functions")
         for name, count in self.calls:
             if self.functions.get(name) != count:
                 raise ValueError(f"unknown function or wrong argument count for {name}")
@@ -125,7 +149,7 @@ class _Parser:
 
     def binding(self) -> str:
         if not self.ts:
-            self.expect("int")
+            self.expect(self.native_type)
         name = self.name()
         if name in self.locals:
             raise ValueError(f"duplicate binding {name}")
@@ -142,7 +166,11 @@ class _Parser:
             if self.language == "java":
                 self.accept("public")
                 self.expect("static")
-            self.expect("int")
+            # The first signature fixes every local, argument and return in this file.
+            if not self.functions and self.allow_binary64 and self.token == "double":
+                self.binary64 = True
+                self.wrap = False
+            self.expect(self.native_type)
         name = self.name()
         if name in self.functions:
             raise ValueError(f"duplicate function {name}")
@@ -152,7 +180,7 @@ class _Parser:
         if self.token != ")" and not (self.language == "c" and self.accept("void")):
             while True:
                 param = self.binding()
-                params.append(param + ": int")
+                params.append(f"{param}: {self.python_type}")
                 self.locals.add(param)
                 if not self.accept(","):
                     break
@@ -161,7 +189,7 @@ class _Parser:
             self.expect(":")
             self.expect("number")
         self.functions[name] = len(params)
-        self.lines.append(f"def {name}({', '.join(params)}) -> int:")
+        self.lines.append(f"def {name}({', '.join(params)}) -> {self.python_type}:")
         if not self.block(1):
             raise ValueError("missing return on a possible path")
 
@@ -183,7 +211,7 @@ class _Parser:
                 if op not in ("<", ">", "<=", ">=", "==", "!=") and not (
                     self.ts and op in ("===", "!==")
                 ):
-                    raise ValueError("expected an integer comparison")
+                    raise ValueError("expected a numeric comparison")
                 self.expect(op)
                 right = self.expression()
                 self.expect(")")
@@ -204,17 +232,17 @@ class _Parser:
                     raise ValueError("line break after TypeScript return")
                 self.lines.append(indent + "return " + self.expression())
                 returns = True
-            elif self.token == ("let" if self.ts else "int") and depth == 1:
+            elif self.token == ("let" if self.ts else self.native_type) and depth == 1:
                 if self.ts:
                     self.expect("let")
                 name = self.binding()
                 self.expect("=")
-                self.lines.append(f"{indent}{name}: int = {self.expression()}")
+                self.lines.append(f"{indent}{name}: {self.python_type} = {self.expression()}")
                 self.locals.add(name)
             else:
                 name = self.name()
                 if name not in self.locals or self.token not in ("=", "+=", "-=", "*="):
-                    raise ValueError("expected assignment to a local integer")
+                    raise ValueError("expected assignment to a numeric local")
                 op = self.token
                 self.expect(op)
                 rhs = self.expression()
@@ -242,6 +270,15 @@ class _Parser:
             expr = self.expression()
             self.expect(")")
             return f"({expr})"
+        if self.binary64 and self.token and self.token[0].isdigit():
+            value = self.token
+            if not re.fullmatch(r"(?:0|[1-9][0-9]*)\.[0-9]+", value):
+                raise ValueError("binary64 requires decimal literals with a fractional part")
+            number = float(value)
+            if not math.isfinite(number) or (number == 0 and value.strip("0.")):
+                raise ValueError("literal outside the finite binary64 range")
+            self.expect(value)
+            return value
         if re.fullmatch("0|[1-9][0-9]{0,9}", self.token) and int(self.token) <= 2147483647:
             value = self.token
             self.expect(value)
@@ -270,16 +307,23 @@ class PortableFrontend:
     tokens: dict[str, str] | None = None
     wrap32: bool = False
     supported_constructs: tuple[str, ...] = (
-        "integer functions, local assignments, calls, if/else, while, + - *",
+        "numeric functions, local assignments, calls, if/else, while, + - *",
     )
     known_limitations: tuple[str, ...] = (
-        "Only single-file integer libraries with signed 32-bit inputs and intermediates. "
-        "TypeScript numbers must be integers. No overflow, division, imports or entry points.",
+        "Use one numeric domain per file. Built-in readers accept double functions or "
+        "TypeScript with // codeweaver: binary64 on the first line. Otherwise use signed "
+        "32-bit integers. No division, imports or entry points.",
     )
 
     def parse_module(self, source: str, path: str) -> ParseResult:
         wrap = self.language == "java" or self.wrap32
-        parser = _Parser(source, self.grammar or self.language, self.tokens, wrap)
+        parser = _Parser(
+            source,
+            self.grammar or self.language,
+            self.tokens,
+            wrap,
+            allow_binary64=self.language in EXTENSIONS and not self.grammar and self.tokens is None,
+        )
         try:
             if parser.language in ("c", "cpp") and re.search(r"\\[\r\n]", source):
                 raise ValueError("line splicing is unsupported")
@@ -298,7 +342,9 @@ class PortableFrontend:
         if result.module:
             result.module.source_language = self.language
             result.module.meta["portablePython"] = normalized
-            if wrap:
+            if parser.binary64:
+                result.module.meta["numericDomain"] = "binary64"
+            elif parser.wrap:
                 result.module.meta["integerSemantics"] = "wrap32"
                 for node in walk(result.module):
                     if isinstance(node, IRBinary | IRUnary):
