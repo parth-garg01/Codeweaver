@@ -124,6 +124,9 @@ def build_parser() -> argparse.ArgumentParser:
     verify.add_argument("--out", type=Path, required=True)
     verify.add_argument("--function")
     verify.add_argument(
+        "--repair-to", type=Path, help="on mismatch, validate a repair in a new directory"
+    )
+    verify.add_argument(
         "--generate",
         action="store_true",
         help="select arithmetic counterexamples without execution unless --allow-tests is supplied",
@@ -432,6 +435,7 @@ def _cmd_verify(args: argparse.Namespace) -> int:
             args.function,
             cases,
             generate_cases=args.generate,
+            repair_to=args.repair_to,
         )
     except (CodeWeaverError, OSError, ValueError, TypeError, KeyError) as exc:
         print(f"verification failed: {exc}", file=sys.stderr)
@@ -439,7 +443,7 @@ def _cmd_verify(args: argparse.Namespace) -> int:
     print(json.dumps(result, indent=2))
     if result["behavior"] == "unverified":
         return EXIT_INCOMPLETE
-    return EXIT_OK if result["behavior"] == "matched" else EXIT_FAILED
+    return EXIT_OK if result["behavior"] == "matched" or "repair" in result else EXIT_FAILED
 
 
 def _cmd_sync(args: argparse.Namespace) -> int:

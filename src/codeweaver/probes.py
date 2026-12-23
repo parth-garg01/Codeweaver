@@ -262,7 +262,10 @@ def verify(
     cases: list[list[int]] | None = None,
     *,
     generate_cases: bool = False,
+    repair_to: Path | None = None,
 ) -> dict:
+    if repair_to is not None and not policy.allow_tests:
+        raise CodeWeaverError("repair requires --allow-tests")
     data = inspect_manifest(root, output)
     saved = data.get("witness")
     if isinstance(saved, dict) and "certificate" in saved:
@@ -330,7 +333,7 @@ def verify(
     data["witness"] = witness
     data["preserved"] = ["integer return values on recorded cases"] if actual == expected else []
     atomic_write(output / MANIFEST, encode(data).encode())
-    return {
+    result: dict = {
         "integrity": "matched",
         "behavior": "matched" if expected == actual else "different",
         "cases": len(cases),
@@ -342,3 +345,9 @@ def verify(
         ],
         "mismatches": [i for i, (a, b) in enumerate(zip(expected, actual, strict=True)) if a != b],
     }
+
+    if repair_to is not None and actual != expected:
+        from codeweaver.repair import repair
+
+        result["repair"] = repair(root, output, repair_to, policy, data)
+    return result

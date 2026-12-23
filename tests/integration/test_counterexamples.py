@@ -47,7 +47,13 @@ class CounterexampleTests(unittest.TestCase):
         self.assertEqual(
             verify(self.root, self.out, TRUSTED, "score", [[0, 0]])["behavior"], "matched"
         )
-        report = verify(self.root, self.out, TRUSTED, "score", [[0, 0]], generate_cases=True)
+        dest = self.root.parent / "fixed"
+        report = verify(
+            self.root, self.out, TRUSTED, "score", [[0, 0]], generate_cases=True, repair_to=dest
+        )
+        self.assertEqual(report["repair"]["method"], "regenerate")
+        self.assertIn("x + y", py.read_text())
+        self.assertIn("x - y", (dest / "lib.py").read_text())
         self.assertEqual(report["behavior"], "different")
         row = report["counterexamples"][0]
         x, y = row["inputs"]
@@ -57,7 +63,17 @@ class CounterexampleTests(unittest.TestCase):
     def test_real_loss_in_intermediate_number(self):
         (self.root / "lib.py").write_text("def score(x: int) -> int:\n    return (x*x+1)-x*x\n")
         self.translate("python", "typescript")
-        report = verify(self.root, self.out, TRUSTED, "score", generate_cases=True)
+        dest = self.root.parent / "fixed"
+        report = verify(self.root, self.out, TRUSTED, "score", generate_cases=True, repair_to=dest)
+        self.assertEqual(report["repair"]["method"], "exact-intermediates")
+        self.assertIn("BigInt", (dest / "lib.ts").read_text())
+        self.assertNotIn("BigInt", (self.out / "lib.ts").read_text())
+        self.assertEqual(
+            verify(self.root, dest, TRUSTED, "score", [[2147483647], [-2147483648], [0]])[
+                "behavior"
+            ],
+            "matched",
+        )
         self.assertIn("return:binary64", report["selection"]["distinguished"])
         self.assertEqual(report["behavior"], "different")
         self.assertEqual(report["counterexamples"][0]["source"], 1)
