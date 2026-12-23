@@ -12,8 +12,8 @@ from pathlib import Path
 from typing import Any
 
 from codeweaver.boundaries import boundary_cases
-from codeweaver.certificate import seal
-from codeweaver.counterexamples import extract
+from codeweaver.certificate import check, seal
+from codeweaver.counterexamples import extract, generate
 from codeweaver.errors import CodeWeaverError
 from codeweaver.evidence import MANIFEST, encode, inspect_manifest
 from codeweaver.frontends.python import parse_source
@@ -23,6 +23,7 @@ from codeweaver.ir.expressions import IRBinary, IRUnary
 from codeweaver.ir.schema import assert_valid
 from codeweaver.pipeline import AnalysisResult, MigrationOptions, _generate, analyse_project
 from codeweaver.probes import check_cases, sample
+from codeweaver.repair import exact_typescript
 from codeweaver.validation import ExecutionPolicy
 
 
@@ -118,6 +119,19 @@ def check_schedule(proof: dict) -> None:
         raise CodeWeaverError("malformed arithmetic schedule") from exc
 
 
+def _verification_cases(
+    analysis: AnalysisResult, proof: dict, workload: list[list[int]], target: str
+) -> tuple[list[list[int]], dict | None, dict]:
+    boundaries = boundary_cases(proof, workload) if analysis.source_language == "java" else None
+    cases = [*workload, *(boundaries["added"] if boundaries else [])]
+    probes = generate(analysis, proof["function"], target, cases)
+    if probes["uncovered"]:
+        raise CodeWeaverError(
+            "insufficient room for distinguishing probes in the verification budget"
+        )
+    return [*cases, *probes["added"]], boundaries, probes
+
+
 def check_tuning(root: Path, data: dict) -> None:
     """Reconstruct the schedule and probe selection from the fingerprinted source."""
     record = data["tuning"]
@@ -132,7 +146,23 @@ def check_tuning(root: Path, data: dict) -> None:
     check_cases(proof["function"], workload)
     if len(workload[0]) != len(proof["arguments"]):
         raise CodeWeaverError("incorrect workload arity")
-    coverage = boundary_cases(proof, workload) if data["source"] == "java" else None
+    if "probes" in record:
+        cases, coverage, probes = _verification_cases(analysis, proof, workload, data["target"])
+        if probes != record["probes"]:
+            raise CodeWeaverError("probe selection does not match source")
+        selected = record["candidates"][record["selected"]]
+        if "rejected" in selected or selected["verificationCases"] != len(cases):
+            raise CodeWeaverError("selected candidate failed verification")
+        observations = {
+            "cases": cases,
+            "function": proof["function"],
+            "sourceValues": selected["values"],
+            "targetValues": selected["values"],
+        }
+        if seal(data, observations) != record["certificate"]:
+            raise CodeWeaverError("candidate evidence does not match verification cases")
+    else:
+        coverage = boundary_cases(proof, workload) if data["source"] == "java" else None
     if record["boundaryCases"] != coverage:
         raise CodeWeaverError("boundary selection does not match source")
 
@@ -160,9 +190,7 @@ def tune(
     if len(proof["arguments"]) != len(cases[0]):
         raise CodeWeaverError("case arity does not match function")
     workload = cases
-    coverage = boundary_cases(proof, workload) if source == "java" else None
-    if coverage:
-        cases = [*workload, *coverage["added"]]
+    cases, coverage, probes = _verification_cases(analysis, proof, workload, target)
     inputs = {item.path: item.sha256 for item in analysis.scan.files_for(source)}
     expected = sample(root, inputs, source, function, cases, policy, generated=False)["values"]
     original_ops = sum(
@@ -172,10 +200,14 @@ def tune(
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         scores: dict[str, dict[str, Any]] = {}
-        for label, model, operations in (
-            ("baseline", analysis, original_ops),
-            ("shared", alternate, len(proof["steps"])),
+        plans = [("baseline", analysis, original_ops), ("shared", alternate, len(proof["steps"]))]
+        if (
+            source == "python"
+            and target == "typescript"
+            and "return:binary64" in probes["distinguished"]
         ):
+            plans.append(("exact", analysis, original_ops))
+        for label, model, operations in plans:
             path = Path(tmp) / label
             result = _generate(
                 model,
@@ -189,8 +221,25 @@ def tune(
             if result.report.status.exit_code:
                 scores[label] = {"rejected": result.report.status_reason}
                 continue
-            data = inspect_manifest(root, path)
             try:
+                if label == "exact":
+                    exact_typescript(result, path, function, policy)
+                data = inspect_manifest(root, path)
+                if operations > original_ops:
+                    raise CodeWeaverError("more arithmetic operations")
+                observed = sample(
+                    path, data["outputs"], target, function, cases, policy, generated=True
+                )["values"]
+                if observed != expected:
+                    scores[label] = {
+                        "rejected": "wrong result before timing",
+                        "counterexamples": [
+                            {"inputs": row, "source": a, "target": b}
+                            for row, a, b in zip(cases, expected, observed, strict=True)
+                            if a != b
+                        ],
+                    }
+                    continue
                 metrics = sample(
                     path,
                     data["outputs"],
@@ -207,12 +256,12 @@ def tune(
                 continue
             scores[label] = metrics
             metrics["arithmeticOps"] = operations
+            metrics["verificationCases"] = len(cases)
             if metrics["values"] != expected:
                 metrics["rejected"] = "wrong result"
             elif memory_mib is not None and metrics["peakBytes"] > memory_mib * 1024**2:
                 metrics["rejected"] = "memory budget exceeded"
-            elif operations > original_ops:
-                metrics["rejected"] = "more arithmetic operations"
+
         eligible = [k for k, v in scores.items() if "rejected" not in v]
         if not eligible:
             raise CodeWeaverError(f"no valid candidate: {scores}")
@@ -238,6 +287,8 @@ def tune(
             "machine": platform.machine(),
             "system": platform.system(),
             "selected": winner,
+            "certificate": data["witness"]["certificate"],
+            "probes": probes,
             "memoryMiB": memory_mib,
             "candidates": scores,
             "schedule": proof,
@@ -246,5 +297,8 @@ def tune(
             "callsPerSample": max(100, 100_000 // len(workload)) * len(workload),
         }
         (chosen / MANIFEST).write_text(encode(data))
+        check(root, chosen, allow_tests=True)
+        if inspect_manifest(root, chosen) != data or output.exists():
+            raise CodeWeaverError("project changed during tuning")
         chosen.rename(output)
         return data["tuning"]

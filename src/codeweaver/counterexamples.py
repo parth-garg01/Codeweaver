@@ -169,4 +169,10 @@ def generate(analysis: AnalysisResult, name: str, target: str, seeds: list[list[
         covered.update(hits)
     if not (added or seeds):
         raise CodeWeaverError("no defined probe found within the arithmetic domain")
-    return {"added": added, "distinguished": sorted(covered), "excludedOutOfDomain": excluded}
+    remaining = set().union(*(hits for _, hits in candidates)) - covered
+    return {
+        "added": added,
+        "distinguished": sorted(covered),
+        "excludedOutOfDomain": excluded,
+        "uncovered": sorted(remaining),
+    }
