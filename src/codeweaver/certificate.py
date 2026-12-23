@@ -98,7 +98,10 @@ def _replay(cwd: Path, files: dict, lang: str, generated: bool, witness: dict) -
     calls = [f"{fn}({','.join(map(str, row))})" for row in cases]
     if lang == "python":
         script = (
-            f"import runpy\nf=runpy.run_path({lib!r})[{fn!r}]\nfor row in {cases!r}: print(f(*row))"
+            f"import runpy\nf=runpy.run_path({lib!r})[{fn!r}]\nfor row in {cases!r}:\n"
+            " value = f(*row)\n"
+            " if type(value) is not int: raise TypeError('expected integer return')\n"
+            " print(value)"
         )
         stdout = run(sys.executable, "-I", "-c", script)
     elif lang == "typescript":
@@ -114,7 +117,12 @@ def _replay(cwd: Path, files: dict, lang: str, generated: bool, witness: dict) -
             "compiled",
         )
         (cwd / "compiled" / Path(lib).with_suffix(".js").name).rename(cwd / "subject.mjs")
-        script = f"import * as lib from './subject.mjs';for(const row of {cases}) console.log(BigInt(lib.{fn}(...row)).toString());"
+        script = (
+            f"import * as lib from './subject.mjs';for(const row of {cases}) {{"
+            f"const value = lib.{fn}(...row);"
+            "if (!Number.isInteger(value)) throw new TypeError('expected integer return');"
+            "console.log(BigInt(value).toString());}"
+        )
         stdout = run("node", "--input-type=module", "-e", script)
     elif lang == "java":
         text = (cwd / lib).read_text()
@@ -122,10 +130,13 @@ def _replay(cwd: Path, files: dict, lang: str, generated: bool, witness: dict) -
         cls = re.search(r"\bclass\s+([a-zA-Z_]\w*)", text)
         if not cls:
             raise ValueError("no Java class")
-        body = "".join(f"System.out.println({cls[1]}.{call});\n" for call in calls)
+        body = "".join(f"emit({cls[1]}.{call});\n" for call in calls)
         driver = (
             (package[0] if package else "")
-            + "class CWReplay {public static void main(String[] args){"
+            + "class CWReplay {static void emit(java.lang.Object value) {"
+            "if (!(value instanceof java.lang.Integer || value instanceof java.lang.Long)) "
+            'throw new java.lang.IllegalArgumentException("expected integer return");'
+            "java.lang.System.out.println(value);} public static void main(java.lang.String[] args){"
             + body
             + "}}"
         )
@@ -152,8 +163,23 @@ def _replay(cwd: Path, files: dict, lang: str, generated: bool, witness: dict) -
                 prefix = ns[1] + "::"
         driver = "cw_replay.cpp" if cpp else "cw_replay.c"
         with (cwd / driver).open("x") as stream:
+            if cpp:
+                stream.write("#include <type_traits>\n")
             stream.write(f'#include <stdio.h>\n#include "{include}"\nint main(void){{\n')
             for call in calls:
+                # Check before casting for printf, which would otherwise truncate a double.
+                if cpp:
+                    expected = "std::int64_t" if generated else "int"
+                    stream.write(
+                        f"static_assert(std::is_same_v<decltype({prefix}{call}), {expected}>, "
+                        '"expected integer return");\n'
+                    )
+                else:
+                    expected = "int64_t" if generated else "int"
+                    stream.write(
+                        f"_Static_assert(_Generic({call}, {expected}: 1, default: 0), "
+                        '"expected integer return");\n'
+                    )
                 stream.write(f'printf("%lld\\n", (long long){prefix}{call});\n')
             stream.write("return 0;}\n")
         run(
@@ -178,7 +204,13 @@ def check(root: Path, output: Path, *, allow_tests: bool = False) -> dict:
         raise ValueError("manifest cannot be a symlink")
     data = json.loads(manifest.read_bytes())
     witness = data["witness"]
-    if data["version"] != 1 or seal(data, witness) != witness.get("certificate"):
+    if (
+        type(data["version"]) is not int
+        or data["version"] != 1
+        or data["source"] not in _SUFFIXES
+        or data["target"] not in _SUFFIXES
+        or seal(data, witness) != witness.get("certificate")
+    ):
         raise ValueError("invalid or missing return certificate")
     with tempfile.TemporaryDirectory() as tmp:
         src, dst = Path(tmp) / "source", Path(tmp) / "target"
