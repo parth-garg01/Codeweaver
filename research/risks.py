@@ -136,7 +136,7 @@ def programs(source: str):
             )
 
 
-def measure() -> dict:
+def measure(program_source=programs) -> dict:
     per_rule = {rule: Counter({"tp": 0, "fp": 0, "fn": 0, "tn": 0}) for rule in RULES}
     pairs: dict[str, Counter] = {}
     statuses: dict[str, list[str]] = {"rejected": [], "unsupported": []}
@@ -146,7 +146,7 @@ def measure() -> dict:
     with TemporaryDirectory() as tmp:
         for source, suffix in SUFFIX.items():
             targets = [t for t in SUFFIX if t != source]
-            for name, code, tags in programs(source):
+            for name, code, tags in program_source(source):
                 source_programs += 1
                 folder = Path(tmp) / source / name
                 root, out = folder / "src", folder / "out"
