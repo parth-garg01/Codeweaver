@@ -30,6 +30,7 @@ class EmitContext:
     #: ``self``/``cls``).  References to it become ``this``.
     receiver: str = ""
     integer_returns: bool = False
+    list_bindings: set[str] = field(default_factory=set)
     #: Recognized asyncio.gather call IDs and their literal return_exceptions values.
     gather_calls: dict[int, bool] = field(default_factory=dict)
 

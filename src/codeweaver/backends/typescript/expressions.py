@@ -280,6 +280,17 @@ def _call(node: IRCall, ctx: EmitContext) -> Emitted:
         super_args = ", ".join(emit_expression(item, ctx).text for item in node.args)
         return Emitted(f"super({super_args})", _MEMBER)
     arguments = [emit_expression(argument, ctx).text for argument in node.args]
+    if (
+        isinstance(node.callee, IRAttribute)
+        and node.callee.name == "append"
+        and isinstance(node.callee.target, IRName)
+        and node.callee.target.name in ctx.list_bindings
+        and len(arguments) == 1
+        and not (node.keywords or node.star_args or node.star_keywords)
+    ):
+        # push returns the new length. Python append instead returns None.
+        owner = emit_expression(node.callee.target, ctx).text
+        return Emitted(f"({owner}.push({arguments[0]}), null)")
     if id(node) in ctx.gather_calls:
         # Promise.all accepts non-awaitables, whereas gather rejects them.
         tasks = f"[{', '.join(arguments)}] satisfies PromiseLike<unknown>[]"

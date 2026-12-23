@@ -28,8 +28,25 @@ from codeweaver.backends.typescript.writer import CodeWriter
 from codeweaver.diagnostics import DiagnosticBag
 from codeweaver.ir.base import IRUnsupported, walk
 from codeweaver.ir.declarations import IRClass, IRFunction, IRImport, IRModule, Visibility
-from codeweaver.ir.expressions import IRAttribute, IRAwait, IRCall, IRLiteral, IRName, IRParam
-from codeweaver.ir.statements import IRCatch, IRForRange, IRVarDecl
+from codeweaver.ir.expressions import (
+    IRArrayLiteral,
+    IRAttribute,
+    IRAwait,
+    IRCall,
+    IRComprehension,
+    IRLiteral,
+    IRName,
+    IRParam,
+)
+from codeweaver.ir.statements import (
+    IRAssign,
+    IRAugAssign,
+    IRBlock,
+    IRCatch,
+    IRForEach,
+    IRForRange,
+    IRVarDecl,
+)
 from codeweaver.ir.types import TypeKind, t_int
 
 __all__ = ["GeneratedFile", "ModuleLayout", "generate_module", "output_path_for"]
@@ -118,15 +135,18 @@ def generate_module(
         writer.blank()
         for imported in module.imports:
             _emit_import(imported, module, layout, writer, ctx)
+    if module.body:
+        ctx.list_bindings = _list_bindings(IRBlock(statements=module.body), [])
     for statement in module.body:
         writer.blank()
         _emit_module_statement(statement, writer, ctx)
+    ctx.list_bindings.clear()
     for klass in module.classes:
         writer.blank()
         _emit_class(klass, writer, ctx)
     for function in module.functions:
         writer.blank()
-        _emit_function(function, writer, ctx, exported=True)
+        _emit_function(function, writer, ctx, portable="portablePython" in module.meta)
 
     if "roundEven" in ctx.helpers:
         writer.blank()
@@ -284,14 +304,48 @@ def _emit_module_statement(statement, writer: CodeWriter, ctx: EmitContext) -> N
     emit_statement(statement, writer, ctx)
 
 
+def _list_bindings(block: IRBlock, params: list[IRParam]) -> set[str]:
+    """Only stable names can safely lower append without touching user methods."""
+    lists = {
+        p.name
+        for p in params
+        if p.param_type.kind is TypeKind.COLLECTION and p.param_type.name == "list"
+    }
+    rebound: set[str] = set()
+    aliases: list[tuple[str, str]] = []
+    for item in walk(block):
+        if isinstance(item, IRVarDecl):
+            if (
+                item.var_type.kind is TypeKind.COLLECTION and item.var_type.name == "list"
+            ) or isinstance(item.value, IRArrayLiteral):
+                lists.add(item.name)
+            elif isinstance(item.value, IRName):
+                aliases.append((item.name, item.value.name))
+        elif isinstance(item, IRAssign | IRAugAssign | IRForEach) and isinstance(
+            item.target, IRName
+        ):
+            rebound.add(item.target.name)
+        elif isinstance(item, IRParam | IRCatch):
+            rebound.add(item.name)
+        elif isinstance(item, IRForRange):
+            rebound.add(item.variable)
+        elif isinstance(item, IRComprehension):
+            rebound.add(item.target)
+    lists.difference_update(rebound)
+    for alias, owner in aliases:
+        if owner in lists and alias not in rebound:
+            lists.add(alias)
+    return lists
+
+
 def _emit_function(
-    function: IRFunction, writer: CodeWriter, ctx: EmitContext, *, exported: bool
+    function: IRFunction, writer: CodeWriter, ctx: EmitContext, *, portable: bool
 ) -> None:
     if function.docstring:
         _emit_doc_comment(function.docstring, writer)
     for decorator in function.decorators:
         writer.line(f"// decorator not applied: {decorator.source_text or '<expression>'}")
-    prefix = "export " if exported and function.visibility == Visibility.PUBLIC else ""
+    prefix = "export " if function.visibility == Visibility.PUBLIC else ""
     asynchronous = "async " if function.is_async else ""
     params = emit_params(function.params, ctx)
     returns = render_return_type(function.return_type)
@@ -301,7 +355,10 @@ def _emit_function(
     writer.line(f"{prefix}{asynchronous}function {name}({params}): {returns} {{", function.span)
     writer.indent()
     ctx.integer_returns = function.return_type == t_int()
+    if not portable:
+        ctx.list_bindings = _list_bindings(function.body, function.params)
     emit_block(function.body, writer, ctx)
+    ctx.list_bindings.clear()
     ctx.integer_returns = False
     writer.dedent()
     writer.line("}")
@@ -416,7 +473,9 @@ def _emit_method(method: IRFunction, writer: CodeWriter, ctx: EmitContext) -> No
     previous_receiver = ctx.receiver
     ctx.receiver = str(method.meta.get("pythonReceiver", ""))
     ctx.integer_returns = method.return_type == t_int()
+    ctx.list_bindings = _list_bindings(method.body, method.params)
     emit_block(method.body, writer, ctx)
+    ctx.list_bindings.clear()
     ctx.integer_returns = False
     ctx.receiver = previous_receiver
     writer.dedent()
