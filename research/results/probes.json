@@ -1,0 +1,107 @@
+{
+  "programs": 1000,
+  "pool": 132,
+  "budget": 4,
+  "seed": 241226,
+  "families": [
+    "binary32",
+    "zeroSign",
+    "subnormal",
+    "saturation",
+    "operator"
+  ],
+  "faultsPerFamily": 5000,
+  "reachable": [
+    4486,
+    2318,
+    2650,
+    3197,
+    4952
+  ],
+  "detected": {
+    "guided": [
+      4421,
+      2169,
+      2452,
+      2772,
+      4717
+    ],
+    "fixed": [
+      3815,
+      932,
+      526,
+      1406,
+      4853
+    ],
+    "diverse": [
+      1428,
+      535,
+      0,
+      2456,
+      4864
+    ],
+    "local": [
+      3229,
+      1952,
+      2315,
+      1873,
+      4618
+    ],
+    "uniform": [
+      2342.641526849977,
+      493.7573748932882,
+      477.9716348507401,
+      1062.99693348843,
+      4664.991942999896
+    ]
+  },
+  "guidedCalls": 3679,
+  "localCalls": 3804,
+  "medianGuidedNs": 1460833.0,
+  "modeledDifferencesPerProgram": {
+    "fixed": {
+      "meanDelta": 5.135,
+      "ci95": [
+        4.993,
+        5.289
+      ],
+      "wins": 988,
+      "losses": 0,
+      "ties": 12,
+      "signP": 7.645295562778369e-298
+    },
+    "diverse": {
+      "meanDelta": 7.395,
+      "ci95": [
+        7.232,
+        7.568
+      ],
+      "wins": 995,
+      "losses": 0,
+      "ties": 5,
+      "signP": 5.972887158420601e-300
+    },
+    "local": {
+      "meanDelta": 2.445,
+      "ci95": [
+        2.328,
+        2.568
+      ],
+      "wins": 809,
+      "losses": 0,
+      "ties": 191,
+      "signP": 5.858190679279809e-244
+    },
+    "uniform": {
+      "meanDelta": 7.436632529917564,
+      "ci95": [
+        7.313019469766283,
+        7.565624201539629
+      ],
+      "wins": 999,
+      "losses": 0,
+      "ties": 1,
+      "signP": 3.7330544740128755e-301
+    }
+  }
+}
