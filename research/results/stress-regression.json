@@ -1,0 +1,180 @@
+{
+  "corpusSHA256": "97033d709a4c415ab8e5c0f53ac1d4387219ba187bbfc098c61bd7c03fd09b84",
+  "counts": {
+    "fn": 0,
+    "fp": 0,
+    "rejected": 0,
+    "scored": 72,
+    "tn": 800,
+    "tp": 64,
+    "unsupported": 0
+  },
+  "detectorSHA256": "2b6e51e0a7482e2e6147dfc5687ec016d873bf987a11118e602961ffa1451aab",
+  "disagreements": {},
+  "exactLabelSets": 72,
+  "excluded": {
+    "rejected": [],
+    "unsupported": []
+  },
+  "labels": {
+    "_calculate_ratio": [
+      "float"
+    ],
+    "_days_before_year": [
+      "integer"
+    ],
+    "_normalize_string": [],
+    "alias_chain": [
+      "alias",
+      "mutation-visibility"
+    ],
+    "compare": [],
+    "conditional_alias": [
+      "alias",
+      "mutation-visibility"
+    ],
+    "division": [
+      "integer",
+      "float"
+    ],
+    "is_unicode_scalar_value": [],
+    "isleap": [],
+    "list_float": [
+      "float"
+    ],
+    "magnitude": [
+      "integer"
+    ],
+    "nested_alias": [
+      "alias",
+      "mutation-visibility"
+    ],
+    "shift": [
+      "integer"
+    ],
+    "slice": [
+      "mutation-visibility"
+    ],
+    "string_repeat": [],
+    "sum_float": [
+      "float"
+    ],
+    "sum_int": [
+      "integer"
+    ],
+    "valid_label_length": []
+  },
+  "perPair": {
+    "python->c": {
+      "fn": 0,
+      "fp": 0,
+      "rejected": 0,
+      "scored": 18,
+      "tn": 200,
+      "tp": 16,
+      "unsupported": 0
+    },
+    "python->cpp": {
+      "fn": 0,
+      "fp": 0,
+      "rejected": 0,
+      "scored": 18,
+      "tn": 200,
+      "tp": 16,
+      "unsupported": 0
+    },
+    "python->java": {
+      "fn": 0,
+      "fp": 0,
+      "rejected": 0,
+      "scored": 18,
+      "tn": 200,
+      "tp": 16,
+      "unsupported": 0
+    },
+    "python->typescript": {
+      "fn": 0,
+      "fp": 0,
+      "rejected": 0,
+      "scored": 18,
+      "tn": 200,
+      "tp": 16,
+      "unsupported": 0
+    }
+  },
+  "perRule": {
+    "exception-identity": {
+      "fn": 0,
+      "fp": 0,
+      "tn": 72,
+      "tp": 0
+    },
+    "floating-point-precision": {
+      "fn": 0,
+      "fp": 0,
+      "tn": 56,
+      "tp": 16
+    },
+    "mutation-visibility": {
+      "fn": 0,
+      "fp": 0,
+      "tn": 56,
+      "tp": 16
+    },
+    "no-exception-handlers": {
+      "fn": 0,
+      "fp": 0,
+      "tn": 72,
+      "tp": 0
+    },
+    "possible-alias": {
+      "fn": 0,
+      "fp": 0,
+      "tn": 63,
+      "tp": 9
+    },
+    "possible-binary64-integer-loss": {
+      "fn": 0,
+      "fp": 0,
+      "tn": 67,
+      "tp": 5
+    },
+    "possible-int64-overflow": {
+      "fn": 0,
+      "fp": 0,
+      "tn": 57,
+      "tp": 15
+    },
+    "possible-reference-copy": {
+      "fn": 0,
+      "fp": 0,
+      "tn": 69,
+      "tp": 3
+    },
+    "requires-bounded-int32": {
+      "fn": 0,
+      "fp": 0,
+      "tn": 72,
+      "tp": 0
+    },
+    "rounding-ties": {
+      "fn": 0,
+      "fp": 0,
+      "tn": 72,
+      "tp": 0
+    },
+    "scheduling-and-cancellation": {
+      "fn": 0,
+      "fp": 0,
+      "tn": 72,
+      "tp": 0
+    },
+    "wrap32-emulation": {
+      "fn": 0,
+      "fp": 0,
+      "tn": 72,
+      "tp": 0
+    }
+  },
+  "sourcePrograms": 18
+}

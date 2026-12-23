@@ -61,3 +61,27 @@ def third(x: int) -> int:
                 "possible-int64-overflow": [2],
             },
         )
+
+    def test_aliases_with_indirection_exclude_fresh_and_scalar_values(self):
+        code = """def f(xs: list[list[int]], flag: bool) -> int:
+    a = xs[0]
+    b = a if flag else xs[1]
+    c = a[:] if flag else []
+    d = b[0]
+    return d
+"""
+        self.assertEqual(self.rules(code), {"possible-reference-copy": [2, 3]})
+
+    def test_builtin_range_and_accumulation_depend_on_result_type(self):
+        code = """def f(x: int, xs: list[int], ys: list[float]) -> int:
+    a = sum(xs)
+    b = sum(ys)
+    return abs(x)
+"""
+        self.assertEqual(
+            self.rules(code),
+            {
+                "possible-int64-overflow": [2, 4],
+                "floating-point-precision": [3],
+            },
+        )

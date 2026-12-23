@@ -9,6 +9,7 @@ from codeweaver.ir.expressions import (
     IRAwait,
     IRBinary,
     IRCall,
+    IRConditional,
     IRIndex,
     IRLiteral,
     IRName,
@@ -44,6 +45,21 @@ def _mutation(item: IRNode) -> bool:
     )
 
 
+def _alias_source(value: IRNode | None) -> bool:
+    if isinstance(value, IRConditional):
+        return _alias_source(value.then_value) or _alias_source(value.else_value)
+    if isinstance(value, IRIndex):
+        return value.value_type.kind in (TypeKind.COLLECTION, TypeKind.OBJECT)
+    return isinstance(value, IRName) and value.value_type.kind not in (
+        TypeKind.PRIMITIVE,
+        TypeKind.NONE,
+    )
+
+
+def _integer_rule(target: str) -> str:
+    return "possible-binary64-integer-loss" if target == "typescript" else "possible-int64-overflow"
+
+
 def _arithmetic(item: IRBinary | IRAugAssign | IRUnary, module: IRModule, target: str) -> str:
     if module.meta.get("numericDomain") == "binary64":
         return "floating-point-precision"
@@ -64,7 +80,7 @@ def _arithmetic(item: IRBinary | IRAugAssign | IRUnary, module: IRModule, target
         return ""
     if item.op == BinaryOp.DIV or "float" in names:
         return "floating-point-precision"
-    return "possible-binary64-integer-loss" if target == "typescript" else "possible-int64-overflow"
+    return _integer_rule(target)
 
 
 def differences(modules: list[IRModule], target: str) -> list[dict]:
@@ -95,6 +111,17 @@ def differences(modules: list[IRModule], target: str) -> list[dict]:
                 and item.callee.name == "round"
             ):
                 rule = "rounding-ties"
+            elif (
+                module.source_language == "python"
+                and isinstance(item, IRCall)
+                and isinstance(item.callee, IRName)
+                and item.callee.name in ("sum", "abs")
+                and item.args
+            ):
+                if item.value_type.name == "float":
+                    rule = "floating-point-precision"
+                elif item.value_type.name == "int":
+                    rule = _integer_rule(target)
             elif isinstance(item, IRTry | IRThrow):
                 rule = "no-exception-handlers" if target == "c" else "exception-identity"
             elif isinstance(item, IRAwait):
@@ -102,8 +129,7 @@ def differences(modules: list[IRModule], target: str) -> list[dict]:
             elif (
                 module.source_language == "python"
                 and isinstance(item, IRAssign | IRVarDecl)
-                and isinstance(item.value, IRName)
-                and item.value.value_type.kind not in (TypeKind.PRIMITIVE, TypeKind.NONE)
+                and _alias_source(item.value)
             ):
                 rule = "possible-reference-copy" if target == "cpp" else "possible-alias"
             # Indexed += can both change visible state and overflow.

@@ -73,6 +73,6 @@ if __name__ == "__main__":
     result = measure(fixtures)
     result["labels"] = {name: tags.split() for name, _, tags in fixtures("python")}
     print(result["counts"], result["exactLabelSets"])
-    (Path(__file__).parent / "results/stress.json").write_text(
+    (Path(__file__).parent / "results/stress-regression.json").write_text(
         json.dumps(result, sort_keys=True, indent=2) + "\n"
     )
