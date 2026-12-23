@@ -1,0 +1,182 @@
+[
+  {
+    "program": 0,
+    "pair": "python->c",
+    "cleanFailures": [],
+    "predictedChanges": 91,
+    "observedChanges": 91,
+    "disagreements": [],
+    "guidedDetected": true
+  },
+  {
+    "program": 50,
+    "pair": "python->cpp",
+    "cleanFailures": [],
+    "predictedChanges": 108,
+    "observedChanges": 108,
+    "disagreements": [],
+    "guidedDetected": true
+  },
+  {
+    "program": 100,
+    "pair": "python->java",
+    "cleanFailures": [],
+    "predictedChanges": 87,
+    "observedChanges": 87,
+    "disagreements": [],
+    "guidedDetected": true
+  },
+  {
+    "program": 150,
+    "pair": "python->typescript",
+    "cleanFailures": [],
+    "predictedChanges": 81,
+    "observedChanges": 81,
+    "disagreements": [],
+    "guidedDetected": true
+  },
+  {
+    "program": 200,
+    "pair": "c->python",
+    "cleanFailures": [],
+    "predictedChanges": 124,
+    "observedChanges": 124,
+    "disagreements": [],
+    "guidedDetected": true
+  },
+  {
+    "program": 250,
+    "pair": "c->cpp",
+    "cleanFailures": [],
+    "predictedChanges": 109,
+    "observedChanges": 109,
+    "disagreements": [],
+    "guidedDetected": true
+  },
+  {
+    "program": 300,
+    "pair": "c->java",
+    "cleanFailures": [],
+    "predictedChanges": 117,
+    "observedChanges": 117,
+    "disagreements": [],
+    "guidedDetected": true
+  },
+  {
+    "program": 350,
+    "pair": "c->typescript",
+    "cleanFailures": [],
+    "predictedChanges": 83,
+    "observedChanges": 83,
+    "disagreements": [],
+    "guidedDetected": true
+  },
+  {
+    "program": 400,
+    "pair": "cpp->python",
+    "cleanFailures": [],
+    "predictedChanges": 90,
+    "observedChanges": 90,
+    "disagreements": [],
+    "guidedDetected": true
+  },
+  {
+    "program": 450,
+    "pair": "cpp->c",
+    "cleanFailures": [],
+    "predictedChanges": 113,
+    "observedChanges": 113,
+    "disagreements": [],
+    "guidedDetected": true
+  },
+  {
+    "program": 500,
+    "pair": "cpp->java",
+    "cleanFailures": [],
+    "predictedChanges": 116,
+    "observedChanges": 116,
+    "disagreements": [],
+    "guidedDetected": true
+  },
+  {
+    "program": 550,
+    "pair": "cpp->typescript",
+    "cleanFailures": [],
+    "predictedChanges": 96,
+    "observedChanges": 96,
+    "disagreements": [],
+    "guidedDetected": true
+  },
+  {
+    "program": 600,
+    "pair": "java->python",
+    "cleanFailures": [],
+    "predictedChanges": 75,
+    "observedChanges": 75,
+    "disagreements": [],
+    "guidedDetected": true
+  },
+  {
+    "program": 650,
+    "pair": "java->c",
+    "cleanFailures": [],
+    "predictedChanges": 121,
+    "observedChanges": 121,
+    "disagreements": [],
+    "guidedDetected": true
+  },
+  {
+    "program": 700,
+    "pair": "java->cpp",
+    "cleanFailures": [],
+    "predictedChanges": 1,
+    "observedChanges": 1,
+    "disagreements": [],
+    "guidedDetected": false
+  },
+  {
+    "program": 750,
+    "pair": "java->typescript",
+    "cleanFailures": [],
+    "predictedChanges": 128,
+    "observedChanges": 128,
+    "disagreements": [],
+    "guidedDetected": true
+  },
+  {
+    "program": 800,
+    "pair": "typescript->python",
+    "cleanFailures": [],
+    "predictedChanges": 96,
+    "observedChanges": 96,
+    "disagreements": [],
+    "guidedDetected": true
+  },
+  {
+    "program": 850,
+    "pair": "typescript->c",
+    "cleanFailures": [],
+    "predictedChanges": 111,
+    "observedChanges": 111,
+    "disagreements": [],
+    "guidedDetected": true
+  },
+  {
+    "program": 900,
+    "pair": "typescript->cpp",
+    "cleanFailures": [],
+    "predictedChanges": 73,
+    "observedChanges": 73,
+    "disagreements": [],
+    "guidedDetected": true
+  },
+  {
+    "program": 950,
+    "pair": "typescript->java",
+    "cleanFailures": [],
+    "predictedChanges": 72,
+    "observedChanges": 72,
+    "disagreements": [],
+    "guidedDetected": true
+  }
+]
