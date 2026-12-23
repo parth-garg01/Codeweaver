@@ -18,7 +18,8 @@ from tempfile import TemporaryDirectory
 from tests.integration.test_language_matrix import fixture
 
 from codeweaver import certificate
-from codeweaver.evidence import MANIFEST
+from codeweaver.evidence import MANIFEST, digest, encode
+from codeweaver.observations import library
 from codeweaver.pipeline import MigrationOptions, run_batch
 from codeweaver.probes import verify
 from codeweaver.validation import ExecutionPolicy
@@ -87,9 +88,48 @@ def run_pair(root: Path, out: Path, source: str, target: str, op: str) -> dict:
     return {"pair": pair, "operator": op, "bitExactCases": len(CASES), "replay": replay}
 
 
+def sign_fault(root: Path, out: Path, target: str) -> dict:
+    """Apply an unsound simplification in the disposable output after clean replay."""
+    manifest = out / MANIFEST
+    data = json.loads(manifest.read_bytes())
+    path = library(data["outputs"], target)
+    text = (out / path).read_text()
+    if text.count("return x * y") != 1:
+        raise RuntimeError(f"unexpected product in {path}")
+    (out / path).write_text(text.replace("return x * y", "return x * y + 0.0"))
+    data["outputs"][str(path)] = digest(out / path)
+    data.pop("witness")
+    manifest.write_text(encode(data))
+    result = verify(
+        root,
+        out,
+        ExecutionPolicy(allow_tests=True),
+        "score",
+        [[1.0, 1.0]],
+        observe_types=True,
+        generate_cases=True,
+    )
+    failures = result["mismatches"]
+    if (
+        not failures
+        or any(
+            f["case"] == 0
+            or f["source"] != "F8000000000000000"
+            or f["target"] != "F0000000000000000"
+            for f in failures
+        )
+        or "certificate" in json.loads(manifest.read_bytes())["witness"]
+    ):
+        raise RuntimeError(f"expected a rejected signed zero change on {target}")
+    return {"added": len(result["selection"]["added"]), "detected": len(failures)}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--all-operators", action="store_true")
+    parser.add_argument(
+        "--sign-fault", action="store_true", help="inject signed zero loss after product replay"
+    )
     args = parser.parse_args()
     for op in OPERATORS if args.all_operators else ("*",):
         programs = libraries(op)
@@ -110,6 +150,8 @@ def main() -> None:
                     if report.errors or report.unsupported_total or report.counts.translated != 1:
                         raise RuntimeError(f"{source}->{target} {op}: {report.to_dict()}")
                     result = run_pair(root, out / target, source, target, op)
+                    if args.sign_fault and op == "*":
+                        result["signFault"] = sign_fault(root, out / target, target)
                     print(json.dumps(result), flush=True)
 
 
