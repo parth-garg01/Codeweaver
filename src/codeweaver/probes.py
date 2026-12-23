@@ -88,7 +88,12 @@ def _driver(
     timed = rows[:timed_count]
     iterations = max(100, 100_000 // len(timed))
     if language == "python":
-        driver = f"import runpy,time\nf=runpy.run_path({str(path)!r})[{function!r}]\ncases={cases!r}\nfor args in cases: print(f(*args))\n"
+        driver = (
+            f"import runpy,time\nf=runpy.run_path({str(path)!r})[{function!r}]\ncases={cases!r}\n"
+            "for args in cases:\n value = f(*args)\n"
+            " if type(value) is not int: raise TypeError('expected integer return')\n"
+            " print(value)\n"
+        )
         if benchmark:
             driver += f"cases=cases[:{len(timed)}]\nstart=time.perf_counter_ns()\nfor _ in range({iterations}):\n for args in cases: f(*args)\nprint(time.perf_counter_ns()-start)"
         return [sys.executable, "-I", "-c", driver]
@@ -112,7 +117,10 @@ def _driver(
         js.rename(folder / "library.mjs")
         driver = (
             f"import {{{function} as fn}} from './library.mjs';"
-            + f"const cases={json.dumps(cases)};for (const args of cases) console.log(BigInt(fn(...args)).toString());"
+            + f"const cases={json.dumps(cases)};"
+            + "for (const args of cases) {const value=fn(...args);"
+            + "if(!Number.isInteger(value)) throw new TypeError('expected integer return');"
+            + "console.log(BigInt(value).toString());}"
         )
         if benchmark:
             driver += (
@@ -128,18 +136,21 @@ def _driver(
             raise CodeWeaverError("expected Java class")
         package = re.search(r"^package ([\w.]+);", content, re.M)
         prefix = package[1] + "." if package else ""
-        body = "".join(f"System.out.println({cls[1]}.{function}({row}));\n" for row in rows)
+        body = "".join(f"emit({cls[1]}.{function}({row}));\n" for row in rows)
         if benchmark:
             table = ",".join("{" + row + "}" for row in timed)
             args = ",".join(f"row[{k}]" for k in range(len(cases[0])))
             body += (
-                f"int[][] table = {{{table}}}; long start = System.nanoTime();"
+                f"int[][] table = {{{table}}}; long start = java.lang.System.nanoTime();"
                 + f"for(int i=0;i<{iterations};i++) for(int[] row:table) sink = {cls[1]}.{function}({args});"
-                + "System.out.println(System.nanoTime()-start);"
+                + "java.lang.System.out.println(java.lang.System.nanoTime()-start);"
             )
         driver = (
             (package[0] if package else "")
-            + "class CWProbe {static volatile long sink; public static void main(String[] args){"
+            + "class CWProbe {static volatile long sink;"
+            + "static void emit(java.lang.Object value) {if (!(value instanceof java.lang.Integer || value instanceof java.lang.Long))"
+            + 'throw new java.lang.IllegalArgumentException("expected integer return"); java.lang.System.out.println(value);}'
+            + "public static void main(java.lang.String[] args){"
             + body
             + "}}"
         )
@@ -158,7 +169,17 @@ def _driver(
         if not namespace:
             raise CodeWeaverError("cannot resolve generated namespace")
         prefix = namespace[1] + "::"
-    body = "".join(f'printf("%lld\\n", (long long){prefix}{function}({row}));\n' for row in rows)
+    # Verify the native type before printf can silently truncate a floating-point value.
+    native_type = "int64_t" if generated else "int"
+    includes = "#include <stdint.h>\n" + ("#include <type_traits>\n" if cpp else "")
+    body = ""
+    for row in rows:
+        call = f"{prefix}{function}({row})"
+        if cpp:
+            body += f'static_assert(std::is_same_v<decltype({call}), {native_type}>, "expected integer return");\n'
+        else:
+            body += f'_Static_assert(_Generic({call}, {native_type}:1, default:0), "expected integer return");\n'
+        body += f'printf("%lld\\n", (long long){call});\n'
     if benchmark:
         table = ",".join("{" + (row or "0") + "}" for row in timed)
         args = ",".join(f"table[j][{k}]" for k in range(len(cases[0])))
@@ -168,7 +189,7 @@ def _driver(
             + f"for(int i=0;i<{iterations};i++) for(int j=0;j<{len(timed)};j++) sink={prefix}{function}({args});"
             + 'clock_gettime(CLOCK_MONOTONIC,&end);printf("%lld\\n", (long long)(end.tv_sec-start.tv_sec)*1000000000LL+end.tv_nsec-start.tv_nsec);'
         )
-    driver = f'#define _POSIX_C_SOURCE 200809L\n#include <time.h>\n#include <stdio.h>\n#include "{header}"\nint main(void) {{\n{body}return 0;}}'
+    driver = f'#define _POSIX_C_SOURCE 200809L\n#include <time.h>\n#include <stdio.h>\n{includes}#include "{header}"\nint main(void) {{\n{body}return 0;}}'
     name = "cw_driver.cpp" if cpp else "cw_driver.c"
     (folder / name).write_text(driver)
     _command(

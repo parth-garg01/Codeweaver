@@ -90,3 +90,40 @@ class IncrementalTests(unittest.TestCase):
         with patch("codeweaver.incremental._runtime", return_value=["new toolchain"]):
             changed = self.verify([[2]])
             self.assertTrue(all(v["hits"] == 0 for v in changed["incremental"].values()))
+
+    def test_non_integer_observations_never_enter_cache(self):
+        from codeweaver.incremental import observe
+
+        fixtures = {
+            "python": ("lib.py", "def score(x): return '1'\n", ()),
+            "typescript": (
+                "lib.ts",
+                "export function score(x:number):boolean {return true;}",
+                ("tsc", "node"),
+            ),
+            "java": (
+                "Lib.java",
+                'class Lib {static String score(int x){return "1";}}',
+                ("javac", "java"),
+            ),
+            "c": ("lib.c", "double score(int x) {return 1.9;}", ("cc",)),
+            "cpp": ("lib.cpp", "double score(int x) {return 1.9;}", ("c++",)),
+        }
+        for language, (name, code, tools) in fixtures.items():
+            with self.subTest(language=language):
+                if not all(shutil.which(tool) for tool in tools):
+                    self.skipTest(f"missing {language} toolchain")
+                path = self.root / name
+                path.write_text(code)
+                with self.assertRaisesRegex(CodeWeaverError, "expected integer return"):
+                    observe(
+                        self.cache,
+                        self.root,
+                        {name: digest(path)},
+                        language,
+                        "score",
+                        [[0]],
+                        self.trusted,
+                        generated=False,
+                    )
+                self.assertFalse(self.cache.exists())
