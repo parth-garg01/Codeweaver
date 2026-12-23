@@ -64,6 +64,11 @@ def manifest(
             for check in report.validation.checks
         ],
         "policies": policies,
+        **(
+            {"numericDomain": "binary64"}
+            if any(m.meta.get("numericDomain") == "binary64" for m in analysis.modules)
+            else {}
+        ),
         "semanticRisks": differences(analysis.modules, target),
         "preserved": [],
         "unverified": [

@@ -1,4 +1,4 @@
-"""Typed observation of trusted Python functions and their generated counterparts.
+"""Typed observation of trusted functions and their generated counterparts.
 
 No project imports. The standalone replay checker loads this sibling module
 for typed certificates. All inputs and observation formats are checked before use.
@@ -21,9 +21,37 @@ LIST = "list[int]"
 _TYPES = {"bool", "int", "float", "str", LIST}
 
 
-def signature(source: Path, name: str) -> dict:
+def _uncomment(source: str) -> str:
+    return re.sub(r"//[^\r\n]*|/\*.*?\*/", " ", source, flags=re.S)
+
+
+def _portable_signature(source: str, name: str, lang: str) -> dict:
+    """Check the selected binary64 declaration without importing the translator."""
+    if lang == "typescript":
+        if source.partition("\n")[0].strip() != "// codeweaver: binary64":
+            raise ValueError("TypeScript observation needs a binary64 declaration")
+        pattern = rf"\bexport\s+function\s+{name}\s*\(([^()]*)\)\s*:\s*number\s*\{{"
+        parameter = r"[a-zA-Z_]\w*\s*:\s*number"
+    elif lang in ("c", "cpp", "java"):
+        pattern = rf"\bdouble\s+{name}\s*\(([^()]*)\)\s*\{{"
+        parameter = r"double\s+[a-zA-Z_]\w*"
+    else:
+        raise ValueError("unsupported observation language")
+    matches = re.findall(pattern, _uncomment(source))
+    if len(matches) != 1:
+        raise ValueError("expected one callable binary64 function")
+    args = matches[0].strip()
+    params = [] if not args or (lang == "c" and args == "void") else args.split(",")
+    if len(params) > 12 or any(not re.fullmatch(parameter, p.strip()) for p in params):
+        raise ValueError("expected up to 12 binary64 parameters")
+    return {"arguments": ["float"] * len(params), "returns": "float", "async": False}
+
+
+def signature(source: Path, name: str, lang: str = "python") -> dict:
     if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name):
         raise ValueError("expected a simple function name")
+    if lang != "python":
+        return _portable_signature(source.read_text(encoding="utf-8"), name, lang)
     functions = [
         f
         for f in ast.parse(source.read_bytes()).body
@@ -212,7 +240,14 @@ def _native_emit(kind: str, expr: str, lang: str) -> str:
 
 
 def _compiled(
-    folder: Path, lang: str, path: Path, name: str, spec: dict, rows: list, files: dict
+    folder: Path,
+    lang: str,
+    path: Path,
+    name: str,
+    spec: dict,
+    rows: list,
+    files: dict,
+    original: bool,
 ) -> str:
     java, cpp = lang == "java", lang == "cpp"
     prefix = package = ""
@@ -221,7 +256,15 @@ def _compiled(
         content = (folder / path).read_text()
         match = re.search(r"^package ([\w.]+);", content, re.M)
         package = match[1] + "." if match else ""
-        prefix = path.stem + "."
+        if original:
+            classes = re.findall(r"\bclass\s+([a-zA-Z_]\w*)\s*\{", _uncomment(content))
+            if len(classes) != 1:
+                raise ValueError("expected one Java class")
+            prefix = classes[0] + "."
+        else:
+            prefix = path.stem + "."
+    elif original:
+        header = path
     elif cpp:
         ns = re.search(r"^namespace ([\w:]+) \{", (folder / header).read_text(), re.M)
         if not ns:
@@ -313,7 +356,8 @@ def _compiled(
         "-std=c++20" if cpp else "-std=c11",
         "-Isrc",
         driver,
-        str(path),
+        "-ffp-contract=off",
+        *([] if original else [str(path)]),
         "-lm",
         "-o",
         "cw_observe",
@@ -322,7 +366,13 @@ def _compiled(
 
 
 def library(files: dict, lang: str) -> Path:
-    suffix = {"python": ".py", "typescript": ".ts", "c": ".c", "cpp": ".cpp", "java": ".java"}[lang]
+    suffix = {
+        "python": ".py",
+        "typescript": ".ts",
+        "c": ".c",
+        "cpp": (".cpp", ".cc", ".cxx"),
+        "java": ".java",
+    }[lang]
     paths = [p for p in files if p.endswith(suffix) and p != "src/main/java/cwrt/Py.java"]
     if len(paths) != 1 or not re.fullmatch(r"[A-Za-z_0-9/]+\.[a-z]+", paths[0]):
         raise ValueError("typed verification needs a single library with a simple filename")
@@ -330,7 +380,14 @@ def library(files: dict, lang: str) -> Path:
 
 
 def execute(
-    folder: Path, files: dict, lang: str, name: str, spec: dict, rows: list
+    folder: Path,
+    files: dict,
+    lang: str,
+    name: str,
+    spec: dict,
+    rows: list,
+    *,
+    original: bool = False,
 ) -> list[list[str]]:
     validate(spec, rows)
     path = library(files, lang)
@@ -357,7 +414,7 @@ def execute(
             (folder / "compiled" / path.with_suffix(".js").name).rename(folder / "subject.mjs")
             output = _run(folder, "node", "--input-type=module", "-e", _JS)
     else:
-        output = _compiled(folder, lang, path, name, spec, rows, files)
+        output = _compiled(folder, lang, path, name, spec, rows, files, original)
     tokens = output.splitlines()
     width = 1 + spec["arguments"].count(LIST)
     if len(tokens) != width * len(rows):

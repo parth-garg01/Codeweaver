@@ -124,7 +124,9 @@ def build_parser() -> argparse.ArgumentParser:
     verify.add_argument("--out", type=Path, required=True)
     verify.add_argument("--function")
     verify.add_argument(
-        "--observe", action="store_true", help="compare annotated Python results and list mutations"
+        "--observe",
+        action="store_true",
+        help="compare portable binary64 or annotated Python results and list mutations",
     )
     verify.add_argument(
         "--incremental",

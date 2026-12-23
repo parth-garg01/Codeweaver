@@ -236,9 +236,10 @@ def check(root: Path, output: Path, *, allow_tests: bool = False) -> dict:
         _stage(output, dst, data["outputs"])
         if typed:
             if (
-                data["source"] != "python"
-                or typed.signature(
-                    src / typed.library(data["inputs"], "python"), witness["function"]
+                typed.signature(
+                    src / typed.library(data["inputs"], data["source"]),
+                    witness["function"],
+                    data["source"],
                 )
                 != witness["contract"]
             ):
@@ -254,6 +255,7 @@ def check(root: Path, output: Path, *, allow_tests: bool = False) -> dict:
                     witness["function"],
                     witness["contract"],
                     witness["cases"],
+                    original=key == "source",
                 )
             else:
                 values = _replay(folder, data[files], data[key], key == "target", witness)

@@ -318,6 +318,8 @@ def verify(
         if incremental or repair_to:
             raise CodeWeaverError("typed observation does not support integer repair or caching")
         return _typed(root, output, data, policy, function, cases, generate_cases)
+    if data.get("numericDomain") == "binary64" and (function or cases or generate_cases):
+        raise CodeWeaverError("use --observe with decimal inputs for binary64 functions")
     selection = None
     if generate_cases:
         from codeweaver.counterexamples import generate
@@ -435,8 +437,7 @@ def _typed(
 ) -> dict:
     from codeweaver import alias_probes, observations
 
-    if data["source"] != "python":
-        raise CodeWeaverError("typed observation requires annotated Python input")
+    lang = data["source"]
     saved = data.get("witness", {})
     replay = function is None and cases is None
     if generate_cases and replay:
@@ -450,11 +451,13 @@ def _typed(
         _stage(root, src, data["inputs"])
         _stage(output, dst, data["outputs"])
         spec = observations.signature(
-            src / observations.library(data["inputs"], "python"), function
+            src / observations.library(data["inputs"], lang), function, lang
         )
         observations.validate(spec, cases)
         selection = None
         if generate_cases:
+            if lang != "python":
+                raise CodeWeaverError("alias probes need Python list parameters")
             selection = alias_probes.select(
                 src / observations.library(data["inputs"], "python"), function, spec, cases
             )
@@ -468,7 +471,9 @@ def _typed(
             }
         if not policy.allow_typecheck:
             raise CodeWeaverError("typed execution requires type checking")
-        expected = observations.execute(src, data["inputs"], "python", function, spec, cases)
+        expected = observations.execute(
+            src, data["inputs"], lang, function, spec, cases, original=True
+        )
         actual = observations.execute(dst, data["outputs"], data["target"], function, spec, cases)
     witness = {
         "contract": spec,

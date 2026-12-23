@@ -29,7 +29,9 @@ def differences(modules: list[IRModule], target: str) -> list[dict]:
                 isinstance(item, IRBinary | IRAugAssign)
                 and item.op in (BinaryOp.ADD, BinaryOp.SUB, BinaryOp.MUL)
             ) or (isinstance(item, IRUnary) and item.op == UnaryOp.NEG):
-                if wrapped:
+                if module.meta.get("numericDomain") == "binary64":
+                    rule = "floating-point-precision"
+                elif wrapped:
                     rule = "wrap32-emulation"
                 elif module.source_language != "python":
                     rule = "requires-bounded-int32"
