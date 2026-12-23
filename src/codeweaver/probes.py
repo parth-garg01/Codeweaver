@@ -259,12 +259,31 @@ def verify(
     policy: ExecutionPolicy,
     function: str | None = None,
     cases: list[list[int]] | None = None,
+    *,
+    generate_cases: bool = False,
 ) -> dict:
     data = inspect_manifest(root, output)
     if "tuning" in data:
         from codeweaver.tuning import check_tuning
 
         check_tuning(root, data)
+    selection = None
+    if generate_cases:
+        from codeweaver.counterexamples import generate
+        from codeweaver.pipeline import analyse_project
+
+        if not function:
+            raise CodeWeaverError("supply --function with --generate")
+        analysis = analyse_project(root, source_language=data["source"])
+        selection = generate(analysis, function, data["target"], cases or [])
+        cases = [*(cases or []), *selection["added"]]
+        if not policy.allow_tests:
+            return {
+                "integrity": "matched",
+                "behavior": "unverified",
+                "inputs": cases,
+                "selection": selection,
+            }
     if not policy.allow_tests:
         if function or cases is not None:
             raise CodeWeaverError("supply --allow-tests to execute code")
@@ -308,5 +327,11 @@ def verify(
         "integrity": "matched",
         "behavior": "matched" if expected == actual else "different",
         "cases": len(cases),
+        **({"selection": selection} if selection else {}),
+        "counterexamples": [
+            {"inputs": row, "source": a, "target": b}
+            for row, a, b in zip(cases, expected, actual, strict=True)
+            if a != b
+        ],
         "mismatches": [i for i, (a, b) in enumerate(zip(expected, actual, strict=True)) if a != b],
     }

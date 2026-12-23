@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from codeweaver.boundaries import boundary_cases
+from codeweaver.counterexamples import extract
 from codeweaver.errors import CodeWeaverError
 from codeweaver.evidence import MANIFEST, encode, inspect_manifest
 from codeweaver.frontends.python import parse_source
@@ -24,54 +25,13 @@ from codeweaver.probes import check_cases, sample
 from codeweaver.validation import ExecutionPolicy
 
 
-def _extract(tree: ast.Module, name: str) -> tuple[ast.FunctionDef, ast.expr]:
-    matches = [f for f in tree.body if isinstance(f, ast.FunctionDef) and f.name == name]
-    if len(matches) != 1:
-        raise CodeWeaverError("select one integer function")
-    fn = matches[0]
-    args = fn.args
-    if (
-        fn.decorator_list
-        or args.defaults
-        or args.vararg
-        or args.kwarg
-        or args.kwonlyargs
-        or args.posonlyargs
-        or len(fn.body) != 1
-        or not isinstance(fn.body[0], ast.Return)
-        or not fn.body[0].value
-        or not isinstance(fn.returns, ast.Name)
-        or fn.returns.id != "int"
-        or any(
-            not isinstance(a.annotation, ast.Name) or a.annotation.id != "int" for a in args.args
-        )
-    ):
-        raise CodeWeaverError(
-            "tuning requires typed integer parameters and a single integer return"
-        )
-    expr = fn.body[0].value
-    names = {a.arg for a in args.args}
-    for node in ast.walk(expr):
-        if isinstance(node, ast.Name) and node.id in names:
-            continue
-        if isinstance(node, ast.Constant) and type(node.value) is int and 0 <= node.value < 2**31:
-            continue
-        if not isinstance(
-            node, (ast.Load, ast.UnaryOp, ast.USub, ast.BinOp, ast.Add, ast.Sub, ast.Mult)
-        ):
-            raise CodeWeaverError(
-                "only pure arithmetic on arguments and int32 constants is eligible"
-            )
-    return fn, expr
-
-
 def _variant(analysis: AnalysisResult, name: str) -> tuple[AnalysisResult, dict]:
     original = analysis.modules[0]
     text = original.meta.get("portablePython")
     if text is None:
         text = (analysis.root / original.path).read_text(encoding="utf-8")
     tree = ast.parse(text)
-    fn, expr = _extract(tree, name)
+    fn, expr = extract(tree, name)
     bindings: dict[str, str] = {}
     known: dict[str, str] = {}
     names = {a.arg for a in fn.args.args}

@@ -19,7 +19,7 @@ from codeweaver.ir.statements import IRAssign, IRAugAssign, IRThrow, IRTry, IRVa
 
 def differences(modules: list[IRModule], target: str) -> list[dict]:
     """Group review sites by source file and rule. These are risks, not failures."""
-    results = []
+    results: list[dict] = []
     for module in modules:
         groups: dict[str, dict] = {}
         wrapped = module.meta.get("integerSemantics") == "wrap32"

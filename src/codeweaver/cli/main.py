@@ -123,6 +123,11 @@ def build_parser() -> argparse.ArgumentParser:
     verify.add_argument("project", type=Path)
     verify.add_argument("--out", type=Path, required=True)
     verify.add_argument("--function")
+    verify.add_argument(
+        "--generate",
+        action="store_true",
+        help="select arithmetic counterexamples without execution unless --allow-tests is supplied",
+    )
     verify.add_argument("--cases", type=Path, help="JSON array of integer argument lists")
     verify.add_argument(
         "--allow-tests", action="store_true", help="execute trusted source and target code"
@@ -426,6 +431,7 @@ def _cmd_verify(args: argparse.Namespace) -> int:
             ExecutionPolicy(allow_tests=args.allow_tests),
             args.function,
             cases,
+            generate_cases=args.generate,
         )
     except (CodeWeaverError, OSError, ValueError, TypeError, KeyError) as exc:
         print(f"verification failed: {exc}", file=sys.stderr)
