@@ -91,9 +91,11 @@ that invocation. The first report includes shared setup time. Use
 and `codeweaver report` retain the last requested target.
 
 Use [verification, synchronization and tuning](docs/semantic-migration.md)
-to replay trusted integer functions, merge source changes into editable
-targets with `sync --watch`, compare arithmetic implementations on the host,
-or derive an input adapter from a dialect declaration.
+to generate distinguishing inputs with `verify --generate`, replay
+integer return certificates with a standalone checker, or try a repair
+in a new tree with `--repair-to`. For deterministic libraries,
+`--incremental DIR` reuses unchanged observations. The guide also covers
+`sync --watch`, host tuning and declarative dialects.
 
 Or open the local UI:
 

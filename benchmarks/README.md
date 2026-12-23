@@ -9,6 +9,24 @@ PYTHONPATH=src python3 benchmarks/run.py --runtime --repeat 5
 See the [cross-language study](cross-language.md) for all 20 source and
 target combinations, batch conversion timings and executable checks.
 
+## Verification across all 20 directions
+
+The following benchmarks execute trusted repository fixtures using all
+five language toolchains. Each writes one JSON record per direction.
+
+```bash
+PYTHONPATH=src:. python3 benchmarks/semantic_matrix.py --repair
+PYTHONPATH=src:. python3 benchmarks/verification_reuse.py
+PYTHONPATH=src:. python3 benchmarks/tuning_matrix.py
+```
+
+The first checks a deliberate substitution of addition for subtraction,
+including a seed where they agree. The second compares a fresh per-pair
+cache with an immediate repeat of four inputs. It includes tool discovery
+and excludes translation. The third checks candidate selection and replay.
+Report each workload separately. A single operator substitution cannot
+measure general translation accuracy.
+
 ## Conversion speed
 
 `run.py` synthesises a project of `--modules` modules (classes in a deep

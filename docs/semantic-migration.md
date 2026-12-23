@@ -51,9 +51,9 @@ Additional unlisted output files are outside the integrity check.
 
 - `codeweaver verify java-lib --out ports/python` checks fingerprints
   without running library code. Exit 3 means behavior remains unverified.
-- With `--allow-tests`, the first run requires a function and a JSON array
-  of 1–256 argument lists of equal length, each with up to 12 signed int32
-  values. Use a trusted single-file integer library with a simple filename.
+- With `--allow-tests`, supply a function and either `--generate` or a JSON
+  array of 1–256 argument lists of equal length, each with up to 12 signed
+  int32 values. Use a trusted single-file integer library with a simple filename.
   Check source-language preconditions, especially signed overflow in C and
   C++. Execution uses POSIX process measurements and the local toolchains.
 - The witness records inputs and both sets of return values. A mismatch
@@ -65,6 +65,85 @@ Additional unlisted output files are outside the integrity check.
   losses such as inexact integer literals. `unsupported` and `failedInputs`
   describe constructs or files the translator could not handle.
 
+## Find and repair a precision mismatch
+
+Each manifest groups potential semantic differences by file and rule in
+`semanticRisks`. It counts sites and lists up to 16 distinct line numbers.
+Portable frontends report lines in the normalized input. These are review
+hints. A reference assignment can be harmless, for example.
+
+The following example uses a Python expression whose result is always
+one. For a sufficiently large `x`, TypeScript can round away the addition
+before subtraction. Run in a new directory with the CLI installed.
+
+```sh
+mkdir arithmetic
+printf 'def score(x: int) -> int:\n    return (x*x + 1) - x*x\n' > arithmetic/lib.py
+codeweaver migrate arithmetic --to typescript --out numbers
+codeweaver verify arithmetic --out numbers --function score --generate --allow-tests --repair-to corrected
+codeweaver verify arithmetic --out corrected --allow-tests
+```
+
+Omit `--allow-tests` and `--repair-to` to preview generated inputs without
+running either library. A preview returns exit 3. Use `--cases` with
+`--generate` to keep a workload and add distinguishing inputs.
+
+The generator handles typed, single-return arithmetic functions of up to
+64 operations. For each site it models a changed operator, reversed
+subtraction or dropped negation and propagates that change to the return.
+It also compares exact and binary64 evaluation. From a deterministic pool
+it greedily selects up to 16 additional rows that expose the most new
+differences. `selection.uncovered` lists events reachable in the pool that
+did not fit. Only differences seen in actual execution appear in
+`counterexamples`.
+
+C, C++ and TypeScript inputs stay within signed int32 at every operation.
+Java wraps after each operation. For Python input the generator restricts
+native intermediates to signed int64 and TypeScript results to safe
+integers. `excludedOutOfDomain` counts skipped candidates. Supplied seeds
+outside the domain are rejected in generated mode. Hand-written tests
+without `--generate` remain the caller's responsibility.
+
+On a mismatch, `--repair-to` regenerates a fresh project from the source.
+For Python to TypeScript it replaces the selected arithmetic expression
+with exact BigInt intermediates and guards the final conversion to a safe
+integer number. Regeneration can omit local target edits, so review the
+new tree. The original code stays put and its manifest records the failure.
+The CLI returns success on a published repair and reports the original
+`behavior` and corrected `repair.behavior` separately. If the original
+already matches, no new tree is created.
+
+## Independent and incremental checks
+
+Matching executions add a finite return certificate to `witness`. It
+binds language names, listed file hashes, function, cases and observed
+integer results. From a trusted checkout run the standalone checker with
+the paths to the example directories.
+
+```sh
+python3 -I src/codeweaver/certificate.py arithmetic corrected --allow-tests
+```
+
+The checker uses the standard library and local compilers. It has separate
+execution drivers and does not import CodeWeaver or read its cache. Without
+`--allow-tests` it checks the binding and files only, returning exit 3.
+The certificate is unsigned and covers those calls only. An independently
+recomputed checksum alone cannot establish a return value.
+
+Use a trusted cache outside both projects for deterministic, self-contained
+functions. Repeat this command to see per-side hits and executions.
+
+```sh
+codeweaver verify arithmetic --out corrected --allow-tests --incremental observations
+```
+
+Reuse is per argument row. Keys include all listed files on that side,
+function, source or target role, language, driver fingerprint, platform,
+tool versions and selected environment settings. One changed side can
+reuse observations from the other. Unlisted dependencies, external state
+and nondeterminism invalidate the assumption behind reuse. Omit
+`--incremental` for a fresh execution. Delete a cache you no longer trust.
+
 ## Choosing an implementation
 
 Use a fresh destination on the intended deployment machine. Tuning accepts
@@ -75,7 +154,11 @@ compares operands and operators in order. Verification reconstructs the
 schedule from the source. This check covers the expression rewrite only.
 The compiler and generated machine code still require testing.
 
-The tuner checks outputs against the source, rejects an increase in
+The tuner checks supplied and generated cases before timing. If a binary64
+difference reaches a Python to TypeScript return, an exact-intermediate
+candidate also competes. A failed candidate receives no timing score.
+The winner must pass independent replay before publication. Only supplied
+rows enter the timing loop. The tuner rejects an increase in
 arithmetic operations, and can reject candidates exceeding `--memory-mib N`.
 This is a measured peak RSS filter, not an enforced limit. The lowest
 median over five timed loops wins, with peak process memory and operation
@@ -123,7 +206,9 @@ source, timing only the original workload. `tuning.boundaryCases` records
 simulated coverage. Unobserved events can be impossible or simply missed.
 The target drivers currently observe returns only.
 
-**Next experiment.** Attach an observable event to each language difference
+**Next experiment**
+
+Attach an observable event to each language difference
 in the IR, such as a write through an alias, an exception leaving a handler
 or the order in which async results become visible. Generate inputs on which
 competing rules disagree. Select the next test by newly distinguished
