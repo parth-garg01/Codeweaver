@@ -2,9 +2,11 @@
 
 For each directed pair, independently replay a correct subtraction, then ask
 generated probes to expose a plus-for-minus error invisible at (0, 0).
+Add --repair to validate a separate fix while preserving the failed translation.
 Only trusted fixtures are executed, all in temporary directories.
 """
 
+import argparse
 import json
 import shutil
 from pathlib import Path
@@ -16,6 +18,7 @@ from codeweaver.certificate import check
 from codeweaver.evidence import MANIFEST, digest, encode
 from codeweaver.pipeline import MigrationOptions, run_batch
 from codeweaver.probes import verify
+from codeweaver.repair import repair
 from codeweaver.validation import ExecutionPolicy
 
 C_FUNCTION = "int score(int x, int y) { return x - y; }"
@@ -55,7 +58,13 @@ def mutate(original: Path, copy: Path, target: str) -> None:
     path.write_text(encode(data))
 
 
-def run_pair(root: Path, original: Path, copy: Path, source: str, target: str) -> dict:
+def snapshot(root: Path) -> dict[Path, str]:
+    return {p.relative_to(root): digest(p) for p in root.rglob("*") if p.is_file()}
+
+
+def run_pair(
+    root: Path, original: Path, copy: Path, source: str, target: str, *, attempt_repair: bool
+) -> dict:
     pair = f"{source}->{target}"
     policy = ExecutionPolicy(allow_tests=True)
     mutate(original, copy, target)
@@ -86,10 +95,44 @@ def run_pair(root: Path, original: Path, copy: Path, source: str, target: str) -
         or witness["targetValues"] != [expected(x + y) for x, y in rows]
     ):
         raise RuntimeError(f"{pair} observed unexpected values")
-    return {"pair": pair, "replay": replay, "counterexamples": bad["counterexamples"]}
+    result = {"pair": pair, "replay": replay, "counterexamples": bad["counterexamples"]}
+    if attempt_repair:
+        before = snapshot(copy)
+        fixed = copy.with_name(f"{target}-fixed")
+        correction = repair(root, copy, fixed, policy, data)
+        verified = check(root, fixed, allow_tests=True)
+        proof = json.loads((fixed / MANIFEST).read_bytes())
+        calls = proof["witness"]["cases"]
+        oracle = [expected(x - y) for x, y in calls]
+        if (
+            verified["behavior"] != "matched"
+            or calls[: len(rows)] != rows
+            or proof["witness"]["sourceValues"] != oracle
+            or proof["witness"]["targetValues"] != oracle
+            or proof["repair"]["originalOutputs"] != data["outputs"]
+            or proof["repair"]["failedCases"] != [row["inputs"] for row in bad["counterexamples"]]
+        ):
+            raise RuntimeError(
+                f"{pair} repair did not match the subtraction oracle or failure record"
+            )
+        if snapshot(copy) != before:
+            raise RuntimeError(f"{pair} repair modified the faulty translation or its evidence")
+        result["repair"] = {
+            "method": correction["method"],
+            "replay": verified,
+            "originalUnchanged": True,
+        }
+    return result
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--repair",
+        action="store_true",
+        help="repair and independently replay each faulty translation",
+    )
+    args = parser.parse_args()
     with TemporaryDirectory() as tmp:
         for source in LIBRARIES:
             root = Path(tmp) / source
@@ -100,7 +143,14 @@ def main() -> None:
                 root, out, targets, MigrationOptions(run_validation=False), source_language=source
             )
             for target in targets:
-                result = run_pair(root, out / target, out / f"{target}-mutant", source, target)
+                result = run_pair(
+                    root,
+                    out / target,
+                    out / f"{target}-mutant",
+                    source,
+                    target,
+                    attempt_repair=args.repair,
+                )
                 print(json.dumps(result), flush=True)
 
 
