@@ -118,7 +118,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     verify = subparsers.add_parser(
-        "verify", help="Check fingerprints or replay trusted integer functions"
+        "verify", help="Check fingerprints or replay trusted library functions"
     )
     verify.add_argument("project", type=Path)
     verify.add_argument("--out", type=Path, required=True)
@@ -138,7 +138,7 @@ def build_parser() -> argparse.ArgumentParser:
     verify.add_argument(
         "--generate",
         action="store_true",
-        help="select arithmetic counterexamples without execution unless --allow-tests is supplied",
+        help="select arithmetic probes or shared-list variants with --observe",
     )
     verify.add_argument("--cases", type=Path, help="JSON array of argument lists")
     verify.add_argument(

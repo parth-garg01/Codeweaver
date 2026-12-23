@@ -130,3 +130,59 @@ class ObservationTests(unittest.TestCase):
             self.root, self.out / "typescript", TRUSTED, "rewrite", cases, observe_types=True
         )
         self.assertEqual(result["behavior"], "matched", result)
+
+    @unittest.skipUnless(shutil.which("node") and shutil.which("tsc"), "needs TypeScript")
+    def test_generated_alias_isolates_stale_reads(self):
+        (
+            self.root / "lib.py"
+        ).write_text("""def subject(a: list[int], b: list[int], c: list[int]) -> int:
+    alias = b
+    alias.append(5)
+    return len(c)
+""")
+        self.translate(["typescript"])
+        out = self.out / "typescript"
+        controls = [[[4], [4], [4]]]
+
+        def test(policy):
+            return verify(
+                self.root, out, policy, "subject", controls, observe_types=True, generate_cases=True
+            )
+
+        selection = test(ExecutionPolicy())["selection"]
+        self.assertEqual(selection["contrasts"][0]["shared"], [1, 2])
+        self.assertEqual(test(TRUSTED)["behavior"], "matched")
+        self.assertEqual(verify(self.root, out, TRUSTED)["cases"], 4)
+        # Simulate an optimizer taking the length before the mutation.
+        lib = out / "lib.ts"
+        text = (
+            lib.read_text()
+            .replace("c.length", "earlier")
+            .replace("  (alias.push", "  const earlier=c.length;\n  (alias.push")
+        )
+        lib.write_text(text)
+        path = out / MANIFEST
+        data = json.loads(path.read_bytes())
+        data["outputs"]["lib.ts"] = digest(lib)
+        data.pop("witness")
+        path.write_text(json.dumps(data))
+        report = test(TRUSTED)
+        self.assertEqual(report["behavior"], "different")
+        self.assertEqual([f["shared"] for f in report["sharingFailures"]], [[1, 2]])
+        self.assertEqual(controls, [[[4], [4], [4]]])
+
+    @unittest.skipUnless(shutil.which("node") and shutil.which("tsc"), "needs TypeScript")
+    def test_async_list_replay(self):
+        (self.root / "lib.py").write_text("""import asyncio
+
+async def item(x: int) -> int:
+    return x
+
+async def subject(x: int) -> list[int]:
+    return await asyncio.gather(item(x), item(x + 1))
+""")
+        self.translate(["typescript"])
+        out = self.out / "typescript"
+        result = verify(self.root, out, TRUSTED, "subject", [[1], [-1]], observe_types=True)
+        self.assertEqual(result["behavior"], "matched")
+        self.assertEqual(certificate.check(self.root, out, allow_tests=True)["behavior"], "matched")

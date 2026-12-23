@@ -315,11 +315,9 @@ def verify(
         and cases is None
         and policy.allow_tests
     ):
-        if incremental or repair_to or generate_cases:
-            raise CodeWeaverError(
-                "typed observation requires explicit cases without integer-only repair, generation or caching"
-            )
-        return _typed(root, output, data, policy, function, cases)
+        if incremental or repair_to:
+            raise CodeWeaverError("typed observation does not support integer repair or caching")
+        return _typed(root, output, data, policy, function, cases, generate_cases)
     selection = None
     if generate_cases:
         from codeweaver.counterexamples import generate
@@ -433,13 +431,16 @@ def _typed(
     policy: ExecutionPolicy,
     function: str | None,
     cases: list | None,
+    generate_cases: bool,
 ) -> dict:
-    from codeweaver import observations
+    from codeweaver import alias_probes, observations
 
     if data["source"] != "python":
         raise CodeWeaverError("typed observation requires annotated Python input")
     saved = data.get("witness", {})
     replay = function is None and cases is None
+    if generate_cases and replay:
+        raise CodeWeaverError("supply separate control inputs with --function and --cases")
     if replay:
         function, cases = saved.get("function"), saved.get("cases")
     if not function or cases is None:
@@ -452,8 +453,19 @@ def _typed(
             src / observations.library(data["inputs"], "python"), function
         )
         observations.validate(spec, cases)
+        selection = None
+        if generate_cases:
+            selection = alias_probes.select(
+                src / observations.library(data["inputs"], "python"), function, spec, cases
+            )
+            cases = [*cases, *selection["added"]]
         if not policy.allow_tests:
-            return {"behavior": "unverified", "integrity": "matched", "contract": spec}
+            return {
+                "behavior": "unverified",
+                "integrity": "matched",
+                "contract": spec,
+                "selection": selection,
+            }
         if not policy.allow_typecheck:
             raise CodeWeaverError("typed execution requires type checking")
         expected = observations.execute(src, data["inputs"], "python", function, spec, cases)
@@ -492,4 +504,12 @@ def _typed(
         "contract": spec,
         "cases": len(cases),
         "mismatches": mismatches,
+        **(
+            {
+                "selection": selection,
+                "sharingFailures": alias_probes.diagnose(selection, expected, actual, fields),
+            }
+            if selection
+            else {}
+        ),
     }
