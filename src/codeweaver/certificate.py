@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import re
 import subprocess
@@ -201,28 +202,61 @@ def _replay(cwd: Path, files: dict, lang: str, generated: bool, witness: dict) -
     return list(map(int, lines))
 
 
+def _typed_checker():
+    # Load only the sibling from the trusted checkout, never from a project.
+    spec = importlib.util.spec_from_file_location(
+        "cw_observations", Path(__file__).resolve().with_name("observations.py")
+    )
+    if spec is None or spec.loader is None:
+        raise ValueError("missing typed checker")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def check(root: Path, output: Path, *, allow_tests: bool = False) -> dict:
     manifest = output / "codeweaver.verify.json"
     if manifest.is_symlink():
         raise ValueError("manifest cannot be a symlink")
     data = json.loads(manifest.read_bytes())
     witness = data["witness"]
+    typed = _typed_checker() if "contract" in witness else None
     if (
         type(data["version"]) is not int
         or data["version"] != 1
         or data["source"] not in _SUFFIXES
         or data["target"] not in _SUFFIXES
-        or seal(data, witness) != witness.get("certificate")
+        or (typed.seal(data, witness) if typed else seal(data, witness))
+        != witness.get("certificate")
     ):
         raise ValueError("invalid or missing return certificate")
     with tempfile.TemporaryDirectory() as tmp:
         src, dst = Path(tmp) / "source", Path(tmp) / "target"
         _stage(root, src, data["inputs"])
         _stage(output, dst, data["outputs"])
+        if typed:
+            if (
+                data["source"] != "python"
+                or typed.signature(
+                    src / typed.library(data["inputs"], "python"), witness["function"]
+                )
+                != witness["contract"]
+            ):
+                raise ValueError("typed certificate differs from source signature")
         if not allow_tests:
             return {"integrity": "matched", "behavior": "unverified"}
         for folder, key, files in ((src, "source", "inputs"), (dst, "target", "outputs")):
-            values = _replay(folder, data[files], data[key], key == "target", witness)
+            if typed:
+                values = typed.execute(
+                    folder,
+                    data[files],
+                    data[key],
+                    witness["function"],
+                    witness["contract"],
+                    witness["cases"],
+                )
+            else:
+                values = _replay(folder, data[files], data[key], key == "target", witness)
             if values != witness["sourceValues"]:
                 raise ValueError(f"{key} replay disagrees with certificate")
     return {"integrity": "matched", "behavior": "matched", "cases": len(witness["cases"])}

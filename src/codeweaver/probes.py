@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 from statistics import median
 
-from codeweaver.certificate import seal
+from codeweaver.certificate import _stage, seal
 from codeweaver.errors import CodeWeaverError
 from codeweaver.evidence import MANIFEST, digest, encode, inspect_manifest
 from codeweaver.sync import atomic_write, safe_file
@@ -285,6 +285,7 @@ def verify(
     generate_cases: bool = False,
     repair_to: Path | None = None,
     incremental: Path | None = None,
+    observe_types: bool = False,
 ) -> dict:
     if incremental is not None:
         if not (policy.allow_tests and policy.allow_typecheck):
@@ -299,12 +300,26 @@ def verify(
     data = inspect_manifest(root, output)
     saved = data.get("witness")
     if isinstance(saved, dict) and "certificate" in saved:
-        if saved["certificate"] != seal(data, saved):
+        from codeweaver.observations import seal as typed_seal
+
+        if saved["certificate"] != (typed_seal if "contract" in saved else seal)(data, saved):
             raise CodeWeaverError("invalid return certificate")
     if "tuning" in data:
         from codeweaver.tuning import check_tuning
 
         check_tuning(root, data)
+    if observe_types or (
+        isinstance(saved, dict)
+        and "contract" in saved
+        and function is None
+        and cases is None
+        and policy.allow_tests
+    ):
+        if incremental or repair_to or generate_cases:
+            raise CodeWeaverError(
+                "typed observation requires explicit cases without integer-only repair, generation or caching"
+            )
+        return _typed(root, output, data, policy, function, cases)
     selection = None
     if generate_cases:
         from codeweaver.counterexamples import generate
@@ -409,3 +424,72 @@ def verify(
 
         result["repair"] = repair(root, output, repair_to, policy, data)
     return result
+
+
+def _typed(
+    root: Path,
+    output: Path,
+    data: dict,
+    policy: ExecutionPolicy,
+    function: str | None,
+    cases: list | None,
+) -> dict:
+    from codeweaver import observations
+
+    if data["source"] != "python":
+        raise CodeWeaverError("typed observation requires annotated Python input")
+    saved = data.get("witness", {})
+    replay = function is None and cases is None
+    if replay:
+        function, cases = saved.get("function"), saved.get("cases")
+    if not function or cases is None:
+        raise CodeWeaverError("typed observation requires --function and --cases")
+    with tempfile.TemporaryDirectory() as tmp:
+        src, dst = Path(tmp) / "src", Path(tmp) / "dst"
+        _stage(root, src, data["inputs"])
+        _stage(output, dst, data["outputs"])
+        spec = observations.signature(
+            src / observations.library(data["inputs"], "python"), function
+        )
+        observations.validate(spec, cases)
+        if not policy.allow_tests:
+            return {"behavior": "unverified", "integrity": "matched", "contract": spec}
+        if not policy.allow_typecheck:
+            raise CodeWeaverError("typed execution requires type checking")
+        expected = observations.execute(src, data["inputs"], "python", function, spec, cases)
+        actual = observations.execute(dst, data["outputs"], data["target"], function, spec, cases)
+    witness = {
+        "contract": spec,
+        "function": function,
+        "cases": cases,
+        "sourceValues": expected,
+        "targetValues": actual,
+    }
+    if expected == actual:
+        witness["certificate"] = observations.seal(data, witness)
+    if replay and witness != saved:
+        raise CodeWeaverError("typed replay disagrees with saved evidence")
+    if inspect_manifest(root, output) != data:
+        raise CodeWeaverError("translation changed during typed observation")
+    data["witness"] = witness
+    data["preserved"] = ["typed return values on recorded cases"] if expected == actual else []
+    if expected == actual and observations.LIST in spec["arguments"]:
+        data["preserved"].append("caller-visible list contents after recorded calls")
+    atomic_write(output / MANIFEST, encode(data).encode())
+    fields = [
+        "return",
+        *[f"argument {i}" for i, t in enumerate(spec["arguments"]) if t == observations.LIST],
+    ]
+    mismatches = [
+        {"case": i, "field": fields[j], "source": a, "target": b}
+        for i, (left, right) in enumerate(zip(expected, actual, strict=True))
+        for j, (a, b) in enumerate(zip(left, right, strict=True))
+        if a != b
+    ]
+    return {
+        "integrity": "matched",
+        "behavior": "different" if mismatches else "matched",
+        "contract": spec,
+        "cases": len(cases),
+        "mismatches": mismatches,
+    }
