@@ -485,6 +485,21 @@ def _compare(node: IRCompare, ctx: CppContext, expected: IRType | None) -> Emitt
             )
         spelling = "==" if positive else "!="
         return Emitted(f"{rendered} {spelling} nullptr", EQUALITY)
+    if (
+        op in (CompareOp.IS, CompareOp.IS_NOT)
+        and isinstance(node.left, IRName)
+        and isinstance(node.right, IRName)
+        and node.left.value_type.name in ("list", "dict", "set")
+        and node.right.value_type.name in ("list", "dict", "set")
+    ):
+        # Containers compare structurally with ==. Identity follows the binding.
+        left = emit_expression(node.left, ctx).text
+        right = emit_expression(node.right, ctx).text
+        test = "==" if op is CompareOp.IS else "!="
+        return Emitted(
+            f"static_cast<const void*>(std::addressof({left})) {test} static_cast<const void*>(std::addressof({right}))",
+            EQUALITY,
+        )
     info = ctx.class_of(_type(node.left))
     dunder = {
         CompareOp.EQ: "__eq__",

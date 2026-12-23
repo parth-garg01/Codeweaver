@@ -17,6 +17,7 @@ from importlib import resources
 from typing import Any
 
 from codeweaver.backends.common.files import GeneratedFile
+from codeweaver.backends.cpp.bindings import version_bindings
 from codeweaver.backends.cpp.context import RUNTIME_HEADER, SOURCE_ROOT, CppLayout
 from codeweaver.backends.cpp.module import generate_module_files
 from codeweaver.diagnostics import DiagnosticBag
@@ -111,7 +112,7 @@ class CppBackend:
     known_limitations: tuple[str, ...] = field(
         default_factory=lambda: (
             "int is a 64-bit integer; Python's arbitrary precision is not modelled",
-            "lists, dicts and sets have value semantics: assigning one to a second name copies it",
+            "container aliases crossing branches or escaping their function can still be copied",
             "parameters without annotations become template parameters",
             "async/await, generators, with, match and nested functions are reported, not translated",
             "module-level statements other than declarations are not executed at start-up",
@@ -123,8 +124,12 @@ class CppBackend:
     uses_type_inference: bool = True
 
     def create_layout(self, modules: list[IRModule], index: Any = None) -> CppLayout:
-        project = index if isinstance(index, ProjectIndex) else ProjectIndex.build(modules)
-        return CppLayout.build(modules, project)
+        prepared = [version_bindings(module) for module in modules]
+        if not isinstance(index, ProjectIndex) or any(
+            a is not b for a, b in zip(modules, prepared, strict=True)
+        ):
+            index = ProjectIndex.build(prepared)
+        return CppLayout.build(prepared, index)
 
     def generate_files(
         self,
@@ -133,7 +138,9 @@ class CppBackend:
         *,
         diagnostics: DiagnosticBag | None = None,
     ) -> list[GeneratedFile]:
-        return generate_module_files(module, layout, diagnostics=diagnostics)
+        return generate_module_files(
+            layout.index.modules[module.name], layout, diagnostics=diagnostics
+        )
 
     def generate_module(
         self,

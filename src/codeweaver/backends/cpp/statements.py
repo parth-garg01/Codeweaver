@@ -393,7 +393,14 @@ def _for_range(node: IRForRange, writer: CodeWriter, ctx: CppContext) -> None:
     stop = emit_expression(node.stop, ctx).text
     step_node = node.step
     previous = ctx.unchecked
-    ctx.unchecked = previous | unchecked_index_loops(node)
+    safe = unchecked_index_loops(node)
+    if safe and ctx.layout and ctx.function:
+        # A differently named reference can still shrink the indexed list.
+        aliases = ctx.layout.mutability.aliases.get(id(ctx.function), {})
+        safe = frozenset(
+            (name, i) for name, i in safe if name not in aliases and name not in aliases.values()
+        )
+    ctx.unchecked = previous | safe
     if step_node is None or (isinstance(step_node, IRLiteral) and step_node.value == 1):
         bound = ctx.temp("stop")
         writer.line(f"const std::int64_t {bound} = {stop};", node.span)
