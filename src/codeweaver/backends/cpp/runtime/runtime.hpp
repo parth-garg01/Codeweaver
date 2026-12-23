@@ -991,6 +991,14 @@ void append(std::vector<T, A>& values, U&& item) {
 }
 template <class T, class A, class C>
 void extend(std::vector<T, A>& values, const C& items) {
+  // Inserting a range from the same vector invalidates its own iterators.
+  if constexpr (std::is_same_v<C, std::vector<T, A>>) {
+    if (std::addressof(values) == std::addressof(items)) {
+      const auto snapshot = values;
+      values.insert(values.end(), snapshot.begin(), snapshot.end());
+      return;
+    }
+  }
   values.insert(values.end(), items.begin(), items.end());
 }
 template <class T, class A, class U>

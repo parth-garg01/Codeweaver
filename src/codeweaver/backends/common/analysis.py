@@ -32,7 +32,7 @@ from codeweaver.ir.expressions import (
     IRName,
     IRSlice,
 )
-from codeweaver.ir.operators import CompareOp
+from codeweaver.ir.operators import BinaryOp, CompareOp
 from codeweaver.ir.statements import (
     IRAssign,
     IRAugAssign,
@@ -123,6 +123,18 @@ def is_main_guard(statement: IRNode) -> bool:
     return has_name and has_main
 
 
+def _list_extension(node: IRNode) -> str | None:
+    """Python list += mutates the existing object, including through aliases."""
+    if (
+        isinstance(node, IRAugAssign)
+        and node.op is BinaryOp.ADD
+        and isinstance(node.target, IRName)
+        and node.target.value_type.name == "list"
+    ):
+        return node.target.name
+    return None
+
+
 def rebound_names(function: IRFunction) -> set[str]:
     """Names the body assigns to as a whole binding."""
     found: set[str] = set()
@@ -133,7 +145,8 @@ def rebound_names(function: IRFunction) -> set[str]:
             or isinstance(node, IRForEach)
             and isinstance(node.target, IRName)
         ):
-            found.add(node.target.name)
+            if _list_extension(node) is None:
+                found.add(node.target.name)
         elif isinstance(node, IRForRange):
             found.add(node.variable)
     return found
@@ -211,6 +224,8 @@ def _directly_mutated(function: IRFunction) -> set[str]:
         if isinstance(node, IRCall) and isinstance(node.callee, IRAttribute):
             if node.callee.name in MUTATING_METHODS and isinstance(node.callee.target, IRName):
                 names.add(node.callee.target.name)
+        elif extended := _list_extension(node):
+            names.add(extended)
         elif isinstance(node, IRAssign | IRAugAssign) and isinstance(node.target, IRIndex):
             root = _target_root(node.target)
             if root:

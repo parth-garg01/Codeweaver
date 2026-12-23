@@ -83,3 +83,17 @@ def score(x: int, y: int) -> int:
     seen[x] = 3
     return len(xs) + 10 * len(old) + counts[x] + 100 * seen[x] + cw_binding_2
 """)
+
+    def test_in_place_extension_mutates_owner_even_when_self_aliased(self):
+        self.compare("""def update(values: list[int], y: int) -> int:
+    alias = values
+    alias += [y]
+    values.extend(alias)
+    values += values
+    return len(alias)
+
+def score(x: int, y: int) -> int:
+    xs = [x]
+    size = update(xs, y)
+    return sum(xs) + size * 1000
+""")
