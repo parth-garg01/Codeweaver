@@ -5,7 +5,9 @@ the union of the cases once, then score each strategy on just its own cases.
 The uniform expectation enumerates all six choices, without random sampling.
 """
 
+import argparse
 import json
+import random
 from itertools import combinations
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -47,7 +49,30 @@ def cases():
     return rows
 
 
+def holdout():
+    """Freeze the selector, then vary parameter order and competing effects."""
+    rng = random.Random(7331)
+    programs = []
+    for i in range(12):
+        w, r, x, y = rng.sample("abcd", 4)
+        distractor, write, read = [
+            (f"{x}[0] = 4", f"{w}[0] = 12", f"{r}[0] + 1"),
+            (f"{x}.append(2)", f"{w}[0] = 0", f"{r}[0] + {y}[0]"),
+            (f"{x}[0] = 1", f"{w}.append(3)", f"len({r}) * 2"),
+            (f"{x}.append(5)", f"{w}.append(0)", f"len({r}) - len({y})"),
+            (f"{x}[0] = 4", f"{w}[0] = 5", f"{r}[0] - {y}[0]"),
+            (f"{x}[0] = 9", f"{w}.append(7)", f"len({r}) + {y}[0]"),
+        ][i % 6]
+        writes = [distractor, write]
+        rng.shuffle(writes)
+        programs.append(("\n    ".join(writes), read))
+    return programs
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--holdout", action="store_true", help="run seeded competing writes")
+    workloads = holdout() if parser.parse_args().holdout else WORKLOADS
     trusted = ExecutionPolicy(allow_tests=True)
     hits = {
         "ranked": 0.0,
@@ -59,7 +84,7 @@ def main():
     }
     elapsed = []
     with TemporaryDirectory() as tmp:
-        for i, (writes, read) in enumerate(WORKLOADS):
+        for i, (writes, read) in enumerate(workloads):
             root = Path(tmp) / str(i)
             src, altered = root / "src", root / "altered"
             src.mkdir(parents=True)
@@ -116,7 +141,7 @@ def main():
     print(
         json.dumps(
             {
-                "programs": len(WORKLOADS),
+                "programs": len(workloads),
                 "targets": len(TARGETS),
                 "hits": hits,
                 "selectionNs": elapsed,
