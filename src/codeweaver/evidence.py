@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 
 from codeweaver.errors import CodeWeaverError
 from codeweaver.project_intake.scanner import ScanOptions, scan_project
+from codeweaver.semantic_risks import differences
 
 if TYPE_CHECKING:
     from codeweaver.pipeline import AnalysisResult
@@ -63,6 +64,7 @@ def manifest(
             for check in report.validation.checks
         ],
         "policies": policies,
+        "semanticRisks": differences(analysis.modules, target),
         "preserved": [],
         "unverified": [
             "behavior outside recorded input cases",
