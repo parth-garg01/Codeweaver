@@ -1,4 +1,4 @@
-"""Opt-in execution of trusted single-file integer libraries, in temporary copies."""
+"""Opt-in execution of trusted single-file libraries, in temporary copies."""
 
 from __future__ import annotations
 
@@ -444,8 +444,8 @@ def _typed(
         raise CodeWeaverError("supply separate control inputs with --function and --cases")
     if replay:
         function, cases = saved.get("function"), saved.get("cases")
-    if not function or cases is None:
-        raise CodeWeaverError("typed observation requires --function and --cases")
+    if not function or (cases is None and not generate_cases):
+        raise CodeWeaverError("typed observation requires --function and --cases or --generate")
     with tempfile.TemporaryDirectory() as tmp:
         src, dst = Path(tmp) / "src", Path(tmp) / "dst"
         _stage(root, src, data["inputs"])
@@ -453,15 +453,23 @@ def _typed(
         spec = observations.signature(
             src / observations.library(data["inputs"], lang), function, lang
         )
-        observations.validate(spec, cases)
+        if cases is not None:
+            observations.validate(spec, cases)
         selection = None
         if generate_cases:
-            if lang != "python":
-                raise CodeWeaverError("alias probes need Python list parameters")
-            selection = alias_probes.select(
-                src / observations.library(data["inputs"], "python"), function, spec, cases
-            )
-            cases = [*cases, *selection["added"]]
+            if spec["returns"] == "float" and set(spec["arguments"]) == {"float"}:
+                from codeweaver import float_probes
+
+                selection = float_probes.select(src, lang, function, cases or [])
+            elif lang == "python" and cases:
+                selection = alias_probes.select(
+                    src / observations.library(data["inputs"], lang), function, spec, cases
+                )
+            else:
+                raise CodeWeaverError("provide list controls or a binary64 arithmetic function")
+            cases = [*(cases or []), *selection["added"]]
+        assert cases is not None
+        observations.validate(spec, cases)
         if not policy.allow_tests:
             return {
                 "behavior": "unverified",
@@ -509,12 +517,10 @@ def _typed(
         "contract": spec,
         "cases": len(cases),
         "mismatches": mismatches,
+        **({"selection": selection} if selection else {}),
         **(
-            {
-                "selection": selection,
-                "sharingFailures": alias_probes.diagnose(selection, expected, actual, fields),
-            }
-            if selection
+            {"sharingFailures": alias_probes.diagnose(selection, expected, actual, fields)}
+            if selection and "contrasts" in selection
             else {}
         ),
     }

@@ -70,3 +70,33 @@ class PortableReplayTests(unittest.TestCase):
         result = verify(self.src, self.target, trusted, "neg", rows, observe_types=True)
         self.assertEqual([diff["case"] for diff in result["mismatches"]], [0])
         self.assertNotIn("certificate", json.loads(path.read_bytes())["witness"])
+        generated = verify(
+            self.src, self.target, trusted, "neg", [[1.0]], observe_types=True, generate_cases=True
+        )
+        self.assertEqual(generated["behavior"], "different")
+        self.assertIn("0:lose-zero-sign", generated["selection"]["distinguished"])
+        self.assertTrue(all(x["case"] > 0 for x in generated["mismatches"]))
+
+    def test_preview_generated_float_probes(self):
+        self.source.write_text("double product(double a, double b) { return a * b; }")
+        out = self.out / "product"
+        run_batch(
+            self.src, out, ["java"], MigrationOptions(run_validation=False), source_language="cpp"
+        )
+        preview = verify(
+            self.src,
+            out / "java",
+            ExecutionPolicy(),
+            "product",
+            observe_types=True,
+            generate_cases=True,
+        )
+        self.assertEqual(preview["behavior"], "unverified")
+        choice = preview["selection"]
+        self.assertEqual(
+            set(choice["distinguished"]),
+            {"0:flush-subnormal", "0:lose-zero-sign", "0:round-to-binary32", "0:saturate"},
+        )
+        self.assertLessEqual(len(choice["added"]), 4)
+        self.assertEqual(choice["uncovered"], [])
+        self.assertNotIn("witness", json.loads((out / "java" / MANIFEST).read_bytes()))
