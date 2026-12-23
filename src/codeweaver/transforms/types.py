@@ -24,19 +24,20 @@ backend generate confidently incorrect code.
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from typing import TypeGuard
 
 from codeweaver.diagnostics import DiagnosticBag
 from codeweaver.ir.base import IRNode, walk
 from codeweaver.ir.declarations import IRClass, IRFunction, IRModule
 from codeweaver.ir.expressions import IRAttribute, IRName
-from codeweaver.ir.statements import IRVarDecl
+from codeweaver.ir.statements import IRBlock, IRVarDecl
 from codeweaver.ir.types import IRType, TypeKind
-from codeweaver.transforms.rewrite import rewrite
+from codeweaver.transforms.rewrite import Rewriter, rewrite_as
 
 __all__ = ["TypePropagationPass", "propagate_types", "scope_types"]
 
 
-def _is_known(ir_type: IRType | None) -> bool:
+def _is_known(ir_type: IRType | None) -> TypeGuard[IRType]:
     return bool(ir_type and ir_type.kind is not TypeKind.UNKNOWN)
 
 
@@ -49,7 +50,7 @@ def scope_types(root: IRNode, bag: DiagnosticBag | None = None) -> dict[str, IRT
                 found[param.name] = param.param_type
     for node in walk(root):
         if isinstance(node, IRVarDecl) and node.name:
-            declared = node.var_type
+            declared: IRType | None = node.var_type
             if not _is_known(declared):
                 declared = getattr(node.value, "value_type", None)
             if not _is_known(declared):
@@ -70,7 +71,7 @@ def scope_types(root: IRNode, bag: DiagnosticBag | None = None) -> dict[str, IRT
     return found
 
 
-def _annotate(scope: dict[str, IRType], fields: dict[str, IRType], receiver: str) -> object:
+def _annotate(scope: dict[str, IRType], fields: dict[str, IRType], receiver: str) -> Rewriter:
     def rewriter(node: IRNode) -> IRNode | None:
         if isinstance(node, IRName):
             if _is_known(node.value_type):
@@ -99,7 +100,7 @@ def _propagate_function(
     scope = scope_types(function, bag)
     receiver = str(function.meta.get("pythonReceiver", ""))
     rewriter = _annotate(scope, fields, receiver)
-    body = rewrite(function.body, rewriter)  # type: ignore[arg-type]
+    body = rewrite_as(function.body, rewriter, IRBlock)
     if body is function.body:
         return function
     return replace(function, body=body)
@@ -129,7 +130,7 @@ def propagate_types(
     inherited_fields = inherited_fields or {}
     module_scope = scope_types(module, bag)
     rewriter = _annotate(module_scope, {}, "")
-    body = [rewrite(statement, rewriter) for statement in module.body]  # type: ignore[arg-type]
+    body = [rewrite_as(statement, rewriter, type(statement)) for statement in module.body]
     functions = [_propagate_function(function, {}, bag) for function in module.functions]
     classes = [
         _propagate_class(klass, bag, inherited_fields.get(klass.name)) for klass in module.classes

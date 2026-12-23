@@ -18,15 +18,15 @@ from dataclasses import dataclass, replace
 from codeweaver.diagnostics import DiagnosticBag
 from codeweaver.ir.base import IRNode
 from codeweaver.ir.declarations import IRModule
-from codeweaver.ir.expressions import IRCall, IRLiteral, IRName
-from codeweaver.ir.statements import IRForEach, IRForRange
+from codeweaver.ir.expressions import IRCall, IRExpression, IRLiteral, IRName
+from codeweaver.ir.statements import IRForEach, IRForRange, IRStatement
 from codeweaver.ir.types import t_int
-from codeweaver.transforms.rewrite import rewrite, rewrite_all
+from codeweaver.transforms.rewrite import rewrite_as
 
 __all__ = ["RangeLoopPass", "lower_range_loops"]
 
 
-def _range_arguments(iterable: IRNode) -> list[IRNode] | None:
+def _range_arguments(iterable: IRNode) -> list[IRExpression] | None:
     """Positional arguments of a ``range(...)`` call, or ``None``."""
     if not isinstance(iterable, IRCall):
         return None
@@ -49,6 +49,7 @@ def _lower(node: IRNode) -> IRNode | None:
         # for/else is already reported by the backend; rewriting the loop shape
         # here would lose the else body before that report happens.
         return None
+    start: IRExpression
     if len(args) == 1:
         start, stop, step = IRLiteral(0, value_type=t_int()), args[0], None
     elif len(args) == 2:
@@ -70,9 +71,12 @@ def lower_range_loops(module: IRModule) -> IRModule:
     """Return *module* with recognised range loops lowered."""
     return replace(
         module,
-        body=rewrite_all(list(module.body), _lower),
-        functions=[rewrite(function, _lower) for function in module.functions],
-        classes=[rewrite(klass, _lower) for klass in module.classes],
+        body=[
+            rewrite_as(stmt, _lower, IRStatement) if isinstance(stmt, IRStatement) else stmt
+            for stmt in module.body
+        ],
+        functions=[rewrite_as(function, _lower, type(function)) for function in module.functions],
+        classes=[rewrite_as(klass, _lower, type(klass)) for klass in module.classes],
     )
 
 

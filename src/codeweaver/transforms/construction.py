@@ -27,7 +27,7 @@ from codeweaver.graph.symbols import SymbolIndex, SymbolKind
 from codeweaver.ir.base import CONSTRUCTS_CLASS, IRNode
 from codeweaver.ir.declarations import IRModule
 from codeweaver.ir.expressions import IRCall, IRName
-from codeweaver.transforms.rewrite import rewrite
+from codeweaver.transforms.rewrite import Rewriter, rewrite_as
 
 __all__ = ["CONSTRUCTS_META_KEY", "ClassConstructionPass", "class_names_visible_in"]
 
@@ -50,7 +50,7 @@ def class_names_visible_in(module: IRModule, symbols: SymbolIndex) -> frozenset[
     return frozenset(visible)
 
 
-def _marker(class_names: frozenset[str]):
+def _marker(class_names: frozenset[str]) -> Rewriter:
     def rewriter(node: IRNode) -> IRNode | None:
         if (
             isinstance(node, IRCall)
@@ -71,9 +71,9 @@ def mark_class_construction(module: IRModule, class_names: frozenset[str]) -> IR
     rewriter = _marker(class_names)
     return replace(
         module,
-        body=[rewrite(statement, rewriter) for statement in module.body],
-        functions=[rewrite(function, rewriter) for function in module.functions],
-        classes=[rewrite(klass, rewriter) for klass in module.classes],
+        body=[rewrite_as(statement, rewriter, type(statement)) for statement in module.body],
+        functions=[rewrite_as(function, rewriter, type(function)) for function in module.functions],
+        classes=[rewrite_as(klass, rewriter, type(klass)) for klass in module.classes],
     )
 
 

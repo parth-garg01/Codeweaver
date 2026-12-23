@@ -14,12 +14,15 @@ from __future__ import annotations
 
 import dataclasses
 from collections.abc import Callable
+from typing import Any, TypeVar
 
+from codeweaver.errors import IRSchemaError
 from codeweaver.ir.base import IRNode
 
-__all__ = ["count_nodes", "rewrite", "rewrite_all"]
+__all__ = ["Rewriter", "count_nodes", "rewrite", "rewrite_all", "rewrite_as"]
 
 Rewriter = Callable[[IRNode], IRNode | None]
+_T = TypeVar("_T", bound=IRNode)
 
 
 def rewrite(node: IRNode, rewriter: Rewriter) -> IRNode:
@@ -35,12 +38,20 @@ def rewrite(node: IRNode, rewriter: Rewriter) -> IRNode:
     return replacement if replacement is not None else rebuilt
 
 
+def rewrite_as(node: IRNode, rewriter: Rewriter, expected: type[_T]) -> _T:
+    """Rewrite a root whose parent requires a particular node category."""
+    result = rewrite(node, rewriter)
+    if not isinstance(result, expected):
+        raise IRSchemaError(f"expected {expected.__name__} after rewriting, got {result.kind}")
+    return result
+
+
 def rewrite_all(nodes: list[IRNode], rewriter: Rewriter) -> list[IRNode]:
     return [rewrite(node, rewriter) for node in nodes]
 
 
 def _rebuild_children(node: IRNode, rewriter: Rewriter) -> IRNode:
-    changes: dict[str, object] = {}
+    changes: dict[str, Any] = {}
     for name in node.payload_names():
         value = getattr(node, name)
         if isinstance(value, IRNode):

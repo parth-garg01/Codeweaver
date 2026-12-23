@@ -24,6 +24,7 @@ a sign the original relied on it being optional.
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from typing import TypeGuard
 
 from codeweaver.diagnostics import DiagnosticBag
 from codeweaver.ir.base import walk
@@ -35,7 +36,7 @@ from codeweaver.ir.types import IRType, TypeKind, t_unknown
 __all__ = ["InferFieldsPass", "assigned_attribute_types", "infer_instance_fields"]
 
 
-def _is_known(ir_type: IRType | None) -> bool:
+def _is_known(ir_type: IRType | None) -> TypeGuard[IRType]:
     return bool(ir_type and ir_type.kind is not TypeKind.UNKNOWN)
 
 
@@ -62,7 +63,7 @@ def _infer_type(value, by_param: dict[str, IRType]) -> IRType:
     if isinstance(value, IRName):
         declared = by_param.get(value.name)
         if _is_known(declared):
-            return declared  # type: ignore[return-value]
+            return declared
     observed = getattr(value, "value_type", None)
     return observed if _is_known(observed) else t_unknown()
 
