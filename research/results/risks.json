@@ -1,0 +1,1272 @@
+{
+  "after": {
+    "corpusSHA256": "3229eddfc0b96c6869bd67ac278140be517e054e9119deb880d22786531fe196",
+    "counts": {
+      "fn": 0,
+      "fp": 0,
+      "rejected": 20,
+      "scored": 298,
+      "tn": 3323,
+      "tp": 253,
+      "unsupported": 6
+    },
+    "detectorSHA256": "4ae4ff142fd4ef689b04891a41b238911d57f56255d59f52d496d0ea36c09b6f",
+    "disagreements": {},
+    "exactLabelSets": 298,
+    "excluded": {
+      "rejected": [
+        "c->cpp/malformed",
+        "c->java/malformed",
+        "c->typescript/malformed",
+        "c->python/malformed",
+        "cpp->c/malformed",
+        "cpp->java/malformed",
+        "cpp->typescript/malformed",
+        "cpp->python/malformed",
+        "java->c/malformed",
+        "java->cpp/malformed",
+        "java->typescript/malformed",
+        "java->python/malformed",
+        "typescript->c/malformed",
+        "typescript->cpp/malformed",
+        "typescript->java/malformed",
+        "typescript->python/malformed",
+        "python->c/malformed",
+        "python->cpp/malformed",
+        "python->java/malformed",
+        "python->typescript/malformed"
+      ],
+      "unsupported": [
+        "python->c/dict_change",
+        "python->c/set_change",
+        "python->c/recover",
+        "python->c/await",
+        "python->cpp/await",
+        "python->java/await"
+      ]
+    },
+    "perPair": {
+      "c->cpp": {
+        "fn": 0,
+        "fp": 0,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 123,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "c->java": {
+        "fn": 0,
+        "fp": 0,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 123,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "c->python": {
+        "fn": 0,
+        "fp": 0,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 123,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "c->typescript": {
+        "fn": 0,
+        "fp": 0,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 123,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "cpp->c": {
+        "fn": 0,
+        "fp": 0,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 123,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "cpp->java": {
+        "fn": 0,
+        "fp": 0,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 123,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "cpp->python": {
+        "fn": 0,
+        "fp": 0,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 123,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "cpp->typescript": {
+        "fn": 0,
+        "fp": 0,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 123,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "java->c": {
+        "fn": 0,
+        "fp": 0,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 123,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "java->cpp": {
+        "fn": 0,
+        "fp": 0,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 123,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "java->python": {
+        "fn": 0,
+        "fp": 0,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 123,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "java->typescript": {
+        "fn": 0,
+        "fp": 0,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 123,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "python->c": {
+        "fn": 0,
+        "fp": 0,
+        "rejected": 1,
+        "scored": 28,
+        "tn": 312,
+        "tp": 24,
+        "unsupported": 4
+      },
+      "python->cpp": {
+        "fn": 0,
+        "fp": 0,
+        "rejected": 1,
+        "scored": 31,
+        "tn": 344,
+        "tp": 28,
+        "unsupported": 1
+      },
+      "python->java": {
+        "fn": 0,
+        "fp": 0,
+        "rejected": 1,
+        "scored": 31,
+        "tn": 344,
+        "tp": 28,
+        "unsupported": 1
+      },
+      "python->typescript": {
+        "fn": 0,
+        "fp": 0,
+        "rejected": 1,
+        "scored": 32,
+        "tn": 355,
+        "tp": 29,
+        "unsupported": 0
+      },
+      "typescript->c": {
+        "fn": 0,
+        "fp": 0,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 123,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "typescript->cpp": {
+        "fn": 0,
+        "fp": 0,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 123,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "typescript->java": {
+        "fn": 0,
+        "fp": 0,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 123,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "typescript->python": {
+        "fn": 0,
+        "fp": 0,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 123,
+        "tp": 9,
+        "unsupported": 0
+      }
+    },
+    "perRule": {
+      "exception-identity": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 292,
+        "tp": 6
+      },
+      "floating-point-precision": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 182,
+        "tp": 116
+      },
+      "mutation-visibility": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 272,
+        "tp": 26
+      },
+      "no-exception-handlers": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 297,
+        "tp": 1
+      },
+      "possible-alias": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 293,
+        "tp": 5
+      },
+      "possible-binary64-integer-loss": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 291,
+        "tp": 7
+      },
+      "possible-int64-overflow": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 277,
+        "tp": 21
+      },
+      "possible-reference-copy": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 296,
+        "tp": 2
+      },
+      "requires-bounded-int32": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 250,
+        "tp": 48
+      },
+      "rounding-ties": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 294,
+        "tp": 4
+      },
+      "scheduling-and-cancellation": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 297,
+        "tp": 1
+      },
+      "wrap32-emulation": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 282,
+        "tp": 16
+      }
+    },
+    "sourcePrograms": 81
+  },
+  "baseline": "f8637e9068b8fbaccddc927f9dd4c5347f83b5f1",
+  "before": {
+    "corpusSHA256": "3229eddfc0b96c6869bd67ac278140be517e054e9119deb880d22786531fe196",
+    "counts": {
+      "fn": 23,
+      "fp": 72,
+      "rejected": 20,
+      "scored": 298,
+      "tn": 3251,
+      "tp": 230,
+      "unsupported": 6
+    },
+    "detectorSHA256": "8120b1b9636e1242f1a692c466770aff5c6707eb5aeaf018c385912b5117fe89",
+    "disagreements": {
+      "c->cpp/copy": {
+        "fn": [],
+        "fp": [
+          "possible-reference-copy"
+        ]
+      },
+      "c->cpp/fp_copy": {
+        "fn": [],
+        "fp": [
+          "possible-reference-copy"
+        ]
+      },
+      "c->java/copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "c->java/fp_copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "c->python/copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "c->python/fp_copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "c->typescript/copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "c->typescript/fp_copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "cpp->c/copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "cpp->c/fp_copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "cpp->java/copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "cpp->java/fp_copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "cpp->python/copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "cpp->python/fp_copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "cpp->typescript/copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "cpp->typescript/fp_copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "java->c/copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "java->c/fp_copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "java->cpp/copy": {
+        "fn": [],
+        "fp": [
+          "possible-reference-copy"
+        ]
+      },
+      "java->cpp/fp_copy": {
+        "fn": [],
+        "fp": [
+          "possible-reference-copy"
+        ]
+      },
+      "java->python/copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "java->python/fp_copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "java->typescript/copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "java->typescript/fp_copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "python->c/copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "python->c/division": {
+        "fn": [
+          "floating-point-precision"
+        ],
+        "fp": []
+      },
+      "python->c/fp_copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "python->c/fp_negate": {
+        "fn": [],
+        "fp": [
+          "possible-int64-overflow"
+        ]
+      },
+      "python->c/fp_offset": {
+        "fn": [],
+        "fp": [
+          "possible-int64-overflow"
+        ]
+      },
+      "python->c/fp_product": {
+        "fn": [],
+        "fp": [
+          "possible-int64-overflow"
+        ]
+      },
+      "python->c/fp_update": {
+        "fn": [],
+        "fp": [
+          "possible-int64-overflow"
+        ]
+      },
+      "python->c/list_inplace": {
+        "fn": [
+          "mutation-visibility"
+        ],
+        "fp": [
+          "possible-int64-overflow"
+        ]
+      },
+      "python->c/list_sort": {
+        "fn": [
+          "mutation-visibility"
+        ],
+        "fp": []
+      },
+      "python->c/list_update": {
+        "fn": [
+          "mutation-visibility"
+        ],
+        "fp": []
+      },
+      "python->c/power": {
+        "fn": [
+          "possible-int64-overflow"
+        ],
+        "fp": []
+      },
+      "python->c/repeat": {
+        "fn": [],
+        "fp": [
+          "possible-int64-overflow"
+        ]
+      },
+      "python->c/text": {
+        "fn": [],
+        "fp": [
+          "possible-int64-overflow"
+        ]
+      },
+      "python->c/text_copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "python->cpp/copy": {
+        "fn": [],
+        "fp": [
+          "possible-reference-copy"
+        ]
+      },
+      "python->cpp/division": {
+        "fn": [
+          "floating-point-precision"
+        ],
+        "fp": []
+      },
+      "python->cpp/fp_copy": {
+        "fn": [],
+        "fp": [
+          "possible-reference-copy"
+        ]
+      },
+      "python->cpp/fp_negate": {
+        "fn": [],
+        "fp": [
+          "possible-int64-overflow"
+        ]
+      },
+      "python->cpp/fp_offset": {
+        "fn": [],
+        "fp": [
+          "possible-int64-overflow"
+        ]
+      },
+      "python->cpp/fp_product": {
+        "fn": [],
+        "fp": [
+          "possible-int64-overflow"
+        ]
+      },
+      "python->cpp/fp_update": {
+        "fn": [],
+        "fp": [
+          "possible-int64-overflow"
+        ]
+      },
+      "python->cpp/list_inplace": {
+        "fn": [
+          "mutation-visibility"
+        ],
+        "fp": [
+          "possible-int64-overflow"
+        ]
+      },
+      "python->cpp/list_sort": {
+        "fn": [
+          "mutation-visibility"
+        ],
+        "fp": []
+      },
+      "python->cpp/list_update": {
+        "fn": [
+          "mutation-visibility"
+        ],
+        "fp": []
+      },
+      "python->cpp/power": {
+        "fn": [
+          "possible-int64-overflow"
+        ],
+        "fp": []
+      },
+      "python->cpp/repeat": {
+        "fn": [],
+        "fp": [
+          "possible-int64-overflow"
+        ]
+      },
+      "python->cpp/set_change": {
+        "fn": [
+          "mutation-visibility"
+        ],
+        "fp": []
+      },
+      "python->cpp/text": {
+        "fn": [],
+        "fp": [
+          "possible-int64-overflow"
+        ]
+      },
+      "python->cpp/text_copy": {
+        "fn": [],
+        "fp": [
+          "possible-reference-copy"
+        ]
+      },
+      "python->java/copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "python->java/division": {
+        "fn": [
+          "floating-point-precision"
+        ],
+        "fp": []
+      },
+      "python->java/fp_copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "python->java/fp_negate": {
+        "fn": [],
+        "fp": [
+          "possible-int64-overflow"
+        ]
+      },
+      "python->java/fp_offset": {
+        "fn": [],
+        "fp": [
+          "possible-int64-overflow"
+        ]
+      },
+      "python->java/fp_product": {
+        "fn": [],
+        "fp": [
+          "possible-int64-overflow"
+        ]
+      },
+      "python->java/fp_update": {
+        "fn": [],
+        "fp": [
+          "possible-int64-overflow"
+        ]
+      },
+      "python->java/list_inplace": {
+        "fn": [
+          "mutation-visibility"
+        ],
+        "fp": [
+          "possible-int64-overflow"
+        ]
+      },
+      "python->java/list_sort": {
+        "fn": [
+          "mutation-visibility"
+        ],
+        "fp": []
+      },
+      "python->java/list_update": {
+        "fn": [
+          "mutation-visibility"
+        ],
+        "fp": []
+      },
+      "python->java/power": {
+        "fn": [
+          "possible-int64-overflow"
+        ],
+        "fp": []
+      },
+      "python->java/repeat": {
+        "fn": [],
+        "fp": [
+          "possible-int64-overflow"
+        ]
+      },
+      "python->java/set_change": {
+        "fn": [
+          "mutation-visibility"
+        ],
+        "fp": []
+      },
+      "python->java/text": {
+        "fn": [],
+        "fp": [
+          "possible-int64-overflow"
+        ]
+      },
+      "python->java/text_copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "python->typescript/copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "python->typescript/division": {
+        "fn": [
+          "floating-point-precision"
+        ],
+        "fp": []
+      },
+      "python->typescript/fp_copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "python->typescript/fp_negate": {
+        "fn": [],
+        "fp": [
+          "possible-binary64-integer-loss"
+        ]
+      },
+      "python->typescript/fp_offset": {
+        "fn": [],
+        "fp": [
+          "possible-binary64-integer-loss"
+        ]
+      },
+      "python->typescript/fp_product": {
+        "fn": [],
+        "fp": [
+          "possible-binary64-integer-loss"
+        ]
+      },
+      "python->typescript/fp_update": {
+        "fn": [],
+        "fp": [
+          "possible-binary64-integer-loss"
+        ]
+      },
+      "python->typescript/list_inplace": {
+        "fn": [
+          "mutation-visibility"
+        ],
+        "fp": [
+          "possible-binary64-integer-loss"
+        ]
+      },
+      "python->typescript/list_sort": {
+        "fn": [
+          "mutation-visibility"
+        ],
+        "fp": []
+      },
+      "python->typescript/list_update": {
+        "fn": [
+          "mutation-visibility"
+        ],
+        "fp": []
+      },
+      "python->typescript/power": {
+        "fn": [
+          "possible-binary64-integer-loss"
+        ],
+        "fp": []
+      },
+      "python->typescript/repeat": {
+        "fn": [],
+        "fp": [
+          "possible-binary64-integer-loss"
+        ]
+      },
+      "python->typescript/set_change": {
+        "fn": [
+          "mutation-visibility"
+        ],
+        "fp": []
+      },
+      "python->typescript/text": {
+        "fn": [],
+        "fp": [
+          "possible-binary64-integer-loss"
+        ]
+      },
+      "python->typescript/text_copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "typescript->c/copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "typescript->c/fp_copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "typescript->cpp/copy": {
+        "fn": [],
+        "fp": [
+          "possible-reference-copy"
+        ]
+      },
+      "typescript->cpp/fp_copy": {
+        "fn": [],
+        "fp": [
+          "possible-reference-copy"
+        ]
+      },
+      "typescript->java/copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "typescript->java/fp_copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "typescript->python/copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      },
+      "typescript->python/fp_copy": {
+        "fn": [],
+        "fp": [
+          "possible-alias"
+        ]
+      }
+    },
+    "exactLabelSets": 207,
+    "excluded": {
+      "rejected": [
+        "c->cpp/malformed",
+        "c->java/malformed",
+        "c->typescript/malformed",
+        "c->python/malformed",
+        "cpp->c/malformed",
+        "cpp->java/malformed",
+        "cpp->typescript/malformed",
+        "cpp->python/malformed",
+        "java->c/malformed",
+        "java->cpp/malformed",
+        "java->typescript/malformed",
+        "java->python/malformed",
+        "typescript->c/malformed",
+        "typescript->cpp/malformed",
+        "typescript->java/malformed",
+        "typescript->python/malformed",
+        "python->c/malformed",
+        "python->cpp/malformed",
+        "python->java/malformed",
+        "python->typescript/malformed"
+      ],
+      "unsupported": [
+        "python->c/dict_change",
+        "python->c/set_change",
+        "python->c/recover",
+        "python->c/await",
+        "python->cpp/await",
+        "python->java/await"
+      ]
+    },
+    "perPair": {
+      "c->cpp": {
+        "fn": 0,
+        "fp": 2,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 121,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "c->java": {
+        "fn": 0,
+        "fp": 2,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 121,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "c->python": {
+        "fn": 0,
+        "fp": 2,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 121,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "c->typescript": {
+        "fn": 0,
+        "fp": 2,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 121,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "cpp->c": {
+        "fn": 0,
+        "fp": 2,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 121,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "cpp->java": {
+        "fn": 0,
+        "fp": 2,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 121,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "cpp->python": {
+        "fn": 0,
+        "fp": 2,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 121,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "cpp->typescript": {
+        "fn": 0,
+        "fp": 2,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 121,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "java->c": {
+        "fn": 0,
+        "fp": 2,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 121,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "java->cpp": {
+        "fn": 0,
+        "fp": 2,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 121,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "java->python": {
+        "fn": 0,
+        "fp": 2,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 121,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "java->typescript": {
+        "fn": 0,
+        "fp": 2,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 121,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "python->c": {
+        "fn": 5,
+        "fp": 10,
+        "rejected": 1,
+        "scored": 28,
+        "tn": 302,
+        "tp": 19,
+        "unsupported": 4
+      },
+      "python->cpp": {
+        "fn": 6,
+        "fp": 10,
+        "rejected": 1,
+        "scored": 31,
+        "tn": 334,
+        "tp": 22,
+        "unsupported": 1
+      },
+      "python->java": {
+        "fn": 6,
+        "fp": 10,
+        "rejected": 1,
+        "scored": 31,
+        "tn": 334,
+        "tp": 22,
+        "unsupported": 1
+      },
+      "python->typescript": {
+        "fn": 6,
+        "fp": 10,
+        "rejected": 1,
+        "scored": 32,
+        "tn": 345,
+        "tp": 23,
+        "unsupported": 0
+      },
+      "typescript->c": {
+        "fn": 0,
+        "fp": 2,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 121,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "typescript->cpp": {
+        "fn": 0,
+        "fp": 2,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 121,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "typescript->java": {
+        "fn": 0,
+        "fp": 2,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 121,
+        "tp": 9,
+        "unsupported": 0
+      },
+      "typescript->python": {
+        "fn": 0,
+        "fp": 2,
+        "rejected": 1,
+        "scored": 11,
+        "tn": 121,
+        "tp": 9,
+        "unsupported": 0
+      }
+    },
+    "perRule": {
+      "exception-identity": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 292,
+        "tp": 6
+      },
+      "floating-point-precision": {
+        "fn": 4,
+        "fp": 0,
+        "tn": 182,
+        "tp": 112
+      },
+      "mutation-visibility": {
+        "fn": 15,
+        "fp": 0,
+        "tn": 272,
+        "tp": 11
+      },
+      "no-exception-handlers": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 297,
+        "tp": 1
+      },
+      "possible-alias": {
+        "fn": 0,
+        "fp": 35,
+        "tn": 258,
+        "tp": 5
+      },
+      "possible-binary64-integer-loss": {
+        "fn": 1,
+        "fp": 7,
+        "tn": 284,
+        "tp": 6
+      },
+      "possible-int64-overflow": {
+        "fn": 3,
+        "fp": 21,
+        "tn": 256,
+        "tp": 18
+      },
+      "possible-reference-copy": {
+        "fn": 0,
+        "fp": 9,
+        "tn": 287,
+        "tp": 2
+      },
+      "requires-bounded-int32": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 250,
+        "tp": 48
+      },
+      "rounding-ties": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 294,
+        "tp": 4
+      },
+      "scheduling-and-cancellation": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 297,
+        "tp": 1
+      },
+      "wrap32-emulation": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 282,
+        "tp": 16
+      }
+    },
+    "sourcePrograms": 81
+  },
+  "command": "PYTHONPATH=src:. python3.13 research/risks.py",
+  "design": "One binary judgment per rule per accepted program and target. All 12 rules, including absent rules. Compiler checks and library execution disabled. Exclude rejected inputs and unsupported translations.",
+  "labelKey": {
+    "alias": "Possible reference copy for C++, possible alias elsewhere.",
+    "exception": "No exception handlers in C, exception identity elsewhere.",
+    "float": "Floating-point precision, including binary64 parameter representation.",
+    "integer": "Java wrap32-emulation. Other portable sources require bounded int32. Python risks binary64 integer loss in TypeScript or int64 overflow in native outputs.",
+    "reject": "Syntax rejection control."
+  },
+  "limitations": "Hand-labeled examples used in development. Source renderings and target directions repeat programs. Flags are review hints, not confirmed execution differences.",
+  "logicalPrograms": 33,
+  "python": "3.13.18",
+  "pythonOnlyLabels": {
+    "await": [
+      "scheduling-and-cancellation"
+    ],
+    "dict_change": [
+      "alias",
+      "mutation-visibility"
+    ],
+    "division": [
+      "float"
+    ],
+    "list_alias": [
+      "alias"
+    ],
+    "list_append": [
+      "mutation-visibility"
+    ],
+    "list_inplace": [
+      "mutation-visibility"
+    ],
+    "list_read": [],
+    "list_sort": [
+      "mutation-visibility"
+    ],
+    "list_store": [
+      "mutation-visibility"
+    ],
+    "list_update": [
+      "integer",
+      "mutation-visibility"
+    ],
+    "mixed": [
+      "integer",
+      "float"
+    ],
+    "no_round": [
+      "float"
+    ],
+    "power": [
+      "integer"
+    ],
+    "raise": [
+      "exception"
+    ],
+    "recover": [
+      "exception"
+    ],
+    "repeat": [],
+    "round": [
+      "float",
+      "rounding-ties"
+    ],
+    "set_change": [
+      "mutation-visibility"
+    ],
+    "slice_copy": [],
+    "text": [],
+    "text_copy": []
+  },
+  "sharedLabels": {
+    "copy": [],
+    "fp_copy": [
+      "float"
+    ],
+    "fp_negate": [
+      "float"
+    ],
+    "fp_offset": [
+      "float"
+    ],
+    "fp_product": [
+      "float"
+    ],
+    "fp_update": [
+      "float"
+    ],
+    "malformed": [
+      "reject"
+    ],
+    "negate": [
+      "integer"
+    ],
+    "pass": [],
+    "product": [
+      "integer"
+    ],
+    "subtract": [
+      "integer"
+    ],
+    "update": [
+      "integer"
+    ]
+  },
+  "study": "RQ1 development evaluation"
+}
