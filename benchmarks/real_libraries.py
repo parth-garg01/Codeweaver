@@ -119,7 +119,8 @@ def main():
         "--modules", action="store_true", help="audit whole files with compiler checks only"
     )
     if parser.parse_args().modules:
-        return audit_modules()
+        audit_modules()
+        return
     failures = 0
     policy = ExecutionPolicy(allow_tests=True)
     print(json.dumps({"python": sys.version.split()[0], "pip": importlib.metadata.version("pip")}))
