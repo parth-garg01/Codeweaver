@@ -320,7 +320,7 @@ def _literal(node: IRLiteral, ctx: CppContext, expected: IRType | None) -> Emitt
         if not value.isascii():
             ctx.warn(
                 "CW0682",
-                "non-ASCII string: C++ strings are UTF-8 bytes, so len(), indexing "
+                "non-ASCII string: C++ strings are UTF-8 bytes, so indexing "
                 "and slicing count bytes where Python counts characters",
                 span=node.span,
                 hint="results match Python exactly for ASCII text",

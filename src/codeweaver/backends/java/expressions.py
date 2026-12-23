@@ -1295,7 +1295,7 @@ def _builtin(name: str, node: IRCall, ctx: JavaContext, expected: IRType | None)
     if name == "len" and len(args) == 1:
         subject = emit_expression(args[0], ctx).at_least(POSTFIX)
         if _is(arg_types[0], "str"):
-            return call(f"(long) {subject}.length()", UNARY)
+            return call(f"Py.len({joined})")
         if _builtin_kind(arg_types[0]) in ("list", "set", "dict"):
             return call(f"(long) {subject}.size()", UNARY)
         info = ctx.class_of(arg_types[0])

@@ -65,6 +65,8 @@ def _length(args: list[str], call: IRCall, ctx: EmitContext) -> str:
     argument = call.args[0] if call.args else None
     value_type: IRType | None = getattr(argument, "value_type", None)
     name = value_type.name if value_type else ""
+    if name == "str":
+        return f"globalThis.Array.from({args[0]}).length"
     if name == "dict":
         return f"Object.keys({args[0]}).length"
     if name == "set":

@@ -850,6 +850,10 @@ inline std::string chr(std::int64_t code) { return std::string(1, static_cast<ch
 // ---------------------------------------------------------------------------
 // Sequences
 
+inline std::int64_t len(const std::string& text) {
+  return static_cast<std::int64_t>(fmt_detail::code_points(text));
+}
+
 template <class C>
 std::int64_t len(const C& container) {
   if constexpr (is_shared_ptr<C>::value) {

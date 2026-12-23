@@ -244,11 +244,10 @@ In C, a function that contains a gap is replaced by a stub that stops with
   when the result does not fit (`fact(25)` stops the program rather than
   printing a wrapped number). In C and C++, `-DCODEWEAVER_UNCHECKED=ON`
   removes the checks (and, in C++, index bounds checks) for maximum speed.
-- **str** is UTF-8 bytes in C and C++: `len()`, indexing and slicing count
-  bytes, so they match Python exactly for ASCII text. Each non-ASCII string
-  literal gets a `CW0682` warning. Java counts UTF-16 units, which matches
-  Python for every character outside the astral planes. Format widths and
-  precisions count characters on all three.
+- **String length** counts Unicode code points on valid text in C, C++,
+  Java and typed TypeScript. Indexing and slicing can still use UTF-8
+  bytes in C/C++ or UTF-16 units in Java and TypeScript. Non-ASCII
+  literals in C/C++ receive a `CW0682` warning.
 - **C++ container aliases** borrow stable local list, dict and set bindings.
   Rebinding or escaping aliases can still produce copies. Java and C share
   references.

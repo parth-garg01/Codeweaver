@@ -200,7 +200,13 @@ static inline bool cw_str_eq(cw_str a, cw_str b) {
   return strcmp(a, b) == 0;
 }
 static inline int cw_str_cmp(cw_str a, cw_str b) { return strcmp(a, b); }
-static inline int64_t cw_str_len(cw_str text) { return (int64_t)strlen(text); }
+static inline size_t cw_fmt_code_points(const char* text) {
+  size_t count = 0;
+  for (; *text; ++text) count += ((unsigned char)*text & 0xC0) != 0x80;
+  return count;
+}
+
+static inline int64_t cw_str_len(cw_str text) { return (int64_t)cw_fmt_code_points(text); }
 static inline bool cw_str_truthy(cw_str text) { return text && *text; }
 
 static inline cw_str cw_str_at(cw_str text, int64_t index) {
@@ -380,12 +386,6 @@ typedef struct {
   bool alt, zero;
   int64_t width, precision;
 } cw_fmt_spec;
-
-static inline size_t cw_fmt_code_points(const char* text) {
-  size_t count = 0;
-  for (; *text; ++text) count += ((unsigned char)*text & 0xC0) != 0x80;
-  return count;
-}
 
 static inline cw_fmt_spec cw_fmt_parse(cw_str spec) {
   cw_fmt_spec out = {" ", 0, '-', 0, 0, false, false, -1, -1};

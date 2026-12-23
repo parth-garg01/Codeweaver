@@ -277,7 +277,7 @@ public final class Py {
     }
 
     public static long len(Object value) {
-        if (value instanceof String text) return text.length();
+        if (value instanceof String text) return text.codePointCount(0, text.length());
         if (value instanceof Collection<?> items) return items.size();
         if (value instanceof Map<?, ?> entries) return entries.size();
         throw new TypeError("object has no len()");

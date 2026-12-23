@@ -60,7 +60,7 @@ class LengthTests(unittest.TestCase):
 
     def test_string_uses_length(self) -> None:
         text, _ = self.length_of(t_str())
-        self.assertEqual(text, "x.length")
+        self.assertEqual(text, "globalThis.Array.from(x).length")
 
     def test_set_uses_size(self) -> None:
         text, _ = self.length_of(t_set())

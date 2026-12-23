@@ -23,6 +23,9 @@ def update(xs: list[int], ys: list[int]) -> bool:
     xs.append(7)
     return len(ys) == 2
 
+def size(x: str) -> int:
+    return len(x)
+
 def echo(x: str) -> str:
     return x
 
@@ -69,6 +72,7 @@ class ObservationTests(unittest.TestCase):
                 for name, cases in [
                     ("scale", [[0.0, True], [-0.0, True], [0.1, False], [5e-324, True]]),
                     ("echo", [[""], ['é\n"λ']]),
+                    ("size", [["é" * 63], ["🌎" * 63], ["e\u0301"]]),
                     ("touch", [[[]], [[1, -2]]]),
                     ("update", [[[1], [1]], [[1], {"ref": 0}]]),
                 ]:
