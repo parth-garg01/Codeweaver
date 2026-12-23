@@ -153,6 +153,7 @@ function emit(t,v){
 for (const row of rows) {
  row.forEach((v,i)=>{if(v?.ref!==undefined) row[i]=row[v.ref];});
  const value=subject[name](...row);
+ if(spec.async && !(value instanceof Promise)) throw new TypeError("expected Promise");
  emit(spec.returns,spec.async?await value:value);
  spec.arguments.forEach((t,i)=>{if(t==="list[int]")emit(t,row[i]);});
 }
@@ -275,7 +276,8 @@ def _compiled(
         parts = []
         for i, (kind, value) in enumerate(zip(spec["arguments"], row, strict=True)):
             if java:
-                decl = "var"
+                # Keep Java overload resolution aligned with the declared list interface.
+                decl = "java.util.List<Long>" if kind == LIST else "var"
             elif cpp:
                 decl = "auto&" if isinstance(value, dict) else "auto"
             else:
@@ -300,9 +302,17 @@ def _compiled(
     body = "\n".join(chunks)
     if spec["returns"] == "None":
         if java:
+            classes = {
+                "int": "long",
+                "bool": "boolean",
+                "float": "double",
+                "str": "String",
+                LIST: "java.util.List",
+            }
+            params = "".join(f",{classes[t]}.class" for t in spec["arguments"])
             body = (
-                f'if(java.util.Arrays.stream({path.stem}.class.getDeclaredMethods()).noneMatch(m -> m.getName().equals("{name}") && m.getReturnType()==void.class)) throw new IllegalArgumentException();'
-                + body
+                f'if({path.stem}.class.getDeclaredMethod("{name}"{params}).getReturnType()!=void.class) '
+                'throw new IllegalArgumentException("expected void");' + body
             )
         elif lang == "c":
             args_c = (
@@ -329,7 +339,7 @@ def _compiled(
                 pkg
                 + "class CWObserve {"
                 + _JAVA
-                + "public static void main(String[] args){"
+                + "public static void main(String[] args) throws ReflectiveOperationException{"
                 + body
                 + "}}"
             )
