@@ -12,14 +12,15 @@ Two decisions here carry most of the weight:
 from __future__ import annotations
 
 import ast
+from collections.abc import Callable
 from dataclasses import replace
-from typing import cast
+from typing import Any, cast
 
 from codeweaver.frontends.python.annotations import annotation_to_type
 from codeweaver.frontends.python.context import ConversionContext
 from codeweaver.frontends.python.expressions import BINARY_OPS, convert_expression
-from codeweaver.ir.base import IRNode
-from codeweaver.ir.expressions import IRExpression, IRIndex, IRLiteral, IRName
+from codeweaver.ir.base import IRUnsupported
+from codeweaver.ir.expressions import IRIndex, IRLiteral, IRName
 from codeweaver.ir.statements import (
     IRAssert,
     IRAssign,
@@ -54,8 +55,8 @@ def convert_block(body: list[ast.stmt], ctx: ConversionContext) -> IRBlock:
     return IRBlock(convert_statements(body, ctx))
 
 
-def convert_statements(body: list[ast.stmt], ctx: ConversionContext) -> list[IRNode]:
-    converted: list[IRNode] = []
+def convert_statements(body: list[ast.stmt], ctx: ConversionContext) -> list[IRStatement]:
+    converted: list[IRStatement] = []
     for statement in body:
         result = convert_statement(statement, ctx)
         if isinstance(result, IRBlock) and result.meta.get(DESTRUCTURED):
@@ -65,18 +66,18 @@ def convert_statements(body: list[ast.stmt], ctx: ConversionContext) -> list[IRN
     return converted
 
 
-def convert_statement(node: ast.stmt, ctx: ConversionContext) -> IRNode:
+def convert_statement(node: ast.stmt, ctx: ConversionContext) -> IRStatement:
     handler = _HANDLERS.get(type(node))
     if handler is None:
         return ctx.unsupported(node, "statement form has no IR mapping")
     return handler(node, ctx)
 
 
-def _expr(node: ast.Expr, ctx: ConversionContext) -> IRNode:
+def _expr(node: ast.Expr, ctx: ConversionContext) -> IRStatement:
     return IRExpressionStatement(convert_expression(node.value, ctx), span=ctx.span(node))
 
 
-def _assign(node: ast.Assign, ctx: ConversionContext) -> IRNode:
+def _assign(node: ast.Assign, ctx: ConversionContext) -> IRStatement:
     if len(node.targets) != 1:
         return ctx.unsupported(
             node,
@@ -97,7 +98,9 @@ def _names_in(node: ast.AST) -> set[str]:
     return {item.id for item in ast.walk(node) if isinstance(item, ast.Name)}
 
 
-def _destructure(node: ast.Assign, target: ast.Tuple | ast.List, ctx: ConversionContext) -> IRNode:
+def _destructure(
+    node: ast.Assign, target: ast.Tuple | ast.List, ctx: ConversionContext
+) -> IRStatement:
     """Lower ``a, b = x, y`` to element-wise bindings.
 
     Python evaluates the whole right-hand side before binding any target, so
@@ -114,8 +117,6 @@ def _destructure(node: ast.Assign, target: ast.Tuple | ast.List, ctx: Conversion
             hint="assign each element on its own line",
         )
     span = ctx.span(node)
-    # IRBlock holds statements; _bind_name and IRUnsupported targets are typed
-    # as IRNode, and both are valid in a statement position.
     statements: list[IRStatement] = []
 
     def temp(value) -> IRName:
@@ -126,9 +127,9 @@ def _destructure(node: ast.Assign, target: ast.Tuple | ast.List, ctx: Conversion
 
     def bind(item: ast.expr, value) -> None:
         if isinstance(item, ast.Name):
-            statements.append(cast(IRStatement, _bind_name(item.id, t_unknown(), value, node, ctx)))
+            statements.append(_bind_name(item.id, t_unknown(), value, node, ctx))
         else:
-            assigned = cast(IRExpression, convert_expression(item, ctx))
+            assigned = convert_expression(item, ctx)
             statements.append(IRAssign(assigned, value, span=ctx.span(item)))
 
     source = node.value
@@ -156,7 +157,7 @@ def _destructure(node: ast.Assign, target: ast.Tuple | ast.List, ctx: Conversion
     return block
 
 
-def _ann_assign(node: ast.AnnAssign, ctx: ConversionContext) -> IRNode:
+def _ann_assign(node: ast.AnnAssign, ctx: ConversionContext) -> IRStatement:
     declared = annotation_to_type(node.annotation)
     value = convert_expression(node.value, ctx) if node.value is not None else None
     if isinstance(node.target, ast.Name):
@@ -167,7 +168,7 @@ def _ann_assign(node: ast.AnnAssign, ctx: ConversionContext) -> IRNode:
             "annotation-only declaration of a non-name target",
             hint="annotate a plain variable instead",
         )
-    if declared.is_known and isinstance(value, IRExpression):
+    if declared.is_known and not isinstance(value, IRUnsupported):
         # ``self.items: dict[str, int] = {}`` — the annotation is the only
         # place the element types appear, so it must survive onto the value
         # for field inference (and typed backends) to see it.
@@ -183,7 +184,7 @@ def _bind_name(
     ctx: ConversionContext,
     *,
     force_declaration: bool = False,
-) -> IRNode:
+) -> IRStatement:
     is_new = force_declaration or name not in ctx.bound_names
     ctx.bound_names.add(name)
     if is_new:
@@ -191,7 +192,7 @@ def _bind_name(
     return IRAssign(IRName(name, span=ctx.span(node)), value, span=ctx.span(node))
 
 
-def _aug_assign(node: ast.AugAssign, ctx: ConversionContext) -> IRNode:
+def _aug_assign(node: ast.AugAssign, ctx: ConversionContext) -> IRStatement:
     op = BINARY_OPS.get(type(node.op))
     if op is None:  # pragma: no cover - every operator is mapped
         return ctx.unsupported(node, "augmented operator has no IR mapping")
@@ -203,12 +204,12 @@ def _aug_assign(node: ast.AugAssign, ctx: ConversionContext) -> IRNode:
     )
 
 
-def _return(node: ast.Return, ctx: ConversionContext) -> IRNode:
+def _return(node: ast.Return, ctx: ConversionContext) -> IRStatement:
     value = convert_expression(node.value, ctx) if node.value is not None else None
     return IRReturn(value, span=ctx.span(node))
 
 
-def _if(node: ast.If, ctx: ConversionContext) -> IRNode:
+def _if(node: ast.If, ctx: ConversionContext) -> IRStatement:
     return IRIf(
         convert_expression(node.test, ctx),
         convert_block(node.body, ctx),
@@ -217,7 +218,7 @@ def _if(node: ast.If, ctx: ConversionContext) -> IRNode:
     )
 
 
-def _while(node: ast.While, ctx: ConversionContext) -> IRNode:
+def _while(node: ast.While, ctx: ConversionContext) -> IRStatement:
     return IRWhile(
         convert_expression(node.test, ctx),
         convert_block(node.body, ctx),
@@ -309,11 +310,11 @@ def _lower_for(node: ast.For, ctx: ConversionContext) -> list[ast.stmt] | None:
     return rewritten
 
 
-def _for(node: ast.For, ctx: ConversionContext) -> IRNode:
+def _for(node: ast.For, ctx: ConversionContext) -> IRStatement:
     lowered = _lower_for(node, ctx)
     if lowered is not None:
         span = ctx.span(node)
-        statements = [cast(IRStatement, convert_statement(stmt, ctx)) for stmt in lowered]
+        statements = [convert_statement(stmt, ctx) for stmt in lowered]
         if len(statements) == 1:
             return statements[0]
         block = IRBlock(statements, span=span)
@@ -336,7 +337,7 @@ def _for(node: ast.For, ctx: ConversionContext) -> IRNode:
     )
 
 
-def _async_for(node: ast.AsyncFor, ctx: ConversionContext) -> IRNode:
+def _async_for(node: ast.AsyncFor, ctx: ConversionContext) -> IRStatement:
     return ctx.unsupported(
         node,
         "asynchronous iteration has no IR mapping",
@@ -344,7 +345,7 @@ def _async_for(node: ast.AsyncFor, ctx: ConversionContext) -> IRNode:
     )
 
 
-def _try(node: ast.Try, ctx: ConversionContext) -> IRNode:
+def _try(node: ast.Try, ctx: ConversionContext) -> IRStatement:
     handlers: list[IRCatch] = []
     for handler in node.handlers:
         types: list = []
@@ -371,7 +372,7 @@ def _try(node: ast.Try, ctx: ConversionContext) -> IRNode:
     )
 
 
-def _raise(node: ast.Raise, ctx: ConversionContext) -> IRNode:
+def _raise(node: ast.Raise, ctx: ConversionContext) -> IRStatement:
     return IRThrow(
         convert_expression(node.exc, ctx) if node.exc is not None else None,
         convert_expression(node.cause, ctx) if node.cause is not None else None,
@@ -379,7 +380,7 @@ def _raise(node: ast.Raise, ctx: ConversionContext) -> IRNode:
     )
 
 
-def _assert(node: ast.Assert, ctx: ConversionContext) -> IRNode:
+def _assert(node: ast.Assert, ctx: ConversionContext) -> IRStatement:
     return IRAssert(
         convert_expression(node.test, ctx),
         convert_expression(node.msg, ctx) if node.msg is not None else None,
@@ -387,25 +388,25 @@ def _assert(node: ast.Assert, ctx: ConversionContext) -> IRNode:
     )
 
 
-def _delete(node: ast.Delete, ctx: ConversionContext) -> IRNode:
+def _delete(node: ast.Delete, ctx: ConversionContext) -> IRStatement:
     return IRDelete(
         [convert_expression(target, ctx) for target in node.targets], span=ctx.span(node)
     )
 
 
-def _pass(node: ast.Pass, ctx: ConversionContext) -> IRNode:
+def _pass(node: ast.Pass, ctx: ConversionContext) -> IRStatement:
     return IRNoOp(span=ctx.span(node))
 
 
-def _break(node: ast.Break, ctx: ConversionContext) -> IRNode:
+def _break(node: ast.Break, ctx: ConversionContext) -> IRStatement:
     return IRBreak(span=ctx.span(node))
 
 
-def _continue(node: ast.Continue, ctx: ConversionContext) -> IRNode:
+def _continue(node: ast.Continue, ctx: ConversionContext) -> IRStatement:
     return IRContinue(span=ctx.span(node))
 
 
-def _with(node: ast.stmt, ctx: ConversionContext) -> IRNode:
+def _with(node: ast.stmt, ctx: ConversionContext) -> IRStatement:
     return ctx.unsupported(
         node,
         "context managers have no IR mapping",
@@ -413,7 +414,7 @@ def _with(node: ast.stmt, ctx: ConversionContext) -> IRNode:
     )
 
 
-def _scope_declaration(node: ast.stmt, ctx: ConversionContext) -> IRNode:
+def _scope_declaration(node: ast.stmt, ctx: ConversionContext) -> IRStatement:
     return ctx.unsupported(
         node,
         "global and nonlocal declarations have no IR mapping",
@@ -442,7 +443,7 @@ def _match_test(subject: ast.Name, pattern: ast.pattern) -> ast.expr | None:
     return ast.copy_location(ast.BoolOp(ast.Or(), tests), pattern)
 
 
-def _match(node: ast.Match, ctx: ConversionContext) -> IRNode:
+def _match(node: ast.Match, ctx: ConversionContext) -> IRStatement:
     # Validate the entire chain before converting any bindings or diagnostics.
     if isinstance(node.subject, ast.Name) and all(case.guard is None for case in node.cases):
         tail: list[ast.stmt] = []
@@ -465,7 +466,7 @@ def _match(node: ast.Match, ctx: ConversionContext) -> IRNode:
     )
 
 
-def _nested_definition(node: ast.stmt, ctx: ConversionContext) -> IRNode:
+def _nested_definition(node: ast.stmt, ctx: ConversionContext) -> IRStatement:
     return ctx.unsupported(
         node,
         f"nested {type(node).__name__} is not lifted by this build",
@@ -473,7 +474,7 @@ def _nested_definition(node: ast.stmt, ctx: ConversionContext) -> IRNode:
     )
 
 
-def _nested_import(node: ast.stmt, ctx: ConversionContext) -> IRNode:
+def _nested_import(node: ast.stmt, ctx: ConversionContext) -> IRStatement:
     return ctx.unsupported(
         node,
         "imports inside a function body are not hoisted by this build",
@@ -481,7 +482,8 @@ def _nested_import(node: ast.stmt, ctx: ConversionContext) -> IRNode:
     )
 
 
-_HANDLERS: dict[type[ast.AST], object] = {
+_Handler = Callable[[Any, ConversionContext], IRStatement]
+_HANDLERS: dict[type[ast.stmt], _Handler] = {
     ast.Expr: _expr,
     ast.Assign: _assign,
     ast.AnnAssign: _ann_assign,

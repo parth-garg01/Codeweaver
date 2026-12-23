@@ -19,11 +19,13 @@ from typing import Any, ClassVar, TypeVar
 
 from codeweaver.diagnostics import SourceSpan
 from codeweaver.errors import IRSchemaError
-from codeweaver.ir.types import IRType
+from codeweaver.ir.types import IRType, t_unknown
 
 __all__ = [
     "CONSTRUCTS_CLASS",
+    "IRExpression",
     "IRNode",
+    "IRStatement",
     "IRUnsupported",
     "decode_value",
     "encode_value",
@@ -220,9 +222,30 @@ def walk(node: IRNode):
                         push(child)
 
 
+@dataclass
+class IRExpression(IRNode):
+    """Base class for nodes that produce a value.
+
+    ``value_type`` is the frontend's best observation.  It defaults to
+    ``unknown`` rather than ``any``: a backend must be able to tell "no
+    information" apart from "deliberately untyped".
+    """
+
+    kind: ClassVar[str] = "expression"
+
+    value_type: IRType = field(default_factory=t_unknown, kw_only=True)
+
+
+@dataclass
+class IRStatement(IRNode):
+    """Base class for nodes executed for effect."""
+
+    kind: ClassVar[str] = "statement"
+
+
 @ir_node
 @dataclass
-class IRUnsupported(IRNode):
+class IRUnsupported(IRExpression, IRStatement):
     """A construct that has no mapping in this build.
 
     The node is a real part of the tree: backends emit an explicit marker for
@@ -239,3 +262,10 @@ class IRUnsupported(IRNode):
     reason: str
     source_text: str = ""
     hint: str = ""
+
+    def to_dict(self) -> dict[str, Any]:
+        """Keep untyped markers compatible with existing checkpoints."""
+        payload = super().to_dict()
+        if self.value_type == t_unknown():
+            del payload["value_type"]
+        return payload

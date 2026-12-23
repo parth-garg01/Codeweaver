@@ -317,8 +317,8 @@ class PythonFrontend:
 
     language = "python"
     display_name = "Python 3"
-    file_extensions = (".py", ".pyi")
-    supported_constructs = (
+    file_extensions: tuple[str, ...] = (".py", ".pyi")
+    supported_constructs: tuple[str, ...] = (
         "module docstrings",
         "imports (absolute and relative)",
         "module-level constants and variables",
@@ -336,7 +336,7 @@ class PythonFrontend:
         "generator arguments to sum, min, max, sorted, list, tuple, set, any, all and str.join",
         "for loops over enumerate() and with (nested) tuple targets",
     )
-    known_limitations = (
+    known_limitations: tuple[str, ...] = (
         "generator expressions are reported, not translated (they are lazy)",
         "comprehensions with nested clauses, several filters or tuple targets "
         "are reported, not translated",

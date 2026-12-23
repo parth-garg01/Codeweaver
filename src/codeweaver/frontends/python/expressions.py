@@ -9,7 +9,8 @@ behaviour rather than a reported gap.
 from __future__ import annotations
 
 import ast
-from typing import cast
+from collections.abc import Callable
+from typing import Any, cast
 
 from codeweaver.frontends.python.annotations import infer_literal_type
 from codeweaver.frontends.python.context import ConversionContext
@@ -87,7 +88,7 @@ COMPARE_OPS: dict[type[ast.cmpop], CompareOp] = {
 }
 
 
-def convert_expression(node: ast.expr, ctx: ConversionContext) -> IRExpression | IRUnsupported:
+def convert_expression(node: ast.expr, ctx: ConversionContext) -> IRExpression:
     """Convert one Python expression."""
     handler = _HANDLERS.get(type(node))
     if handler is None:
@@ -118,7 +119,7 @@ def _name(node: ast.Name, ctx: ConversionContext) -> IRExpression:
     return IRName(node.id, span=ctx.span(node))
 
 
-def _binop(node: ast.BinOp, ctx: ConversionContext) -> IRExpression | IRUnsupported:
+def _binop(node: ast.BinOp, ctx: ConversionContext) -> IRExpression:
     op = BINARY_OPS.get(type(node.op))
     if op is None:
         return ctx.unsupported(node, f"binary operator {type(node.op).__name__} has no IR mapping")
@@ -130,7 +131,7 @@ def _binop(node: ast.BinOp, ctx: ConversionContext) -> IRExpression | IRUnsuppor
     )
 
 
-def _unaryop(node: ast.UnaryOp, ctx: ConversionContext) -> IRExpression | IRUnsupported:
+def _unaryop(node: ast.UnaryOp, ctx: ConversionContext) -> IRExpression:
     op = UNARY_OPS.get(type(node.op))
     if op is None:  # pragma: no cover - every unaryop is mapped
         return ctx.unsupported(node, "unary operator has no IR mapping")
@@ -149,7 +150,7 @@ def _boolop(node: ast.BoolOp, ctx: ConversionContext) -> IRExpression:
     )
 
 
-def _compare(node: ast.Compare, ctx: ConversionContext) -> IRExpression | IRUnsupported:
+def _compare(node: ast.Compare, ctx: ConversionContext) -> IRExpression:
     """Convert a comparison, expanding Python's chained form.
 
     ``a < b < c`` means ``a < b and b < c`` with ``b`` evaluated once.  The IR
@@ -310,9 +311,7 @@ def _joined_str(node: ast.JoinedStr, ctx: ConversionContext) -> IRExpression:
     return IRTemplateString(parts, value_type=t_str(), span=ctx.span(node))
 
 
-def _formatted_value(
-    node: ast.FormattedValue, ctx: ConversionContext
-) -> IRExpression | IRUnsupported:
+def _formatted_value(node: ast.FormattedValue, ctx: ConversionContext) -> IRExpression:
     """``{value!conversion:spec}`` as the builtin calls Python itself makes.
 
     ``!r`` and ``!s`` are ``repr()`` and ``str()``, and a literal format
@@ -339,7 +338,7 @@ def _formatted_value(
             "f-string !a conversion has no IR mapping",
             hint="call ascii() explicitly before interpolating",
         )
-    value = cast(IRExpression, convert_expression(node.value, ctx))
+    value = convert_expression(node.value, ctx)
     span = ctx.span(node)
     wrapper = conversion[node.conversion]
     if wrapper is not None:
@@ -389,7 +388,9 @@ _COMPREHENSION_FORMS: dict[type[ast.AST], str] = {
 }
 
 
-def _comprehension(node: ast.expr, ctx: ConversionContext) -> IRExpression | IRUnsupported:
+def _comprehension(
+    node: ast.ListComp | ast.SetComp | ast.DictComp | ast.GeneratorExp, ctx: ConversionContext
+) -> IRExpression:
     """Convert a comprehension, but only the single-clause shape.
 
     Nested ``for`` clauses, several ``if`` guards and ``async for`` change
@@ -404,7 +405,7 @@ def _comprehension(node: ast.expr, ctx: ConversionContext) -> IRExpression | IRU
             "generator expressions are lazy and have no eager equivalent",
             hint="wrap it in list(...) if eager evaluation is acceptable",
         )
-    generators = node.generators  # type: ignore[attr-defined]
+    generators = node.generators
     if len(generators) != 1:
         return ctx.unsupported(
             node,
@@ -432,12 +433,12 @@ def _comprehension(node: ast.expr, ctx: ConversionContext) -> IRExpression | IRU
         )
     ctx.bound_names.add(clause.target.id)
     condition = convert_expression(clause.ifs[0], ctx) if clause.ifs else None
-    if form == "dict":
-        key = convert_expression(node.key, ctx)  # type: ignore[attr-defined]
-        element = convert_expression(node.value, ctx)  # type: ignore[attr-defined]
+    if isinstance(node, ast.DictComp):
+        key = convert_expression(node.key, ctx)
+        element = convert_expression(node.value, ctx)
     else:
         key = None
-        element = convert_expression(node.elt, ctx)  # type: ignore[attr-defined]
+        element = convert_expression(node.elt, ctx)
     value_type = {"list": t_list(), "set": t_set(), "dict": t_dict()}[form]
     return IRComprehension(
         form=form,
@@ -528,7 +529,8 @@ def convert_params(args: ast.arguments, ctx: ConversionContext) -> list[IRParam]
     return params
 
 
-_HANDLERS: dict[type[ast.AST], object] = {
+_Handler = Callable[[Any, ConversionContext], IRExpression]
+_HANDLERS: dict[type[ast.expr], _Handler] = {
     ast.Constant: _constant,
     ast.Name: _name,
     ast.BinOp: _binop,

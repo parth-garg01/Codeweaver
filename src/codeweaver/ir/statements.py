@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import ClassVar
 
-from codeweaver.ir.base import IRNode, ir_node
+from codeweaver.ir.base import IRNode, IRStatement, ir_node
 from codeweaver.ir.expressions import IRExpression
 from codeweaver.ir.operators import BinaryOp
 from codeweaver.ir.types import IRType, t_unknown
@@ -32,13 +32,6 @@ __all__ = [
     "IRVarDecl",
     "IRWhile",
 ]
-
-
-@dataclass
-class IRStatement(IRNode):
-    """Base class for nodes executed for effect."""
-
-    kind: ClassVar[str] = "statement"
 
 
 @ir_node

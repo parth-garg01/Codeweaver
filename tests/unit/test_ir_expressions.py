@@ -19,6 +19,7 @@ from codeweaver.ir.expressions import (
     IRCall,
     IRCompare,
     IRConditional,
+    IRExpression,
     IRIndex,
     IRKeyword,
     IRLambda,
@@ -35,6 +36,7 @@ from codeweaver.ir.expressions import (
     IRUnary,
 )
 from codeweaver.ir.operators import BinaryOp, CompareOp, LogicalOp, UnaryOp
+from codeweaver.ir.statements import IRStatement
 from codeweaver.ir.types import TypeKind, t_int, t_list, t_str
 
 
@@ -43,6 +45,20 @@ def roundtrip(node):
 
 
 class NodeFoundationTests(unittest.TestCase):
+    def test_unsupported_occupies_both_slots_without_changing_checkpoints(self) -> None:
+        payload = {
+            "kind": "unsupported",
+            "source_kind": "Yield",
+            "reason": "lazy",
+            "source_text": "",
+            "hint": "",
+        }
+        marker = node_from_dict(payload)
+        self.assertIsInstance(marker, IRExpression)
+        self.assertIsInstance(marker, IRStatement)
+        self.assertEqual(marker.to_dict(), payload)
+        self.assertEqual(marker.value_type, IRLiteral(0).value_type)
+
     def test_default_value_type_is_unknown_not_any(self) -> None:
         self.assertEqual(IRLiteral(1).value_type.kind, TypeKind.UNKNOWN)
 

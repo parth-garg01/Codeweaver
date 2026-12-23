@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
-from codeweaver.ir.base import IRNode, ir_node
+from codeweaver.ir.base import IRExpression, IRNode, ir_node
 from codeweaver.ir.operators import BinaryOp, CompareOp, LogicalOp, UnaryOp
 from codeweaver.ir.types import IRType, t_unknown
 
@@ -34,20 +34,6 @@ __all__ = [
     "IRTupleLiteral",
     "IRUnary",
 ]
-
-
-@dataclass
-class IRExpression(IRNode):
-    """Base class for nodes that produce a value.
-
-    ``value_type`` is the frontend's best observation.  It defaults to
-    ``unknown`` rather than ``any``: a backend must be able to tell "no
-    information" apart from "deliberately untyped".
-    """
-
-    kind: ClassVar[str] = "expression"
-
-    value_type: IRType = field(default_factory=t_unknown, kw_only=True)
 
 
 @ir_node
