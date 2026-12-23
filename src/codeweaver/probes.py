@@ -10,6 +10,7 @@ import tempfile
 from pathlib import Path
 from statistics import median
 
+from codeweaver.certificate import seal
 from codeweaver.errors import CodeWeaverError
 from codeweaver.evidence import MANIFEST, digest, encode, inspect_manifest
 from codeweaver.sync import atomic_write, safe_file
@@ -111,7 +112,7 @@ def _driver(
         js.rename(folder / "library.mjs")
         driver = (
             f"import {{{function} as fn}} from './library.mjs';"
-            + f"const cases={json.dumps(cases)};for (const args of cases) console.log(fn(...args));"
+            + f"const cases={json.dumps(cases)};for (const args of cases) console.log(BigInt(fn(...args)).toString());"
         )
         if benchmark:
             driver += (
@@ -263,6 +264,10 @@ def verify(
     generate_cases: bool = False,
 ) -> dict:
     data = inspect_manifest(root, output)
+    saved = data.get("witness")
+    if isinstance(saved, dict) and "certificate" in saved:
+        if saved["certificate"] != seal(data, saved):
+            raise CodeWeaverError("invalid return certificate")
     if "tuning" in data:
         from codeweaver.tuning import check_tuning
 
@@ -315,11 +320,13 @@ def verify(
         previous
         and previous.get("function") == function
         and previous.get("cases") == cases
-        and previous != witness
+        and any(previous.get(k) != value for k, value in witness.items())
     ):
         raise CodeWeaverError("replay disagrees with saved observations")
     if inspect_manifest(root, output) != data:
         raise CodeWeaverError("translation changed during verification")
+    if expected == actual:
+        witness["certificate"] = seal(data, witness)
     data["witness"] = witness
     data["preserved"] = ["integer return values on recorded cases"] if actual == expected else []
     atomic_write(output / MANIFEST, encode(data).encode())

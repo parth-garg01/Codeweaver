@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from codeweaver.boundaries import boundary_cases
+from codeweaver.certificate import seal
 from codeweaver.counterexamples import extract
 from codeweaver.errors import CodeWeaverError
 from codeweaver.evidence import MANIFEST, encode, inspect_manifest
@@ -231,6 +232,7 @@ def tune(
             "sourceValues": expected,
             "targetValues": scores[winner]["values"],
         }
+        data["witness"]["certificate"] = seal(data, data["witness"])
         data["preserved"] = ["integer return values on recorded cases"]
         data["tuning"] = {
             "machine": platform.machine(),

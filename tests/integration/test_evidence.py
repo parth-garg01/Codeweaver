@@ -1,9 +1,12 @@
 import json
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
+from codeweaver import certificate
 from codeweaver.errors import CodeWeaverError
 from codeweaver.evidence import MANIFEST
 from codeweaver.pipeline import MigrationOptions, run_batch
@@ -62,5 +65,35 @@ class EvidenceTests(unittest.TestCase):
                         self.assertEqual(result["behavior"], "matched")
                         data = json.loads((out / target / MANIFEST).read_text())
                         self.assertEqual(len(data["witness"]["targetValues"]), 3)
+                        self.assertEqual(
+                            certificate.check(root, out / target, allow_tests=True)["behavior"],
+                            "matched",
+                        )
                         if source == "c" and target == "python":
                             self.assertEqual(verify(root, out / target, TRUSTED), result)
+
+                            checker = Path(certificate.__file__)
+                            command = [
+                                sys.executable,
+                                "-I",
+                                str(checker),
+                                str(root),
+                                str(out / target),
+                            ]
+                            self.assertEqual(
+                                subprocess.run(command, capture_output=True).returncode, 3
+                            )
+                            data["witness"]["sourceValues"][0] += 1
+                            data["witness"]["targetValues"][0] += 1
+                            manifest = out / target / MANIFEST
+                            manifest.write_text(json.dumps(data))
+                            with self.assertRaisesRegex(ValueError, "invalid or missing"):
+                                certificate.check(root, out / target)
+                            # Even a consistent re-hash cannot make fabricated observations replay.
+                            data["witness"]["certificate"] = certificate.seal(data, data["witness"])
+                            manifest.write_text(json.dumps(data))
+                            proc = subprocess.run(
+                                [*command, "--allow-tests"], capture_output=True, text=True
+                            )
+                            self.assertEqual(proc.returncode, 1)
+                            self.assertIn("replay disagrees", proc.stderr)
