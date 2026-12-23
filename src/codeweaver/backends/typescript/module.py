@@ -26,10 +26,10 @@ from codeweaver.backends.typescript.statements import emit_block, emit_statement
 from codeweaver.backends.typescript.types import render_return_type, render_type
 from codeweaver.backends.typescript.writer import CodeWriter
 from codeweaver.diagnostics import DiagnosticBag
-from codeweaver.ir.base import walk
+from codeweaver.ir.base import IRUnsupported, walk
 from codeweaver.ir.declarations import IRClass, IRFunction, IRImport, IRModule, Visibility
-from codeweaver.ir.expressions import IRAttribute, IRAwait, IRCall, IRName, IRParam
-from codeweaver.ir.statements import IRVarDecl
+from codeweaver.ir.expressions import IRAttribute, IRAwait, IRCall, IRLiteral, IRName, IRParam
+from codeweaver.ir.statements import IRCatch, IRForRange, IRVarDecl
 from codeweaver.ir.types import TypeKind, t_int
 
 __all__ = ["GeneratedFile", "ModuleLayout", "generate_module", "output_path_for"]
@@ -159,30 +159,60 @@ def _emit_doc_comment(text: str, writer: CodeWriter) -> None:
     writer.line(" */")
 
 
-def _gather_only(module: IRModule, name: str) -> set[int]:
+def _gather_only(module: IRModule, imported: IRImport) -> dict[int, bool]:
     """Recognize awaited gather calls only when every use is accounted for."""
+    if imported.imports_whole_module:
+        name = imported.module_alias or "asyncio"
+    elif len(imported.names) == 1 and imported.names[0].name == "gather":
+        name = imported.names[0].local_name
+    else:
+        return {}
     uses = set()
     receivers = set()
-    calls = set()
+    calls: dict[int, bool] = {}
     for node in walk(module):
-        if isinstance(node, IRParam | IRVarDecl | IRFunction | IRClass) and node.name == name:
-            return set()
+        if isinstance(node, IRImport) and node is not imported:
+            if (
+                node.imports_whole_module
+                and (node.module_alias or node.module.split(".")[0]) == name
+            ):
+                return {}
+            if any(item.local_name == name for item in node.names):
+                return {}
+        if (
+            isinstance(node, IRParam | IRVarDecl | IRFunction | IRClass | IRCatch)
+            and node.name == name
+        ):
+            return {}
+        if isinstance(node, IRForRange) and node.variable == name:
+            return {}
         if isinstance(node, IRName) and node.name == name:
             uses.add(id(node))
         if not isinstance(node, IRAwait) or not isinstance(node.operand, IRCall):
             continue
         call = node.operand
-        attr = call.callee
-        if (
-            isinstance(attr, IRAttribute)
-            and attr.name == "gather"
-            and isinstance(attr.target, IRName)
-            and attr.target.name == name
-            and not (call.keywords or call.star_args or call.star_keywords)
-        ):
-            receivers.add(id(attr.target))
-            calls.add(id(call))
-    return calls if receivers == uses else set()
+        receiver = call.callee
+        if imported.imports_whole_module:
+            if not isinstance(receiver, IRAttribute) or receiver.name != "gather":
+                continue
+            receiver = receiver.target
+        if not isinstance(receiver, IRName) or receiver.name != name:
+            continue
+        if call.star_args or call.star_keywords or len(call.keywords) > 1:
+            return {}
+        collect_errors = False
+        if call.keywords:
+            option = call.keywords[0]
+            if (
+                option.name != "return_exceptions"
+                or not isinstance(option.value, IRLiteral)
+                or not isinstance(option.value.value, bool)
+            ):
+                return {}
+            collect_errors = option.value.value
+        receivers.add(id(receiver))
+        calls[id(call)] = collect_errors
+    return calls if receivers == uses else {}
 
 
 def _emit_import(
@@ -196,21 +226,23 @@ def _emit_import(
 
     absolute = resolve_relative_import(module.name, imported.module, imported.level)
     specifier = layout.specifier(module.name, absolute)
-    if (
-        specifier is None
-        and absolute == "asyncio"
-        and not imported.level
-        and imported.imports_whole_module
-    ):
-        calls = _gather_only(module, imported.module_alias or "asyncio")
+    if specifier is None and absolute == "asyncio" and not imported.level:
+        calls = _gather_only(module, imported)
         if calls:
             ctx.gather_calls.update(calls)
             ctx.warn(
                 "CW0679",
-                "awaited gather uses Promise.all. Scheduling and cancellation may differ.",
+                "awaited gather uses promises. Scheduling, cancellation and exception types may differ.",
                 span=imported.span,
             )
-            return
+        else:
+            gap = IRUnsupported(
+                source_kind="asyncio",
+                reason="only directly awaited gather calls with positional awaitables and literal return_exceptions are supported",
+                span=imported.span,
+            )
+            writer.line(ctx.record_gap(gap), imported.span)
+        return
     if specifier is None:
         ctx.warn(
             "CW0640",

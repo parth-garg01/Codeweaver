@@ -281,7 +281,15 @@ def _call(node: IRCall, ctx: EmitContext) -> Emitted:
         return Emitted(f"super({super_args})", _MEMBER)
     arguments = [emit_expression(argument, ctx).text for argument in node.args]
     if id(node) in ctx.gather_calls:
-        return Emitted(f"globalThis.Promise.all([{', '.join(arguments)}])", _MEMBER)
+        # Promise.all accepts non-awaitables, whereas gather rejects them.
+        tasks = f"[{', '.join(arguments)}] satisfies PromiseLike<unknown>[]"
+        if ctx.gather_calls[id(node)] and arguments:
+            return Emitted(
+                f"globalThis.Promise.allSettled({tasks}).then(results => "
+                'results.map(item => item.status === "fulfilled" ? item.value : item.reason as unknown))',
+                _MEMBER,
+            )
+        return Emitted(f"globalThis.Promise.all({tasks})", _MEMBER)
     builtin = map_builtin_call(node, arguments, ctx)
     if builtin is not None:
         return Emitted(builtin, _MEMBER)
