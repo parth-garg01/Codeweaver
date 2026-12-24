@@ -1,0 +1,14 @@
+{
+  "guided": {
+    "earlyStops": 235,
+    "unusedCalls": 321,
+    "expectedModeled": 11814.0,
+    "expectedOperator": 4815.544920728127
+  },
+  "local": {
+    "earlyStops": 162,
+    "unusedCalls": 196,
+    "expectedModeled": 9382.099951294342,
+    "expectedOperator": 4690.981850541907
+  }
+}
