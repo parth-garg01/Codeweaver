@@ -100,3 +100,8 @@ Equal-time comparison run at 4d31daf passed offline audit. Each strategy
 found 120/120 under 25 ms, across 10 route cases from four historical fixes.
 CodeWeaver took 272 calls (fewest) but median 0.3825 ms was slower than
 shuffled and fast-check. See research/comparison/README.md.
+
+The new route panel passed all 40 domain/direction cases. In the original
+1,000 expressions adaptive selection exposed 11,821 modeled changes and
+4,849 operator changes, preserving all original modeled hits. The new
+holdout plan is appended to research/FOLLOWUP.md. Full suite in progress.

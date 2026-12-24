@@ -24,3 +24,15 @@ The first paper's data and selectors remain unchanged by default.
 
 Each panel has its own limitations. Historical defects are internal to
 CodeWeaver. No second machine is assumed. Keep new outputs separate.
+
+## Additional validation after the known-data panel
+
+Freeze the selector at 109b06d with the feedback integration at 4d31daf.
+After seeing the original panel's results, evaluate the next 1,000 distinct
+expressions in the same random stream, skipping the original 1,000. Keep
+the existing 132-row pool and four-call budget. Score the same fault models
+in C and check that all greedy labels survive. Compare operator hits with
+greedy, greedy completed uniformly, fixed edges and bit diversity.
+Compare paired differences over expressions using bootstrap intervals.
+This checks transfer within the same generator only. Keep learned rules
+disabled for both generated panels so neither can see failure outcomes.
