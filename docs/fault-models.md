@@ -66,3 +66,21 @@ The API accepts batches of 1–256 rows with 1–12 arguments each. Each
 argument must be a signed 32-bit integer in the `integer` domain or a
 finite float in `binary64`. A predictor is a snapshot. Create a new one
 after training to see updated rules.
+
+## From the command line
+
+For trusted numeric libraries, record observed successes and failures in
+one file, then use a snapshot of its learned rules for the next batch.
+
+```sh
+codeweaver verify arithmetic --out numbers --function score --cases rows.json --fault-model history.json --allow-tests
+codeweaver verify arithmetic --out numbers --function score --generate --adaptive 4 --fault-model history.json --allow-tests
+```
+
+For homogeneous binary64 functions add `--observe` to both commands.
+Generated probes require one supported arithmetic return expression.
+A disagreement gives the ordinary failure exit status even when learning
+succeeds. Inspect `faultModel.rules` for the resulting hypotheses. During
+selection, `selection.adaptive.steps[].newRules` records which previously
+untested rules matched each input. Dropping `--allow-tests` from the second
+command previews the suite without updating the file. Learning is opt-in.

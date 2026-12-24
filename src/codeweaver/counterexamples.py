@@ -10,6 +10,8 @@ from codeweaver import adaptive
 from codeweaver.errors import CodeWeaverError
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from codeweaver.pipeline import AnalysisResult
 
 
@@ -137,7 +139,7 @@ def generate(
     seeds: list[list[int]],
     *,
     adaptive_budget: int | None = None,
-    predict: adaptive.Predictor | None = None,
+    fault_model: Path | None = None,
 ) -> dict:
     from codeweaver.probes import check_cases
 
@@ -170,6 +172,11 @@ def generate(
         else:
             candidates.append((list(row_key), hits))
     if adaptive_budget is not None:
+        from codeweaver.fault_models import predictor
+
+        predict = (
+            predictor(fault_model, source, target, "integer", len(names)) if fault_model else None
+        )
         if not (candidates or seeds):
             raise CodeWeaverError("no defined probe found within the arithmetic domain")
         return {

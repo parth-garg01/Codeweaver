@@ -89,3 +89,9 @@ Adaptive selection now retains every greedy label, a stronger constraint than
 the planned count. See research/COVERAGE.md for the proof and conditions.
 The three adaptive unit tests passed, including 1,536 matrix/budget cases.
 Use verify --generate --adaptive 4, adding --observe for binary64.
+
+8053a87 learns failure regions. Use --fault-model FILE on explicit trusted
+numeric batches or --generate --adaptive N. Three new integration tests passed,
+including a precision failure and an injected threshold outside the static
+model. ab7cf04 adds path-sensitive Python cache invalidation. 308c26c
+implements the separate historical generator comparison.

@@ -183,6 +183,22 @@ The CLI returns success on a published repair and reports the original
 `behavior` and corrected `repair.behavior` separately. If the original
 already matches, no new tree is created.
 
+## Adaptive arithmetic probes
+
+Add `--adaptive 4` to `verify --generate` to explore up to four new rows.
+Use `--observe` for binary64. The budget accepts 1 to 16 additional rows
+and includes no user seeds. The total stays within 256 rows. Each adaptive
+batch reserves the effects of the remaining greedy rows. An alternative
+must cover the labels still required from its slot. Among eligible rows,
+the selector prefers fresh learned rules, additional modeled effects, then
+new input values, categories and pairwise orderings. Input order breaks ties.
+Any unused slots explore the remaining pool. The default selector still
+stops when no extra predicted effects are available.
+
+See the [coverage proof](../research/COVERAGE.md) and the
+[optional fault model](fault-models.md). Only execution can establish
+whether selected inputs expose an actual disagreement.
+
 ## Independent and incremental checks
 
 Matching executions add a finite return certificate to `witness`. It

@@ -310,6 +310,17 @@ def _cached_pair(
     return expected, actual, {"incremental": reuse, "incrementalRows": rows}
 
 
+def _feedback(path: Path | None, data: dict, domain: str, witness: dict) -> dict:
+    if path is None:
+        return {}
+    from codeweaver.fault_models import learn
+
+    failed = [a != b for a, b in zip(witness["sourceValues"], witness["targetValues"], strict=True)]
+    return {
+        "faultModel": learn(path, data["source"], data["target"], domain, witness["cases"], failed)
+    }
+
+
 def verify(
     root: Path,
     output: Path,
@@ -322,7 +333,20 @@ def verify(
     incremental: Path | None = None,
     observe_types: bool = False,
     adaptive_budget: int | None = None,
+    fault_model: Path | None = None,
 ) -> dict:
+    if fault_model is not None:
+        fault_model = fault_model.expanduser()
+        if fault_model.is_symlink() or any(
+            fault_model.resolve().is_relative_to(tree.resolve()) for tree in (root, output)
+        ):
+            raise CodeWeaverError("keep a regular fault model file outside source and output trees")
+        if generate_cases and adaptive_budget is None:
+            raise CodeWeaverError("use --adaptive to generate with a fault model")
+        if not function or (not generate_cases and (cases is None or not policy.allow_tests)):
+            raise CodeWeaverError(
+                "fault models need an explicit function and adaptive generation or trusted cases"
+            )
     if adaptive_budget is not None and (
         not generate_cases or type(adaptive_budget) is not int or not 1 <= adaptive_budget <= 16
     ):
@@ -367,6 +391,7 @@ def verify(
             generate_cases,
             incremental,
             adaptive_budget,
+            fault_model,
         )
     if data.get("numericDomain") == "binary64" and (function or cases or generate_cases):
         raise CodeWeaverError("use --observe with decimal inputs for binary64 functions")
@@ -381,7 +406,12 @@ def verify(
             check_cases(function, cases)
         analysis = analyse_project(root, source_language=data["source"])
         selection = generate(
-            analysis, function, data["target"], cases or [], adaptive_budget=adaptive_budget
+            analysis,
+            function,
+            data["target"],
+            cases or [],
+            adaptive_budget=adaptive_budget,
+            fault_model=fault_model,
         )
         cases = [*(cases or []), *selection["added"]]
         if not policy.allow_tests:
@@ -406,6 +436,10 @@ def verify(
         function, cases = previous.get("function"), previous.get("cases")
     if not function or cases is None:
         raise CodeWeaverError("supply --function and --cases to record the first witness")
+    if fault_model and not generate_cases:
+        check_cases(function, cases)
+        if not cases[0]:
+            raise CodeWeaverError("fault models require at least one argument")
     reuse: dict = {}
     if incremental is None:
         expected = sample(
@@ -444,6 +478,7 @@ def verify(
         "cases": len(cases),
         **({"selection": selection} if selection else {}),
         **reuse,
+        **_feedback(fault_model, data, "integer", witness),
         "counterexamples": [
             {"inputs": row, "source": a, "target": b}
             for row, a, b in zip(cases, expected, actual, strict=True)
@@ -469,6 +504,7 @@ def _typed(
     generate_cases: bool,
     incremental: Path | None,
     adaptive_budget: int | None,
+    fault_model: Path | None,
 ) -> dict:
     from codeweaver import alias_probes, observations
 
@@ -491,12 +527,26 @@ def _typed(
         if cases is not None:
             observations.validate(spec, cases)
         selection = None
+        binary64 = spec["returns"] == "float" and set(spec["arguments"]) == {"float"}
+        if fault_model and not binary64:
+            raise CodeWeaverError("typed fault models require binary64 inputs and return")
         if generate_cases:
-            if spec["returns"] == "float" and set(spec["arguments"]) == {"float"}:
+            if binary64:
                 from codeweaver import float_probes
+                from codeweaver.fault_models import predictor
 
+                predict = (
+                    predictor(fault_model, lang, data["target"], "binary64", len(spec["arguments"]))
+                    if fault_model
+                    else None
+                )
                 selection = float_probes.select(
-                    src, lang, function, cases or [], adaptive_budget=adaptive_budget
+                    src,
+                    lang,
+                    function,
+                    cases or [],
+                    adaptive_budget=adaptive_budget,
+                    predict=predict,
                 )
             elif adaptive_budget is not None:
                 raise CodeWeaverError("adaptive observation requires binary64 arithmetic")
@@ -564,6 +614,7 @@ def _typed(
         "contract": spec,
         "cases": len(cases),
         "mismatches": mismatches,
+        **_feedback(fault_model, data, "binary64", witness),
         **reuse,
         **({"selection": selection} if selection else {}),
         **(
