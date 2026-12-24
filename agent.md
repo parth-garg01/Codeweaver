@@ -95,3 +95,8 @@ numeric batches or --generate --adaptive N. Three new integration tests passed,
 including a precision failure and an injected threshold outside the static
 model. ab7cf04 adds path-sensitive Python cache invalidation. 308c26c
 implements the separate historical generator comparison.
+
+Equal-time comparison run at 4d31daf passed offline audit. Each strategy
+found 120/120 under 25 ms, across 10 route cases from four historical fixes.
+CodeWeaver took 272 calls (fewest) but median 0.3825 ms was slower than
+shuffled and fast-check. See research/comparison/README.md.
