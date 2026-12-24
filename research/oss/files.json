@@ -1,0 +1,175 @@
+[
+  {
+    "repo": "TheAlgorithms/C",
+    "revision": "e5dad3fa8def3726ec850ca66a7f51521f8ad393",
+    "language": "c",
+    "file": "numerical_methods/bisection_method.c",
+    "sha256": "3b5a017ec17e779d1964df4770398da56e63f020bf5a85e7ffba3a5452d606d8",
+    "functions": [
+      [
+        "func",
+        43,
+        46
+      ]
+    ]
+  },
+  {
+    "repo": "TheAlgorithms/C",
+    "revision": "e5dad3fa8def3726ec850ca66a7f51521f8ad393",
+    "language": "c",
+    "file": "leetcode/src/79.c",
+    "sha256": "97b7a7433f89ef59e60cfebd3aacab4781352e756ccabef5d2b19b016d8f9284",
+    "functions": [
+      [
+        "getPointKey",
+        1,
+        3
+      ]
+    ]
+  },
+  {
+    "repo": "TheAlgorithms/C-Plus-Plus",
+    "revision": "b58abebbdbbdcd632280bd56fca862b0721a0788",
+    "language": "cpp",
+    "file": "probability/addition_rule.cpp",
+    "sha256": "ebc92ab057d776abec6e983199c5deba091b9df4f4896dd53f49f5b6ad03d3f0",
+    "functions": [
+      [
+        "addition_rule_independent",
+        14,
+        16
+      ],
+      [
+        "addition_rule_dependent",
+        25,
+        27
+      ]
+    ]
+  },
+  {
+    "repo": "apache/commons-numbers",
+    "revision": "73b603d2c2e0a421a87d1ba085d62674889f87c7",
+    "language": "java",
+    "file": "commons-numbers-core/src/main/java/org/apache/commons/numbers/core/Precision.java",
+    "sha256": "d3adc9f972d4736f0103c95626c56da75afd327b99ad763bc9b4e4d6496529d7",
+    "functions": [
+      [
+        "representableDelta",
+        505,
+        508
+      ]
+    ]
+  },
+  {
+    "repo": "apache/commons-numbers",
+    "revision": "73b603d2c2e0a421a87d1ba085d62674889f87c7",
+    "language": "java",
+    "file": "commons-numbers-core/src/main/java/org/apache/commons/numbers/core/DD.java",
+    "sha256": "5ad37263a847642156d90a8025e93ee5940098062d466f0007bb2a23dcb84c66",
+    "functions": [
+      [
+        "twoProductLow",
+        1159,
+        1166
+      ]
+    ]
+  },
+  {
+    "repo": "apache/commons-math",
+    "revision": "d97bb03dcf6bf8c19dd3a7023a4e5e185e69cc60",
+    "language": "java",
+    "file": "commons-math-legacy/src/main/java/org/apache/commons/math4/legacy/analysis/solvers/UnivariateSolverUtils.java",
+    "sha256": "ebefb1a200930ea4e2e4058a0201c16963be9c082fae4ad599487b904e407c17",
+    "functions": [
+      [
+        "midpoint",
+        362,
+        364
+      ]
+    ]
+  },
+  {
+    "repo": "pmndrs/maath",
+    "revision": "f8fbddcf2d0760214a971673e3b3d47128110fad",
+    "language": "typescript",
+    "file": "src/geometry/polygon2-decompose.ts",
+    "sha256": "6f7d94534ef42e821249094004271ec09d3e2d327b20746b6f20e7d4bce0ecba",
+    "functions": [
+      [
+        "triArea",
+        25,
+        27
+      ]
+    ]
+  },
+  {
+    "repo": "pallets/click",
+    "revision": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "language": "python",
+    "file": "src/click/utils.py",
+    "sha256": "6042767d60270e3c1b69c2b37b0b338850fd935cefb24d02dfc1f006389f6a6a",
+    "functions": [
+      [
+        "_posixify",
+        27,
+        28
+      ]
+    ]
+  },
+  {
+    "repo": "pallets/werkzeug",
+    "revision": "48d43973bb934b4dd918a071f88c59deea84fdf0",
+    "language": "python",
+    "file": "src/werkzeug/http.py",
+    "sha256": "4922347083380582d6f2564399ea4473b7c3b7afd4b5e945cefcc376914ca6c0",
+    "functions": [
+      [
+        "_is_entity_header",
+        1218,
+        1239
+      ]
+    ]
+  },
+  {
+    "repo": "TheAlgorithms/Python",
+    "revision": "9059f70e80e3be3c987b9e7c20d63f5053b0d440",
+    "language": "python",
+    "file": "maths/sum_of_arithmetic_series.py",
+    "sha256": "51211271f3c2ef8c98b31f3aad6dfdc7dafd3bace7927f202f7a1964c125c771",
+    "functions": [
+      [
+        "sum_of_ap_series",
+        2,
+        39
+      ]
+    ]
+  },
+  {
+    "repo": "TheAlgorithms/Python",
+    "revision": "9059f70e80e3be3c987b9e7c20d63f5053b0d440",
+    "language": "python",
+    "file": "maths/is_int_palindrome.py",
+    "sha256": "f7337c32f99bdd1602c00ce016fe9beb10db1eeff0fb7956fa31b061da8a9cb5",
+    "functions": [
+      [
+        "is_int_palindrome",
+        1,
+        28
+      ]
+    ]
+  },
+  {
+    "repo": "TheAlgorithms/Python",
+    "revision": "9059f70e80e3be3c987b9e7c20d63f5053b0d440",
+    "language": "python",
+    "file": "maths/line_intersection.py",
+    "sha256": "52794583da99dcfdeb7ece9d91017798d4505328ee4b266cd9e0025f4294585a",
+    "functions": [
+      [
+        "determinant",
+        2,
+        35
+      ]
+    ]
+  }
+]
