@@ -17,11 +17,29 @@ benchmarks, especially timing runs. Update this file at each milestone and
 before handing off. Record what ran, limitations, artifacts and the next action.
 Commit related files together, with no AI trailers.
 
-The four panels and the FPBench cross-check have run. The previous chat left
-a result checker and early-stop sensitivity analysis in the working tree.
-Both pass their focused tests. Next, integrate these changes, finish the paper
-after section 8 and rebuild both PDFs. A clean full-suite run is needed after
-integrating all changes.
+The four experiments, FPBench cross-check, early-stop analysis and manuscript
+are complete. 4e2ceaa includes the same-host repeat, updated ten-page manuscript
+and guide. The editable Typst files and graphical abstract are in `research/`.
+See `research/README.md` for
+the guide and submission decisions. Changes from the other chat are integrated
+in 7a4d484 and 6580ae0. The complete suite passed 1,364 tests after integration.
+A clean rerun of the risk and arithmetic panels matched the saved results.
+Both quick and full replication at edec122 passed. The independent C evaluation
+gave 11,814/12,651 detectable modeled changes versus 9,369 for local selection.
+Fixed edges and bit diversity were stronger on operator substitutions.
+All 528 replay decisions and 1,600 FPBench comparisons reproduced. The repeat
+changed three schedule choices but retained all 20 performance classifications.
+Four routes improved by more than 5%, all targeting Python. Keep the initial
+and repeat data separate in `research/results/` and `research/results/repeat/`.
+Ruff checks, formatting, mypy, the offline audit and PDF render checks passed.
+No experiment or subagent is still pending.
+
+The strongest next study would freeze a new corpus of natural translation bugs
+before selection, add an independently maintained baseline, and measure detection
+at equal elapsed time on a second host. Work separately from the paper's recorded
+study. Preserve the 52/72 result on the risk challenge and the negative findings
+on operator substitutions and timing. Authors still need to confirm identities,
+contributions, disclosures, funding, competing interests and release permission.
 
 ## Reproduction
 
@@ -31,6 +49,7 @@ JDK 21 on Apple M5. Put `tsc` on PATH. The TypeScript installation was temporary
 For a fresh installation use `npm install --prefix "$(pwd)/.codeweaver/tools" typescript@5.9.3`
 and `export PATH="$PWD/.codeweaver/tools/node_modules/.bin:$PATH"`.
 
+- `bash research/reproduce.sh --quick` or `--full` runs a fresh study outside the checkout.
 - `python3.13 -m research.check_results` audits saved evidence offline.
 - `python3.13 -m research.sensitivity` rebuilds the C scorer and estimates
   the effect of spending leftover calls uniformly.
