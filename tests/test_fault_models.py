@@ -73,6 +73,25 @@ class FaultModelTests(unittest.TestCase):
         self.assertFalse(predictor(self.path, "java", "python", "binary64", 1)([99.0]))
         self.assertFalse(predictor(*self.route, 2)([99, 99]))
 
+    def test_infers_width_and_operation_from_labels(self):
+        cases = [[x, y] for x in range(-8, 8) for y in range(-8, 8)]
+        labels = [not -8 <= x - y < 8 for x, y in cases]
+        report = learn(*self.route, cases, labels)
+        self.assertEqual(
+            report["rules"][0]["predicate"], "arg[0] - arg[1] outside signed 4-bit range"
+        )
+        predict = predictor(*self.route, 2)
+        self.assertTrue(predict([31, 23]))
+        self.assertFalse(predict([23, 31]))
+
+    def test_learns_residue_without_assuming_rounding_period(self):
+        route = self.path, "python", "typescript", "binary64"
+        cases = [[i / 4] for i in range(-64, 64)]
+        learn(*route, cases, [x % 4 == 1.25 for (x,) in cases])
+        predict = predictor(*route, 1)
+        self.assertEqual(predict([-18.75]), {"arg[0] % 4 == 1.25"})
+        self.assertFalse(predict([19.25]))
+
     def test_keeps_recent_distinct_rows(self):
         for start in range(0, 768, 256):
             learn(*self.route, [[start + i] for i in range(256)], [False] * 256)

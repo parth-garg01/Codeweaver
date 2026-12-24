@@ -24,13 +24,19 @@ time.
 2. Order rows in each class by the SHA-256 digest of their compact JSON
    encoding. Withhold the first third of each class, rounded down, for
    validation. Conflicted rows are excluded from both sets.
-3. Fit a decision tree of depth at most two. Select the argument and split
+3. Search for a single rule separating every training failure from all
+   controls. For each pair of integer arguments in parameter order, try
+   addition, subtraction and multiplication. Infer the narrowest signed
+   range fitting the controls and test whether every failure lies outside.
+   Next try a common remainder on one argument for periods 1, 2, 4, 8, 16
+   and 32, requiring two distinct failing values. Stop at the first separator.
+4. If none fits, use a tree of depth at most two. Select the argument and split
    with the largest absolute difference between the fractions of failing
    and passing training rows below the cut. Ties favor the first argument
    and then the lowest cut. Leave the gap between adjacent observations
    unclassified. For binary64, negative zero precedes positive zero, so
    `arg[0] <= -0.0` excludes positive zero.
-4. Keep only pure failure leaves with at least two distinct training
+5. Keep only pure failure rules with at least two distinct training
    failures and a further validation failure. A validation pass or
    conflicting row matching the rule vetoes it. At least three distinct
    controls and three distinct failures are needed overall.
@@ -55,11 +61,11 @@ from codeweaver.fault_models import learn, predictor
 
 with TemporaryDirectory() as tmp:
     route = Path(tmp) / "examples.json", "java", "python", "integer"
-    rows = [[x, y] for x in (-2, 4) for y in range(3)]
-    report = learn(*route, rows, [False] * 3 + [True] * 3)
-    predict = predictor(*route, 2)
-    assert predict([7, 9]) == {"arg[0] >= 4"}
-    assert not predict([-1, 9])
+    rows = [[x] for x in range(-10, 10)]
+    report = learn(*route, rows, [x >= 0 for x, in rows])
+    predict = predictor(*route, 1)
+    assert predict([12]) == {"arg[0] >= 0"}
+    assert not predict([-11])
 ```
 
 The API accepts batches of 1–256 rows with 1–12 arguments each. Each

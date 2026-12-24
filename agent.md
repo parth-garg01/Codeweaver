@@ -115,3 +115,9 @@ Initial learning diagnostic on historical observations was weak. Across 12
 splits per route, overflow had 1 true hit, 7 false positives and 56 misses,
 and rounding had 53 misses with no hints. Keep this initial run separate
 from all improvements and report the adaptations as exploratory.
+
+The revised learner searches signed ranges of pairwise operations and
+periodic remainders before thresholds. On the same diagnostic splits it
+recovered 57/57 overflow failures per route and 35/53 rounding failures.
+These are regression results after seeing the initial failures. Thirteen
+learner and integration tests passed. First full suite passed 1,391 tests.

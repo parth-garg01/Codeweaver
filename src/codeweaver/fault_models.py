@@ -9,8 +9,10 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import operator
 from collections.abc import Callable
 from dataclasses import dataclass
+from itertools import combinations
 from pathlib import Path
 
 from codeweaver.errors import CodeWeaverError
@@ -107,7 +109,64 @@ class _Test:
         return f"arg[{self.index}] {'>=' if self.lower else '<='} {self.bound}"
 
 
-_Rule = tuple[_Test, ...]
+@dataclass(frozen=True)
+class _Residue:
+    index: int
+    period: int
+    residue: float
+
+    def matches(self, row: list) -> bool:
+        return row[self.index] % self.period == self.residue
+
+    def __str__(self) -> str:
+        return f"arg[{self.index}] % {self.period} == {self.residue}"
+
+
+_OPS = {"+": operator.add, "-": operator.sub, "*": operator.mul}
+
+
+@dataclass(frozen=True)
+class _Width:
+    left: int
+    right: int
+    op: str
+    bits: int
+
+    def matches(self, row: list) -> bool:
+        value = _OPS[self.op](row[self.left], row[self.right])
+        limit = 1 << (self.bits - 1)
+        return not -limit <= value < limit
+
+    def __str__(self) -> str:
+        return f"arg[{self.left}] {self.op} arg[{self.right}] outside signed {self.bits}-bit range"
+
+
+_Rule = tuple[_Test | _Residue | _Width, ...]
+
+
+def _separator(rows: list[_Observation]) -> _Rule | None:
+    """Synthesize one exact training separator before trying a partial tree."""
+    failures = [row for row, failed in rows if failed]
+    if len(failures) < 2:
+        return None
+    arity = len(failures[0])
+    if type(failures[0][0]) is int:
+        for i, j in combinations(range(arity), 2):
+            for op, fn in _OPS.items():
+                # Infer the narrowest signed range containing every control.
+                controls = (fn(r[i], r[j]) for r, failed in rows if not failed)
+                bits = 1 + max((v if v >= 0 else ~v).bit_length() for v in controls)
+                width = _Width(i, j, op, bits)
+                if all(width.matches(row) for row in failures):
+                    return (width,)
+    for i in range(arity):
+        if len({row[i] for row in failures}) < 2:
+            continue
+        for period in (1, 2, 4, 8, 16, 32):
+            residue = _Residue(i, period, failures[0][i] % period)
+            if all(residue.matches(row) == failed for row, failed in rows):
+                return (residue,)
+    return None
 
 
 def _grow(rows: list[_Observation], path: _Rule = ()) -> list[_Rule]:
@@ -166,7 +225,8 @@ def _fit(group: dict[str, _Observation]) -> tuple[list[_Rule], dict]:
     }
     if not any(failed is False for _, failed in validation):
         return rules, report
-    for rule in _grow(train):
+    separator = _separator(train)
+    for rule in [separator] if separator else _grow(train):
         matched = [failed for row, failed in validation if _fires(rule, row)]
         if matched and all(matched) and not any(_fires(rule, row) for row in conflicts):
             rules.append(rule)
