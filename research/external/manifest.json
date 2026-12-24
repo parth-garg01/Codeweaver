@@ -1,0 +1,316 @@
+{
+  "revision": "c02d3b4ef856c676c3924dd720824e581a30f1a5",
+  "files": {
+    "CoTranBaseline-java-python.results": "00be448b17a28534fbacde5774e6cf00f43e7bc702daae99e8cc32142787f521",
+    "CoTranBaseline-python-java.results": "6fed3a4e010e6a01e42552569444e97ea94e25c281ce77107d38a9439ca2a714",
+    "codet5-java-python.results": "bd24c05d4e874c322977a7d33c4be2325faf794ac30d872e2948131a9a089ce1",
+    "codet5-python-java.results": "801facaa0e4817c678041e99a96e5f581db7d7812273def073f8c9bc477e567c",
+    "plbart-java-python.results": "446cd5ec918f8bdbffe89b0bc0cd527adc1c041c7ccb7ef3873fc401fd56c003",
+    "plbart-python-java.results": "13254ad19743aa2f8a883568a86b617a05b221318566d35b84c1a7e46ea66196",
+    "test.java-python.id": "c5c7f2098d515f1eb8642934f0a44dc2606a9dd5cd25f9e3ea7dd6bee334e9e0",
+    "test.java-python.java": "1f09aacfaf17a04b9e5e361d408761e9ebbcceda1292cd5359f037148fe0c2e5",
+    "test.java-python.python": "1958f2d23d02f24f997d5a549aa26fe7972b880f89c28d990c5935790ffb0629"
+  },
+  "items": [
+    {
+      "line": 23,
+      "task": "codeforces_622_A",
+      "log": "codet5-java-python.results",
+      "family": "sequence"
+    },
+    {
+      "line": 29,
+      "task": "aizu_p01998_A",
+      "log": "plbart-java-python.results",
+      "family": "sequence"
+    },
+    {
+      "line": 31,
+      "task": "codeforces_1558_B",
+      "log": "codet5-java-python.results",
+      "family": "sequence"
+    },
+    {
+      "line": 352,
+      "task": "codeforces_919_B",
+      "log": "plbart-python-java.results",
+      "family": "sequence"
+    },
+    {
+      "line": 361,
+      "task": "codeforces_678_B",
+      "log": "CoTranBaseline-java-python.results",
+      "family": "sequence"
+    },
+    {
+      "line": 427,
+      "task": "atcoder_ABC122_D",
+      "log": "plbart-python-java.results",
+      "family": "sequence"
+    },
+    {
+      "line": 666,
+      "task": "atcoder_ABC079_B",
+      "log": "plbart-python-java.results",
+      "family": "sequence"
+    },
+    {
+      "line": 1052,
+      "task": "codeforces_1182_A",
+      "log": "CoTranBaseline-python-java.results",
+      "family": "sequence"
+    },
+    {
+      "line": 1236,
+      "task": "codeforces_70_A",
+      "log": "codet5-python-java.results",
+      "family": "sequence"
+    },
+    {
+      "line": 1540,
+      "task": "codeforces_669_A",
+      "log": "plbart-java-python.results",
+      "family": "sequence"
+    },
+    {
+      "line": 47,
+      "task": "codeforces_96_B",
+      "log": "plbart-java-python.results",
+      "family": "digits"
+    },
+    {
+      "line": 61,
+      "task": "codeforces_897_B",
+      "log": "CoTranBaseline-java-python.results",
+      "family": "digits"
+    },
+    {
+      "line": 207,
+      "task": "atcoder_ABC081_A",
+      "log": "CoTranBaseline-java-python.results",
+      "family": "digits"
+    },
+    {
+      "line": 510,
+      "task": "atcoder_ABC086_B",
+      "log": "codet5-python-java.results",
+      "family": "digits"
+    },
+    {
+      "line": 785,
+      "task": "codeforces_1143_B",
+      "log": "CoTranBaseline-java-python.results",
+      "family": "digits"
+    },
+    {
+      "line": 850,
+      "task": "codeforces_1060_B",
+      "log": "CoTranBaseline-python-java.results",
+      "family": "digits"
+    },
+    {
+      "line": 932,
+      "task": "codeforces_171_A",
+      "log": "CoTranBaseline-python-java.results",
+      "family": "digits"
+    },
+    {
+      "line": 1061,
+      "task": "atcoder_AGC025_A",
+      "log": "codet5-java-python.results",
+      "family": "digits"
+    },
+    {
+      "line": 55,
+      "task": "atcoder_ABC042_A",
+      "log": "CoTranBaseline-java-python.results",
+      "family": "condition"
+    },
+    {
+      "line": 65,
+      "task": "codeforces_761_A",
+      "log": "plbart-java-python.results",
+      "family": "condition"
+    },
+    {
+      "line": 205,
+      "task": "atcoder_ABC062_A",
+      "log": "codet5-java-python.results",
+      "family": "condition"
+    },
+    {
+      "line": 560,
+      "task": "atcoder_ABC047_A",
+      "log": "plbart-python-java.results",
+      "family": "condition"
+    },
+    {
+      "line": 568,
+      "task": "codeforces_55_A",
+      "log": "codet5-python-java.results",
+      "family": "condition"
+    },
+    {
+      "line": 598,
+      "task": "atcoder_AGC002_A",
+      "log": "plbart-python-java.results",
+      "family": "condition"
+    },
+    {
+      "line": 685,
+      "task": "atcoder_ABC061_A",
+      "log": "CoTranBaseline-java-python.results",
+      "family": "condition"
+    },
+    {
+      "line": 1516,
+      "task": "atcoder_ABC053_A",
+      "log": "plbart-python-java.results",
+      "family": "condition"
+    },
+    {
+      "line": 132,
+      "task": "codeforces_678_A",
+      "log": "codet5-python-java.results",
+      "family": "quotient"
+    },
+    {
+      "line": 138,
+      "task": "codeforces_1036_A",
+      "log": "codet5-python-java.results",
+      "family": "quotient"
+    },
+    {
+      "line": 172,
+      "task": "codeforces_1061_A",
+      "log": "CoTranBaseline-java-python.results",
+      "family": "quotient"
+    },
+    {
+      "line": 621,
+      "task": "aizu_p02137_A",
+      "log": "codet5-python-java.results",
+      "family": "quotient"
+    },
+    {
+      "line": 786,
+      "task": "codeforces_379_A",
+      "log": "codet5-python-java.results",
+      "family": "quotient"
+    },
+    {
+      "line": 1220,
+      "task": "atcoder_ABC048_B",
+      "log": "plbart-python-java.results",
+      "family": "quotient"
+    },
+    {
+      "line": 1564,
+      "task": "atcoder_ABC083_C",
+      "log": "plbart-java-python.results",
+      "family": "quotient"
+    },
+    {
+      "line": 70,
+      "task": "codeforces_760_B",
+      "log": "plbart-python-java.results",
+      "family": "formula"
+    },
+    {
+      "line": 188,
+      "task": "aizu_p02439_A",
+      "log": "plbart-python-java.results",
+      "family": "formula"
+    },
+    {
+      "line": 308,
+      "task": "codeforces_546_A",
+      "log": "CoTranBaseline-java-python.results",
+      "family": "formula"
+    },
+    {
+      "line": 332,
+      "task": "codeforces_30_A",
+      "log": "codet5-python-java.results",
+      "family": "formula"
+    },
+    {
+      "line": 348,
+      "task": "codeforces_190_A",
+      "log": "plbart-python-java.results",
+      "family": "formula"
+    },
+    {
+      "line": 549,
+      "task": "codeforces_79_A",
+      "log": "plbart-java-python.results",
+      "family": "formula"
+    },
+    {
+      "line": 714,
+      "task": "aizu_p02116_A",
+      "log": "CoTranBaseline-python-java.results",
+      "family": "formula"
+    },
+    {
+      "line": 744,
+      "task": "codeforces_58_B",
+      "log": "codet5-python-java.results",
+      "family": "formula"
+    },
+    {
+      "line": 788,
+      "task": "codeforces_86_A",
+      "log": "codet5-python-java.results",
+      "family": "formula"
+    },
+    {
+      "line": 1016,
+      "task": "codeforces_579_A",
+      "log": "CoTranBaseline-python-java.results",
+      "family": "formula"
+    },
+    {
+      "line": 1071,
+      "task": "codeforces_592_B",
+      "log": "codet5-java-python.results",
+      "family": "formula"
+    },
+    {
+      "line": 1257,
+      "task": "codeforces_214_A",
+      "log": "plbart-java-python.results",
+      "family": "formula"
+    },
+    {
+      "line": 1267,
+      "task": "codeforces_926_A",
+      "log": "CoTranBaseline-java-python.results",
+      "family": "formula"
+    },
+    {
+      "line": 1382,
+      "task": "codeforces_581_A",
+      "log": "CoTranBaseline-python-java.results",
+      "family": "formula"
+    },
+    {
+      "line": 1416,
+      "task": "codeforces_599_A",
+      "log": "codet5-python-java.results",
+      "family": "formula"
+    },
+    {
+      "line": 1478,
+      "task": "aizu_p00376_A",
+      "log": "CoTranBaseline-python-java.results",
+      "family": "formula"
+    },
+    {
+      "line": 1602,
+      "task": "atcoder_ARC094_A",
+      "log": "CoTranBaseline-java-python.results",
+      "family": "formula"
+    }
+  ]
+}

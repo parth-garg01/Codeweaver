@@ -139,3 +139,12 @@ a0786a7 was exercised against rebuilt historical translations on 64 fresh
 inputs per route. Hints predicted 16 overflow differences in each of four
 directions and 8 rounding differences on Python to TypeScript, with no
 extra predictions. Two underlying bugs only. Use research.fault_fresh.
+
+## External validation in progress
+
+Starting revision 43d4612. The new task covers external OSS migrations,
+30–50 real wrong translations, held-out family transfer, specialist baselines,
+architecture sensitivity and a unified manuscript. See research/external/PLAN.md
+and manifest.json for 50 fixed external candidate problems before replay.
+One physical Apple Silicon machine is available. Treat x86-64 under Rosetta
+as a translated ISA comparison only. Keep all new work local.
