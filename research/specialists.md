@@ -42,3 +42,48 @@ FSCS-ART uses only the input pool. Operator substitutions are invisible to
 all three methods during selection. The exact solver's optimum applies to
 modeled labels in this finite domain. Optimality for unseen faults or
 unrestricted inputs does not follow.
+
+## Measurements
+
+The protocol was committed at `4321493` before running either method against
+the panel. The prior adaptive scores were already known. The pinned solver
+and the separate search agreed on all 1,000 modeled optima.
+
+| Four-call selector | Modeled hits | Operator hits |
+| --- | ---: | ---: |
+| Adaptive CodeWeaver | 11,735 | 4,855 |
+| Optimal modeled coverage via HiGHS | 11,760 | 4,803 |
+| FSCS-ART, mean over replicated suites | 4,590.53 | 4,697.78 |
+| Detectable in the 132-row pool | 12,545 | 4,957 |
+
+CodeWeaver attained the modeled optimum on 975 expressions and fell short
+by one on the remaining 25. It attained 99.79% of the aggregate optimum.
+The paired modeled difference per expression was −0.025 with a 95% bootstrap
+interval of −0.035 to −0.016 against the solver. On the unmodeled operators,
+the difference was +0.052 with an interval of 0.026 to 0.078, conditional
+on the solver's choice of one optimum. See [the score file](results/specialists.json)
+for all contrasts. A high fraction of the optimum applies to these generated
+expressions and finite predictions. It does not measure translation accuracy.
+
+## Reproduce the comparison
+
+Run from the project root with a C11 compiler and the pinned scientific Python
+environment. There are no changes to CodeWeaver's runtime dependencies.
+
+```sh
+export PYTHONPATH=src:.
+uv run --no-project --python python3.13 --with scipy==1.17.1 --with numpy==2.4.2 python -m research.specialists > /tmp/specialists-repeat.json
+cmp /tmp/specialists-repeat.json research/results/specialists.json
+python3.13 -m unittest tests.unit.test_specialists
+```
+
+The result records the input indices of one modeled-optimal suite and the
+two scores in modeled, operator order for each method. FSCS-ART indices are
+regenerated from the seed. Pinned versions on this host reproduced the
+file byte for byte. Other builds can break solver ties differently.
+
+The objective cross-check discards duplicate masks and masks contained in
+another modeled mask. Replacing a subset with its superset never decreases
+the union. If the superset was already selected, any unused row can fill
+the vacated slot. Enumerating combinations of up to four remaining maximal
+masks therefore suffices to check the optimal count.
