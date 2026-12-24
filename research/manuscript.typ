@@ -186,6 +186,9 @@ The shared schedule won selection on 19 routes. Of the 20 ratios, 11 were below 
 The median selected-to-baseline ratio across directions was 0.9963. The four improvements on Python targets ranged from 7.85% to 33.88%. With only one workload, these timings provide little evidence about how often a new user would benefit.
 
 A separate control translated $(x times x + 1) - x times x$ from Python to TypeScript. The generated input 94,906,267 exposed a result of zero instead of one. The tuner rejected both number-based schedules before timing. An exact integer implementation passed four further inputs.
+
+== 9.1 Same-host repeat
+In a post hoc rerun from a fresh directory, three routes changed their choice to the baseline. The shared schedule won 16 routes. The median time ratio was 0.9841. All 20 classifications using the 5% band remained unchanged. The same four Python destinations improved by more than 5%. The detector counts, arithmetic detections, kernel results and 528 replay decisions reproduced. This repeat checks stability on one host.
 #pagebreak()
 = 10. Interpretation and threats to validity
 == 10.1 What the experiment isolates
