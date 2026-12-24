@@ -47,3 +47,19 @@ held-out true and false positives and missed failures. Report negative results.
 This exploratory check uses the numeric predictor API directly. The CLI
 binary64 generator requires a float result, so it cannot generate probes
 for the rounding fixture returning an integer.
+
+## Revision after weak initial transfer
+
+Supplement threshold trees with a bounded search over empirical residues
+and signed widths of individual and combined arguments. Retain only pure
+training separators supported by validation. Repeat the diagnostic on the
+same splits as a regression check. For fresh inputs, train once on all 64
+historical rows per function and execute the original pre-fix translations
+on the 64 new inputs below, keeping generation separate from scoring.
+
+- Addition uses the Cartesian square of -2147483647, -2000000000, -512,
+  -13, 9, 400, 1500000000 and 2147483646.
+- Rounding uses quarter steps from 8 inclusive to 24 exclusive.
+
+The new inputs use the same historical defects, so a successful result
+does not establish generalization to independent defects.

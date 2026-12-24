@@ -110,3 +110,8 @@ On 1,000 additional expressions, the four-call adaptive suite hit 11,735
 modeled faults versus 11,725 and 4,855 unmodeled operator changes versus
 4,698. It used 4,000 calls vs 3,646. The expected uniform completion
 baseline hit 4,807.70 operators. These share the original generator.
+
+Initial learning diagnostic on historical observations was weak. Across 12
+splits per route, overflow had 1 true hit, 7 false positives and 56 misses,
+and rounding had 53 misses with no hints. Keep this initial run separate
+from all improvements and report the adaptations as exploratory.
