@@ -63,3 +63,9 @@ no credit, even if the final call reveals a discrepancy. The limit does not
 kill an in-flight call. Cleanup after a hit or stop is excluded. The driver
 aborts on setup errors, an unresponsive child, missing pre-fix differences or
 any post-fix disagreement. Interpret median times conditional on detection.
+
+Use `python3.13 -m research.comparison.check /tmp/codeweaver-comparison.json`
+to audit the record without invoking testing tools. The checker predicts
+the pre-fix differences from the four historical behaviors, checks the
+route and seed schedule and recomputes the deadline decisions and totals.
+It cannot authenticate elapsed times or establish that the trials occurred.
