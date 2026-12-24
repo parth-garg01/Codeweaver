@@ -79,3 +79,8 @@ The requested extension starts at f6e564e. See research/FOLLOWUP.md. The
 original paper data stay frozen. The new work covers adaptive selection,
 learned fault predicates, finer incremental reuse, historical comparison and
 coverage analysis. Keep commits local and the follow-up results separate.
+
+fcab701 and CLI integration enable typed incremental checks and emit per-side
+reused/executed row indices. Focused integration run passed 13 tests, and
+the agent's six cache tests include signed-zero and alias replay.
+8fe7bc1 froze the separate historical comparison before measurement.

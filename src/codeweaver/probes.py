@@ -275,6 +275,41 @@ def sample(
     return {"values": answers, "medianNs": median(times), "peakBytes": max(peaks), "timesNs": times}
 
 
+def _cached_pair(
+    cache: Path,
+    src: Path,
+    dst: Path,
+    data: dict,
+    function: str,
+    cases: list,
+    policy: ExecutionPolicy,
+    spec: dict | None = None,
+) -> tuple[list, list, dict]:
+    from codeweaver.incremental import observe
+
+    reuse: dict = {}
+    rows: dict = {}
+
+    def run(side: str, folder: Path, files: str) -> list:
+        values, reuse[side] = observe(
+            cache,
+            folder,
+            data[files],
+            data[side],
+            function,
+            cases,
+            policy,
+            generated=side == "target",
+            spec=spec,
+            details=rows.setdefault(side, {}),
+        )
+        return values
+
+    expected = run("source", src, "inputs")
+    actual = run("target", dst, "outputs")
+    return expected, actual, {"incremental": reuse, "incrementalRows": rows}
+
+
 def verify(
     root: Path,
     output: Path,
@@ -315,9 +350,9 @@ def verify(
         and cases is None
         and policy.allow_tests
     ):
-        if incremental or repair_to:
-            raise CodeWeaverError("typed observation does not support integer repair or caching")
-        return _typed(root, output, data, policy, function, cases, generate_cases)
+        if repair_to:
+            raise CodeWeaverError("typed observation does not support integer repair")
+        return _typed(root, output, data, policy, function, cases, generate_cases, incremental)
     if data.get("numericDomain") == "binary64" and (function or cases or generate_cases):
         raise CodeWeaverError("use --observe with decimal inputs for binary64 functions")
     selection = None
@@ -363,27 +398,8 @@ def verify(
             output, data["outputs"], data["target"], function, cases, policy, generated=True
         )["values"]
     else:
-        from codeweaver.incremental import observe
-
-        expected, reuse["source"] = observe(
-            incremental,
-            root,
-            data["inputs"],
-            data["source"],
-            function,
-            cases,
-            policy,
-            generated=False,
-        )
-        actual, reuse["target"] = observe(
-            incremental,
-            output,
-            data["outputs"],
-            data["target"],
-            function,
-            cases,
-            policy,
-            generated=True,
+        expected, actual, reuse = _cached_pair(
+            incremental, root, output, data, function, cases, policy
         )
     witness = {
         "function": function,
@@ -410,7 +426,7 @@ def verify(
         "behavior": "matched" if expected == actual else "different",
         "cases": len(cases),
         **({"selection": selection} if selection else {}),
-        **({"incremental": reuse} if reuse else {}),
+        **reuse,
         "counterexamples": [
             {"inputs": row, "source": a, "target": b}
             for row, a, b in zip(cases, expected, actual, strict=True)
@@ -434,6 +450,7 @@ def _typed(
     function: str | None,
     cases: list | None,
     generate_cases: bool,
+    incremental: Path | None,
 ) -> dict:
     from codeweaver import alias_probes, observations
 
@@ -479,10 +496,18 @@ def _typed(
             }
         if not policy.allow_typecheck:
             raise CodeWeaverError("typed execution requires type checking")
-        expected = observations.execute(
-            src, data["inputs"], lang, function, spec, cases, original=True
-        )
-        actual = observations.execute(dst, data["outputs"], data["target"], function, spec, cases)
+        reuse: dict = {}
+        if incremental:
+            expected, actual, reuse = _cached_pair(
+                incremental, src, dst, data, function, cases, policy, spec
+            )
+        else:
+            expected = observations.execute(
+                src, data["inputs"], lang, function, spec, cases, original=True
+            )
+            actual = observations.execute(
+                dst, data["outputs"], data["target"], function, spec, cases
+            )
     witness = {
         "contract": spec,
         "function": function,
@@ -517,6 +542,7 @@ def _typed(
         "contract": spec,
         "cases": len(cases),
         "mismatches": mismatches,
+        **reuse,
         **({"selection": selection} if selection else {}),
         **(
             {"sharingFailures": alias_probes.diagnose(selection, expected, actual, fields)}

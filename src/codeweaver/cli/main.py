@@ -132,7 +132,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--incremental",
         type=Path,
         metavar="DIR",
-        help="reuse deterministic integer returns in a trusted cache outside both projects",
+        help="reuse deterministic observations in a trusted cache outside both projects",
     )
     verify.add_argument(
         "--repair-to", type=Path, help="on mismatch, validate a repair in a new directory"

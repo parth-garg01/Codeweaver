@@ -127,3 +127,72 @@ class IncrementalTests(unittest.TestCase):
                         generated=False,
                     )
                 self.assertFalse(self.cache.exists())
+
+
+@unittest.skipUnless(shutil.which("cc"), "needs C compiler")
+class TypedIncrementalTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root, self.out, self.cache = (Path(tmp.name) / d for d in ("src", "out", "cache"))
+        self.root.mkdir()
+        self.trusted = ExecutionPolicy(allow_tests=True)
+
+    def translate(self, code):
+        (self.root / "lib.py").write_text(code)
+        run_migration(
+            self.root,
+            self.out,
+            MigrationOptions(target="c", run_validation=False),
+            source_language="python",
+        )
+
+    def verify(self, cases):
+        return probes.verify(
+            self.root,
+            self.out,
+            self.trusted,
+            "score",
+            cases,
+            observe_types=True,
+            incremental=self.cache,
+        )
+
+    def test_signed_zero_reordering_replay_and_corruption(self):
+        from codeweaver import certificate, observations
+
+        self.translate("def score(x: float) -> float:\n    return -x\n")
+        self.verify([[0.0]])
+        with patch.object(observations, "execute", wraps=observations.execute) as run:
+            partial = self.verify([[-0.0], [0.0]])
+            for side in ("source", "target"):
+                self.assertEqual(partial["incrementalRows"][side]["reused"], [1])
+                self.assertEqual(partial["incrementalRows"][side]["executed"], [0])
+            self.assertEqual([str(c.args[5]) for c in run.call_args_list], ["[[-0.0]]"] * 2)
+            run.reset_mock()
+            saved = probes.verify(self.root, self.out, self.trusted, incremental=self.cache)
+            self.assertEqual(saved["behavior"], "matched")
+            run.assert_not_called()
+        witness = json.loads((self.out / MANIFEST).read_bytes())["witness"]
+        self.assertEqual(witness["sourceValues"], [["F0000000000000000"], ["F8000000000000000"]])
+        self.assertEqual(certificate.check(self.root, self.out, allow_tests=True)["cases"], 2)
+        for entry in self.cache.glob("*.json"):
+            entry.write_text("{")
+        retry = self.verify([[0.0]])
+        self.assertTrue(all(v["hits"] == 0 for v in retry["incremental"].values()))
+
+    def test_list_aliases_are_distinct_from_equal_values(self):
+        self.translate(
+            "def score(xs: list[int], ys: list[int]) -> bool:\n"
+            "    xs.append(7)\n    return len(ys) == 2\n"
+        )
+        independent, alias = [[1], [1]], [[1], {"ref": 0}]
+        self.verify([independent])
+        result = self.verify([independent, alias])
+        self.assertEqual(result["behavior"], "matched")
+        for side in ("source", "target"):
+            self.assertEqual(result["incrementalRows"][side]["executed"], [1])
+        witness = json.loads((self.out / MANIFEST).read_bytes())["witness"]
+        self.assertEqual(witness["targetValues"], [["B0", "L1,7", "L1"], ["B1", "L1,7", "L1,7"]])
+        with self.assertRaises(ValueError):
+            self.verify([[[1], {"ref": 1}]])
