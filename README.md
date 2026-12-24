@@ -96,8 +96,11 @@ certificates with a standalone checker, or try an integer repair
 in a new tree with `--repair-to`. Use `verify --observe` to compare
 floating-point results in all 20 directions or to check typed Python
 returns and list mutations. See the [measured coverage and limitations](benchmarks/semantic-results.md).
-For deterministic integer libraries,
-`--incremental DIR` reuses unchanged observations. The guide also covers
+Use `verify --generate --adaptive 4` to explore up to four additional
+arithmetic inputs while retaining greedy coverage. An optional
+[`--fault-model FILE`](docs/fault-models.md) learns numeric failure conditions
+from previous runs. For deterministic integer and typed libraries,
+`--incremental DIR` reports and reuses unchanged observations. The guide also covers
 `sync --watch`, host tuning and declarative dialects.
 
 Or open the local UI:

@@ -10,12 +10,23 @@ been made as part of this study.
 
 ## Resume here
 
-Read this file, `research/PLAN.md`, then run `git status -sb` and
+Read this file, `research/FOLLOWUP.md` and `research/PLAN.md`, then run `git status -sb` and
 `git log -12 --oneline`. Read the latest version before editing a file and
 preserve other chats' changes. Check active work before starting overlapping
 benchmarks, especially timing runs. Update this file at each milestone and
 before handing off. Record what ran, limitations, artifacts and the next action.
 Commit related files together, with no AI trailers.
+
+The five requested follow-up items are implemented locally. Start with
+`research/followup.pdf`, `research/README.md`, `research/COVERAGE.md` and the
+follow-up results below. The 10-page manuscript predates these experiments.
+The final full run passed 1,393 tests with all toolchains. Ruff lint and
+formatting, mypy on 126 source files, the original results audit, original
+quick replication, the comparison audit and the six deterministic follow-up
+replications passed. The two supplement pages were rendered and inspected.
+The separate timing contest ran once. No experiment or subagent is pending.
+
+## Original study
 
 The four experiments, FPBench cross-check, early-stop analysis and manuscript
 are complete. 4e2ceaa includes the same-host repeat, updated ten-page manuscript
@@ -32,12 +43,11 @@ changed three schedule choices but retained all 20 performance classifications.
 Four routes improved by more than 5%, all targeting Python. Keep the initial
 and repeat data separate in `research/results/` and `research/results/repeat/`.
 Ruff checks, formatting, mypy, the offline audit and PDF render checks passed.
-No experiment or subagent is still pending.
 
-The strongest next study would freeze a new corpus of natural translation bugs
-before selection, add an independently maintained baseline, and measure detection
-at equal elapsed time on a second host. Work separately from the paper's recorded
-study. Preserve the 52/72 result on the risk challenge and the negative findings
+The strongest next study would freeze defects from an independent project,
+evaluate the learned predicates on unseen defect families, and repeat the
+timed comparison on a second host. The current four fixes are internal.
+Work separately from the paper's recorded study. Preserve the 52/72 result on the risk challenge and the negative findings
 on operator substitutions and timing. Authors still need to confirm identities,
 contributions, disclosures, funding, competing interests and release permission.
 
@@ -49,6 +59,9 @@ JDK 21 on Apple M5. Put `tsc` on PATH. The TypeScript installation was temporary
 For a fresh installation use `npm install --prefix "$(pwd)/.codeweaver/tools" typescript@5.9.3`
 and `export PATH="$PWD/.codeweaver/tools/node_modules/.bin:$PATH"`.
 
+- `bash research/reproduce_followup.sh` compares the six follow-up records and
+  audits the timing record. See `research/comparison/README.md` for a fresh
+  equal-time contest with Hypothesis and fast-check on an idle machine.
 - `bash research/reproduce.sh --quick` or `--full` runs a fresh study outside the checkout.
 - `python3.13 -m research.check_results` audits saved evidence offline.
 - `python3.13 -m research.sensitivity` rebuilds the C scorer and estimates
@@ -73,7 +86,7 @@ and `export PATH="$PWD/.codeweaver/tools/node_modules/.bin:$PATH"`.
 - No whole-project accuracy, proof of equivalence, world-first novelty, patent
   eligibility or journal acceptance has been established.
 
-## Follow-up in progress
+## Follow-up results
 
 The requested extension starts at f6e564e. See research/FOLLOWUP.md. The
 original paper data stay frozen. The new work covers adaptive selection,
@@ -104,7 +117,7 @@ shuffled and fast-check. See research/comparison/README.md.
 The new route panel passed all 40 domain/direction cases. In the original
 1,000 expressions adaptive selection exposed 11,821 modeled changes and
 4,849 operator changes, preserving all original modeled hits. The new
-holdout plan is appended to research/FOLLOWUP.md. Full suite in progress.
+holdout plan is appended to research/FOLLOWUP.md.
 
 On 1,000 additional expressions, the four-call adaptive suite hit 11,735
 modeled faults versus 11,725 and 4,855 unmodeled operator changes versus

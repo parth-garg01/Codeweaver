@@ -62,7 +62,7 @@ from codeweaver.fault_models import learn, predictor
 with TemporaryDirectory() as tmp:
     route = Path(tmp) / "examples.json", "java", "python", "integer"
     rows = [[x] for x in range(-10, 10)]
-    report = learn(*route, rows, [x >= 0 for x, in rows])
+    report = learn(*route, rows, [x >= 0 for (x,) in rows])
     predict = predictor(*route, 1)
     assert predict([12]) == {"arg[0] >= 0"}
     assert not predict([-11])

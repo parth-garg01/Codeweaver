@@ -6,6 +6,30 @@ The paper asks whether selecting inputs by their effect on a return value
 improves fault detection under a four-call cap. The measurements are local and
 the draft is private. No manuscript or repository release has been submitted.
 
+## Adaptive verification follow-up
+
+The [two-page supplement](followup.pdf) and [study design](FOLLOWUP.md)
+describe a separate extension to the original paper. The [coverage proof](COVERAGE.md)
+covers the completed batch with a fixed model, pool and equal costs.
+The [CLI guide](../docs/semantic-migration.md#adaptive-arithmetic-probes)
+and [learning guide](../docs/fault-models.md) describe use on trusted libraries.
+
+From the repository root with the five toolchains on PATH and full Git history,
+run `bash research/reproduce_followup.sh`. It audits the stored timing record,
+loads the initial learner from 29d29fd, executes historical translations and
+rebuilds all six deterministic records in a fresh directory. It runs trusted
+code without a sandbox. To measure elapsed times again, separately follow the
+[comparison protocol](comparison/README.md) on an idle machine. The generator
+dependencies are needed only for that timed experiment.
+
+| Evidence | Scope |
+| --- | --- |
+| [Original corpus](results/adaptive.json) and [disjoint holdout](results/adaptive-holdout.json) | Rows are in generator order. The holdout skips the first 1,000 expressions. The unmodeled operator comparison includes uniform completion of early stops. Learned rules were disabled in both panels. |
+| [Language matrix](results/adaptive-routes.jsonl) | Forty cases covering adaptive selection and incremental replay. Each entry gives the source and target hit counts for first execution, unchanged replay and incompatible target in that order. |
+| [Historical trials](results/comparison.json) | Four underlying fixes and ten cases on one host. The 120 trials per arm reuse the same inputs across seeds. Each call count represents a source and target pair. |
+| [Initial learner](results/fault-transfer-initial.json) and [revised learner](results/fault-transfer-revised.json) | Repeated splits of the same historical observations. Revisions followed inspection of the initial weaknesses. |
+| [New input rows](results/fault-fresh.json) | Both learners' diagnostic panels use the predictor API. The revised learner predicted the failures on 64 fresh inputs per route for two known defects. The CLI arithmetic generator cannot generate the mixed float-to-integer rounding fixture. |
+
 ## Start with the saved evidence
 
 Run the following from the repository root. The first command checks saved
@@ -111,7 +135,7 @@ original run. Reconcile them explicitly before changing the data.
 uv run --no-project --with typst==0.15.2 python - <<'PY'
 from pathlib import Path
 import typst
-for name in ("manuscript", "graphical-abstract"):
+for name in ("manuscript", "graphical-abstract", "followup"):
     src = Path("research", name + ".typ")
     src.with_suffix(".pdf").write_bytes(typst.compile(str(src)))
 PY
@@ -133,6 +157,6 @@ funding, competing interests, data availability and release decision.
 Add confirmed authors to the graphical abstract and check all claims and
 references. Resolve patent and prior-disclosure questions before public release.
 
-The most important external validity gaps are real translation defects,
-independent labeling and tools, and performance across additional hosts and
-workloads. Preserve this panel as a completed study when designing the next one.
+Remaining external validity gaps include defects from independent projects,
+independent labeling and performance across additional hosts and workloads.
+Preserve this panel as a completed study when designing the next one.
