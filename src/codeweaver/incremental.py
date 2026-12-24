@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
+import operator
 import os
 import platform
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from codeweaver.errors import CodeWeaverError
 from codeweaver.evidence import digest
@@ -26,6 +28,97 @@ _TOOLS = {
 
 def _fingerprint(value: object) -> str:
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+
+
+_COMPARE = {
+    ast.Lt: operator.lt,
+    ast.LtE: operator.le,
+    ast.Eq: operator.eq,
+    ast.NotEq: operator.ne,
+    ast.GtE: operator.ge,
+    ast.Gt: operator.gt,
+}
+
+
+def _plain_function(fn: ast.FunctionDef) -> bool:
+    """Exclude executable code at definition time, even on unrelated functions."""
+    args = fn.args
+    annotations = [fn.returns, *(a.annotation for a in args.args)]
+    return (
+        not fn.decorator_list
+        and not getattr(fn, "type_params", ())
+        and not (args.posonlyargs or args.kwonlyargs or args.vararg or args.kwarg or args.defaults)
+        and all(
+            a is None or (isinstance(a, ast.Name) and a.id in {"int", "float"}) for a in annotations
+        )
+    )
+
+
+def _return_hash(body: list[ast.stmt], parameters: list[str]) -> str | None:
+    if len(body) != 1 or not isinstance(body[0], ast.Return) or body[0].value is None:
+        return None
+    expr = body[0].value
+    for node in ast.walk(expr):
+        if isinstance(node, ast.Name) and node.id in parameters:
+            continue
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+            continue
+        if not isinstance(
+            node,
+            ast.Load | ast.BinOp | ast.UnaryOp | ast.Add | ast.Sub | ast.Mult | ast.USub | ast.UAdd,
+        ):
+            return None
+    return _fingerprint(ast.dump(expr))
+
+
+def _python_paths(source: bytes, function: str, cases: list) -> list[str] | None:
+    """Hash only the observable branch for a closed arithmetic function.
+
+    Revalidate the entire module on each lookup. Reject both branches if
+    either can bind names, invoke a helper or depend on anything but arguments.
+    """
+    try:
+        tree = ast.parse(source)
+        # Parsing alone accepts some invalid modules, e.g. duplicate arguments.
+        compile(tree, "<library>", "exec", dont_inherit=True)
+    except (SyntaxError, ValueError, RecursionError):
+        return None
+    functions = {}
+    for fn in tree.body:
+        if not isinstance(fn, ast.FunctionDef) or fn.name in functions or not _plain_function(fn):
+            return None
+        functions[fn.name] = fn
+    if function not in functions:
+        return None
+    selected = functions[function]
+    params = [arg.arg for arg in selected.args.args]
+    if len(params) != len(cases[0]) or any(type(v) not in (int, float) for v in cases[0]):
+        return None
+    signature = [ast.dump(selected.args), ast.dump(selected.returns) if selected.returns else None]
+    first, *rest = selected.body
+    if not isinstance(first, ast.If):
+        direct = _return_hash(selected.body, params)
+        return [_fingerprint([signature, direct])] * len(cases) if direct else None
+    test = first.test
+    if (
+        (rest and first.orelse)
+        or not isinstance(test, ast.Compare)
+        or len(test.ops) != 1
+        or type(test.ops[0]) not in _COMPARE
+        or not isinstance(test.left, ast.Name)
+        or test.left.id not in params
+        or not isinstance(test.comparators[0], ast.Constant)
+        or type(test.comparators[0].value) not in (int, float)
+    ):
+        return None
+    yes, no = _return_hash(first.body, params), _return_hash(first.orelse or rest, params)
+    if not yes or not no:
+        return None
+    index = params.index(test.left.id)
+    limit = cast(int | float, test.comparators[0].value)
+    compare = _COMPARE[type(test.ops[0])]
+    branches = [_fingerprint([signature, ast.dump(test), expr]) for expr in (no, yes)]
+    return [branches[compare(row[index], limit)] for row in cases]
 
 
 def _runtime(language: str) -> list:
@@ -111,9 +204,13 @@ def observe(
     else:
         observations.validate(spec, cases)
         width = 1 + spec["arguments"].count(observations.LIST)
+    paths = None
     for name, expected in files.items():
-        if digest(safe_file(folder, name)) != expected:
+        source = safe_file(folder, name).read_bytes()
+        if hashlib.sha256(source).hexdigest() != expected:
             raise CodeWeaverError(f"input changed: {name}")
+        if language == "python" and len(files) == 1 and name.endswith(".py"):
+            paths = _python_paths(source, function, cases)
     identity = _fingerprint(
         [
             "observations-v2",
@@ -123,12 +220,14 @@ def observe(
             _runtime(language),
             language,
             generated,
-            files,
+            files if paths is None else ["python-path", *files],
             function,
         ]
     )
     # Fingerprinting the JSON row preserves -0.0 and list alias references.
-    keys = [_fingerprint([identity, row]) for row in cases]
+    keys = [
+        _fingerprint([identity, row, paths[i] if paths else None]) for i, row in enumerate(cases)
+    ]
     values: dict[str, Any] = {}
     missing, reused = [], []
     for index, key in enumerate(keys):
@@ -160,7 +259,7 @@ def observe(
             entry = {"value": value, "checksum": _fingerprint([key, value])}
             atomic_write(path, json.dumps(entry).encode())
     if details is not None:
-        details.update(scope="files", reused=reused, executed=missing)
+        details.update(scope="python-path" if paths else "files", reused=reused, executed=missing)
     return [values[key] for key in keys], {
         "hits": len(reused),
         "executed": len(missing),

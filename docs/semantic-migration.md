@@ -207,12 +207,35 @@ functions. Repeat this command to see per-side hits and executions.
 codeweaver verify arithmetic --out corrected --allow-tests --incremental observations
 ```
 
-Reuse is per argument row. Keys include all listed files on that side,
-function, source or target role, language, driver fingerprint, platform,
-tool versions and selected environment settings. One changed side can
-reuse observations from the other. Unlisted dependencies, external state
-and nondeterminism invalidate the assumption behind reuse. Omit
-`--incremental` for a fresh execution. Delete a cache you no longer trust.
+The same option works with `--observe`. Reuse is per argument row and per
+side. The JSON report lists zero-based `reused` and `executed` indices under
+`incrementalRows.source` and `incrementalRows.target`. Keys include the
+function, role, language, observation contract, driver fingerprints,
+platform, tool versions and selected environment settings. Typed keys
+distinguish signed zeros and shared list references from independent copies.
+Typed entries include the recorded post-call list contents.
+
+After a change, regenerate the translation and use the same cache. All
+manifest fingerprints must still match the files under verification. A
+successful comparison binds a new certificate to the current files. The
+standalone checker always ignores the cache.
+
+* `files` scope includes all listed file hashes on that side. A change
+  anywhere on that side invalidates its old rows.
+* `python-path` scope applies only to a single Python library of plain
+  functions. The selected function must return arithmetic over its numeric
+  parameters and literals using signs, addition, subtraction or multiplication.
+  It may first compare one parameter to a numeric constant and return one
+  of two such expressions. The verifier checks both branches and compiles
+  the module before lookup. The key includes the signature, comparison and
+  return expression selected by that row. Editing only the other branch or an
+  unrelated function can preserve the row. Calls to helpers, global lookups,
+  decorators, defaults and unsupported syntax force the whole-file policy.
+
+Cache entries are unsigned and contain observed values. Keep them private.
+Unlisted dependencies, external state, effects between calls and nondeterminism
+invalidate the assumption behind reuse. Omit `--incremental` for a fresh
+execution. Delete a cache you no longer trust.
 
 ## Choosing an implementation
 
