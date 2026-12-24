@@ -39,7 +39,7 @@ class ArchitectureTests(unittest.TestCase):
                 arch, "parse", side_effect=lambda raw, name, isa, n: 1 if isa == "arm64" else 2
             ),
         ):
-            records = [arch.measure(Path("."), plan, rng) for plan in plans]
+            records = [arch.measure(Path(), plan, rng) for plan in plans]
         report = {
             "metadata": {
                 "seed": arch.SEED,
