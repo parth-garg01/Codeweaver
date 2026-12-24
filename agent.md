@@ -121,3 +121,8 @@ periodic remainders before thresholds. On the same diagnostic splits it
 recovered 57/57 overflow failures per route and 35/53 rounding failures.
 These are regression results after seeing the initial failures. Thirteen
 learner and integration tests passed. First full suite passed 1,391 tests.
+
+a0786a7 was exercised against rebuilt historical translations on 64 fresh
+inputs per route. Hints predicted 16 overflow differences in each of four
+directions and 8 rounding differences on Python to TypeScript, with no
+extra predictions. Two underlying bugs only. Use research.fault_fresh.

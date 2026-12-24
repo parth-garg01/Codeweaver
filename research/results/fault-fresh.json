@@ -1,0 +1,241 @@
+[
+  {
+    "function": "score",
+    "target": "python",
+    "rules": [
+      {
+        "predicate": "arg[0] + arg[1] outside signed 32-bit range",
+        "trainingHits": 8,
+        "validationHits": 4
+      }
+    ],
+    "predicted": [
+      0,
+      1,
+      2,
+      3,
+      8,
+      9,
+      16,
+      24,
+      39,
+      47,
+      54,
+      55,
+      60,
+      61,
+      62,
+      63
+    ],
+    "failed": [
+      0,
+      1,
+      2,
+      3,
+      8,
+      9,
+      16,
+      24,
+      39,
+      47,
+      54,
+      55,
+      60,
+      61,
+      62,
+      63
+    ],
+    "truePositives": 16,
+    "falsePositives": 0,
+    "misses": 0,
+    "fixedMatches": 64
+  },
+  {
+    "function": "score",
+    "target": "c",
+    "rules": [
+      {
+        "predicate": "arg[0] + arg[1] outside signed 32-bit range",
+        "trainingHits": 8,
+        "validationHits": 4
+      }
+    ],
+    "predicted": [
+      0,
+      1,
+      2,
+      3,
+      8,
+      9,
+      16,
+      24,
+      39,
+      47,
+      54,
+      55,
+      60,
+      61,
+      62,
+      63
+    ],
+    "failed": [
+      0,
+      1,
+      2,
+      3,
+      8,
+      9,
+      16,
+      24,
+      39,
+      47,
+      54,
+      55,
+      60,
+      61,
+      62,
+      63
+    ],
+    "truePositives": 16,
+    "falsePositives": 0,
+    "misses": 0,
+    "fixedMatches": 64
+  },
+  {
+    "function": "score",
+    "target": "cpp",
+    "rules": [
+      {
+        "predicate": "arg[0] + arg[1] outside signed 32-bit range",
+        "trainingHits": 8,
+        "validationHits": 4
+      }
+    ],
+    "predicted": [
+      0,
+      1,
+      2,
+      3,
+      8,
+      9,
+      16,
+      24,
+      39,
+      47,
+      54,
+      55,
+      60,
+      61,
+      62,
+      63
+    ],
+    "failed": [
+      0,
+      1,
+      2,
+      3,
+      8,
+      9,
+      16,
+      24,
+      39,
+      47,
+      54,
+      55,
+      60,
+      61,
+      62,
+      63
+    ],
+    "truePositives": 16,
+    "falsePositives": 0,
+    "misses": 0,
+    "fixedMatches": 64
+  },
+  {
+    "function": "score",
+    "target": "typescript",
+    "rules": [
+      {
+        "predicate": "arg[0] + arg[1] outside signed 32-bit range",
+        "trainingHits": 8,
+        "validationHits": 4
+      }
+    ],
+    "predicted": [
+      0,
+      1,
+      2,
+      3,
+      8,
+      9,
+      16,
+      24,
+      39,
+      47,
+      54,
+      55,
+      60,
+      61,
+      62,
+      63
+    ],
+    "failed": [
+      0,
+      1,
+      2,
+      3,
+      8,
+      9,
+      16,
+      24,
+      39,
+      47,
+      54,
+      55,
+      60,
+      61,
+      62,
+      63
+    ],
+    "truePositives": 16,
+    "falsePositives": 0,
+    "misses": 0,
+    "fixedMatches": 64
+  },
+  {
+    "function": "rounded",
+    "target": "typescript",
+    "rules": [
+      {
+        "predicate": "arg[0] % 2 == 0.5",
+        "trainingHits": 6,
+        "validationHits": 2
+      }
+    ],
+    "predicted": [
+      2,
+      10,
+      18,
+      26,
+      34,
+      42,
+      50,
+      58
+    ],
+    "failed": [
+      2,
+      10,
+      18,
+      26,
+      34,
+      42,
+      50,
+      58
+    ],
+    "truePositives": 8,
+    "falsePositives": 0,
+    "misses": 0,
+    "fixedMatches": 64
+  }
+]
