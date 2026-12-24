@@ -36,3 +36,14 @@ greedy, greedy completed uniformly, fixed edges and bit diversity.
 Compare paired differences over expressions using bootstrap intervals.
 This checks transfer within the same generator only. Keep learned rules
 disabled for both generated panels so neither can see failure outcomes.
+
+## Learning diagnostic on historical labels
+
+Separately from the timed contest, use its recorded Java addition overflow
+and Python rounding discrepancy maps to test model transfer to unseen rows.
+For each paired seed, train on the first half of the shuffled rows and score
+all rules on the remaining half with no feedback. Count trials issuing rules,
+held-out true and false positives and missed failures. Report negative results.
+This exploratory check uses the numeric predictor API directly. The CLI
+binary64 generator requires a float result, so it cannot generate probes
+for the rounding fixture returning an integer.

@@ -13,14 +13,18 @@ from codeweaver.float_probes import select
 
 def panel(folder):
     saved = (HERE / "results/programs.jsonl").read_text().splitlines()
-    programs = list(corpus())
+    return evaluate(folder, list(corpus()), map(json.loads, saved))
+
+
+def evaluate(folder, programs, baseline):
     rows = pool()
     ids = {bits(row): i for i, row in enumerate(rows)}
     root = folder / "src"
     root.mkdir()
     records = []
-    for raw, (expr, _), results in zip(saved, programs, score(programs, rows, folder), strict=True):
-        prior = json.loads(raw)
+    for prior, (expr, _), results in zip(
+        baseline, programs, score(programs, rows, folder), strict=True
+    ):
         if prior["expr"] != expr:
             raise ValueError("frozen corpus changed")
         (root / "lib.py").write_text(

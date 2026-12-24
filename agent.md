@@ -105,3 +105,8 @@ The new route panel passed all 40 domain/direction cases. In the original
 1,000 expressions adaptive selection exposed 11,821 modeled changes and
 4,849 operator changes, preserving all original modeled hits. The new
 holdout plan is appended to research/FOLLOWUP.md. Full suite in progress.
+
+On 1,000 additional expressions, the four-call adaptive suite hit 11,735
+modeled faults versus 11,725 and 4,855 unmodeled operator changes versus
+4,698. It used 4,000 calls vs 3,646. The expected uniform completion
+baseline hit 4,807.70 operators. These share the original generator.
