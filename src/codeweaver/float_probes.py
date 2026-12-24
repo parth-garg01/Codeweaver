@@ -7,6 +7,7 @@ import struct
 import sys
 from pathlib import Path
 
+from codeweaver import adaptive
 from codeweaver.pipeline import analyse_project
 
 _OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul}
@@ -62,7 +63,15 @@ def _events(expr: ast.expr, args: dict[str, float]) -> set[str]:
     return {label for label, v in changed.items() if v.hex() != expected.hex()}
 
 
-def select(root: Path, lang: str, name: str, seeds: list) -> dict:
+def select(
+    root: Path,
+    lang: str,
+    name: str,
+    seeds: list,
+    *,
+    adaptive_budget: int | None = None,
+    predict: adaptive.Predictor | None = None,
+) -> dict:
     analysis = analyse_project(root, source_language=lang)
     if len(analysis.modules) != 1 or analysis.parse_failures or analysis.diagnostics.has_errors:
         raise ValueError("expected one supported binary64 library")
@@ -112,6 +121,8 @@ def select(root: Path, lang: str, name: str, seeds: list) -> dict:
                 if key not in seen:
                     seen.add(key)
                     candidates.append((row, events(row)))
+    if adaptive_budget is not None:
+        return adaptive.select(candidates, covered, seeds, adaptive_budget, predict)
     added: list[list[float]] = []
     while candidates and len(added) < min(16, 256 - len(seeds)):
         row, hits = max(candidates, key=lambda pair: len(pair[1] - covered))

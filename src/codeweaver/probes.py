@@ -321,7 +321,12 @@ def verify(
     repair_to: Path | None = None,
     incremental: Path | None = None,
     observe_types: bool = False,
+    adaptive_budget: int | None = None,
 ) -> dict:
+    if adaptive_budget is not None and (
+        not generate_cases or type(adaptive_budget) is not int or not 1 <= adaptive_budget <= 16
+    ):
+        raise CodeWeaverError("use --generate with --adaptive and a budget from 1 to 16")
     if incremental is not None:
         if not (policy.allow_tests and policy.allow_typecheck):
             raise CodeWeaverError("incremental verification requires --allow-tests")
@@ -352,7 +357,17 @@ def verify(
     ):
         if repair_to:
             raise CodeWeaverError("typed observation does not support integer repair")
-        return _typed(root, output, data, policy, function, cases, generate_cases, incremental)
+        return _typed(
+            root,
+            output,
+            data,
+            policy,
+            function,
+            cases,
+            generate_cases,
+            incremental,
+            adaptive_budget,
+        )
     if data.get("numericDomain") == "binary64" and (function or cases or generate_cases):
         raise CodeWeaverError("use --observe with decimal inputs for binary64 functions")
     selection = None
@@ -365,7 +380,9 @@ def verify(
         if cases is not None:
             check_cases(function, cases)
         analysis = analyse_project(root, source_language=data["source"])
-        selection = generate(analysis, function, data["target"], cases or [])
+        selection = generate(
+            analysis, function, data["target"], cases or [], adaptive_budget=adaptive_budget
+        )
         cases = [*(cases or []), *selection["added"]]
         if not policy.allow_tests:
             return {
@@ -451,6 +468,7 @@ def _typed(
     cases: list | None,
     generate_cases: bool,
     incremental: Path | None,
+    adaptive_budget: int | None,
 ) -> dict:
     from codeweaver import alias_probes, observations
 
@@ -477,7 +495,11 @@ def _typed(
             if spec["returns"] == "float" and set(spec["arguments"]) == {"float"}:
                 from codeweaver import float_probes
 
-                selection = float_probes.select(src, lang, function, cases or [])
+                selection = float_probes.select(
+                    src, lang, function, cases or [], adaptive_budget=adaptive_budget
+                )
+            elif adaptive_budget is not None:
+                raise CodeWeaverError("adaptive observation requires binary64 arithmetic")
             elif lang == "python" and cases:
                 selection = alias_probes.select(
                     src / observations.library(data["inputs"], lang), function, spec, cases

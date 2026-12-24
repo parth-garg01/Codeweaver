@@ -6,6 +6,7 @@ import ast
 import operator
 from typing import TYPE_CHECKING
 
+from codeweaver import adaptive
 from codeweaver.errors import CodeWeaverError
 
 if TYPE_CHECKING:
@@ -129,7 +130,15 @@ def _observe(expr: ast.expr, env: dict[str, int], source: str, target: str) -> s
     return events
 
 
-def generate(analysis: AnalysisResult, name: str, target: str, seeds: list[list[int]]) -> dict:
+def generate(
+    analysis: AnalysisResult,
+    name: str,
+    target: str,
+    seeds: list[list[int]],
+    *,
+    adaptive_budget: int | None = None,
+    predict: adaptive.Predictor | None = None,
+) -> dict:
     from codeweaver.probes import check_cases
 
     names, expr = expression(analysis, name)
@@ -160,6 +169,13 @@ def generate(analysis: AnalysisResult, name: str, target: str, seeds: list[list[
             excluded += 1
         else:
             candidates.append((list(row_key), hits))
+    if adaptive_budget is not None:
+        if not (candidates or seeds):
+            raise CodeWeaverError("no defined probe found within the arithmetic domain")
+        return {
+            **adaptive.select(candidates, covered, seeds, adaptive_budget, predict),
+            "excludedOutOfDomain": excluded,
+        }
     added: list[list[int]] = []
     while candidates and len(added) < min(16, 256 - len(seeds)):
         row, hits = max(candidates, key=lambda pair: len(pair[1] - covered))

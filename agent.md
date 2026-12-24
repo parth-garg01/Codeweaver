@@ -84,3 +84,8 @@ fcab701 and CLI integration enable typed incremental checks and emit per-side
 reused/executed row indices. Focused integration run passed 13 tests, and
 the agent's six cache tests include signed-zero and alias replay.
 8fe7bc1 froze the separate historical comparison before measurement.
+
+Adaptive selection now retains every greedy label, a stronger constraint than
+the planned count. See research/COVERAGE.md for the proof and conditions.
+The three adaptive unit tests passed, including 1,536 matrix/budget cases.
+Use verify --generate --adaptive 4, adding --observe for binary64.

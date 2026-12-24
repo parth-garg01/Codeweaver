@@ -142,6 +142,12 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="select arithmetic probes or shared-list variants with --observe",
     )
+    verify.add_argument(
+        "--adaptive",
+        type=int,
+        metavar="N",
+        help="with --generate, explore up to N new arithmetic inputs (1–16) while retaining greedy coverage",
+    )
     verify.add_argument("--cases", type=Path, help="JSON array of argument lists")
     verify.add_argument(
         "--allow-tests", action="store_true", help="execute trusted source and target code"
@@ -446,6 +452,7 @@ def _cmd_verify(args: argparse.Namespace) -> int:
             args.function,
             cases,
             generate_cases=args.generate,
+            adaptive_budget=args.adaptive,
             repair_to=args.repair_to,
             incremental=args.incremental,
             observe_types=args.observe,
