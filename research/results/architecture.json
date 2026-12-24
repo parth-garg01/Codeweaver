@@ -1,0 +1,1339 @@
+{
+  "metadata": {
+    "revision": "d4974a333b73807ce09dff812a7a187b3919cc27",
+    "host": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "cpu": "Apple M5",
+    "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "cppCompiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "python": "3.13.18",
+    "seed": 241226,
+    "rows": 256,
+    "trials": 8,
+    "execution": {
+      "arm64": "native",
+      "x86_64": "Rosetta"
+    }
+  },
+  "measurements": [
+    {
+      "name": "recursive",
+      "source": "python",
+      "target": "c",
+      "outputs": {
+        "CMakeLists.txt": "299f80a85749ebf7ad1cd760cf3cb642a0da836a87b4cadcb6fa92f5633a4caa",
+        "src/app/mathbox.c": "5e6569e79b3c0090d4f9b60887c03f9975bd3a480a6466d954388d066c732cae",
+        "src/app/mathbox.h": "32f52f146975e38c7580974f936b697dfcc99f8cf912dfba5c2a1b395fb8abdf",
+        "src/cw_runtime/cw.h": "c7d4c44dec6d933f028658ff89c35680b5ca3ee64ed9baf15cde4b4f87637903"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        {
+          "first": "arm64",
+          "arm64": 32180125,
+          "x86_64": 35745583
+        },
+        {
+          "first": "arm64",
+          "arm64": 32186500,
+          "x86_64": 35084625
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 35661084,
+          "arm64": 31661417
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 35900458,
+          "arm64": 32273500
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 36281084,
+          "arm64": 51257167
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 38451084,
+          "arm64": 33331042
+        },
+        {
+          "first": "arm64",
+          "arm64": 35137291,
+          "x86_64": 53946875
+        },
+        {
+          "first": "arm64",
+          "arm64": 33051792,
+          "x86_64": 37945459
+        }
+      ],
+      "medianPairedRatio": 1.1193540695805173
+    },
+    {
+      "name": "recursive",
+      "source": "typescript",
+      "target": "cpp",
+      "outputs": {
+        "CMakeLists.txt": "57a2d1d0a7b951e5e19b102cf4559bb7587fc8a6ff61b33f53cfab3153776e7e",
+        "src/app/mathbox.cpp": "133f115b704c339f9ce2655eb73b9efb547d0768daa0f22f4c032d33dbe71714",
+        "src/app/mathbox.hpp": "3571523bc7a191a89ada397c994953061c0bc363ea5cd7fca7f82928e41af998",
+        "src/cw_runtime/runtime.hpp": "f06b8ba356a311582ae617d895f34806bf20d2728596b051ac3cd9126ee4d407"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        {
+          "first": "x86_64",
+          "x86_64": 36499125,
+          "arm64": 31259625
+        },
+        {
+          "first": "arm64",
+          "arm64": 31008416,
+          "x86_64": 35987334
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 35328209,
+          "arm64": 29939958
+        },
+        {
+          "first": "arm64",
+          "arm64": 30014000,
+          "x86_64": 34928833
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 35646667,
+          "arm64": 30799375
+        },
+        {
+          "first": "arm64",
+          "arm64": 31078583,
+          "x86_64": 35617167
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 35072417,
+          "arm64": 29748541
+        },
+        {
+          "first": "arm64",
+          "arm64": 29893292,
+          "x86_64": 35646792
+        }
+      ],
+      "medianPairedRatio": 1.165681862379337
+    },
+    {
+      "name": "loop",
+      "source": "typescript",
+      "target": "cpp",
+      "outputs": {
+        "CMakeLists.txt": "57a2d1d0a7b951e5e19b102cf4559bb7587fc8a6ff61b33f53cfab3153776e7e",
+        "src/app/mathbox.cpp": "868cb9ff777731360571fdad7d8d7ec73ebf3c2491228e6959b5d428d2836600",
+        "src/app/mathbox.hpp": "6b2bb680d05f4da35e6d26bffb38f81d2ba991bf3ee59c7ce6988babde145d9c",
+        "src/cw_runtime/runtime.hpp": "f06b8ba356a311582ae617d895f34806bf20d2728596b051ac3cd9126ee4d407"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        {
+          "first": "arm64",
+          "arm64": 4373500,
+          "x86_64": 5839125
+        },
+        {
+          "first": "arm64",
+          "arm64": 5308916,
+          "x86_64": 5779459
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 5705458,
+          "arm64": 4259667
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 5753000,
+          "arm64": 4857000
+        },
+        {
+          "first": "arm64",
+          "arm64": 4241333,
+          "x86_64": 5816041
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 5637959,
+          "arm64": 4604292
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 5929917,
+          "arm64": 4224875
+        },
+        {
+          "first": "arm64",
+          "arm64": 4241792,
+          "x86_64": 5628750
+        }
+      ],
+      "medianPairedRatio": 1.3310447196853408
+    },
+    {
+      "name": "polynomial",
+      "source": "python",
+      "target": "cpp",
+      "outputs": {
+        "CMakeLists.txt": "57a2d1d0a7b951e5e19b102cf4559bb7587fc8a6ff61b33f53cfab3153776e7e",
+        "src/app/mathbox.cpp": "1af51f1e7d043548e22052965f89fbc71ec1ff81f615961678ea5d7a009818ae",
+        "src/app/mathbox.hpp": "9b04debb7dcc28e70f3519579981c1f235162a292bd3ce0b399a3a6ad8730826",
+        "src/cw_runtime/runtime.hpp": "f06b8ba356a311582ae617d895f34806bf20d2728596b051ac3cd9126ee4d407"
+      },
+      "calls": 4194304,
+      "trialsNs": [
+        {
+          "first": "arm64",
+          "arm64": 4485417,
+          "x86_64": 6560167
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 6409667,
+          "arm64": 4286750
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 6420666,
+          "arm64": 4425083
+        },
+        {
+          "first": "arm64",
+          "arm64": 4114041,
+          "x86_64": 6443083
+        },
+        {
+          "first": "arm64",
+          "arm64": 4133000,
+          "x86_64": 6395666
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 6469291,
+          "arm64": 4079792
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 6456084,
+          "arm64": 4066500
+        },
+        {
+          "first": "arm64",
+          "arm64": 4432583,
+          "x86_64": 6553333
+        }
+      ],
+      "medianPairedRatio": 1.5213454819049426
+    },
+    {
+      "name": "loop",
+      "source": "java",
+      "target": "c",
+      "outputs": {
+        "CMakeLists.txt": "299f80a85749ebf7ad1cd760cf3cb642a0da836a87b4cadcb6fa92f5633a4caa",
+        "src/app/mathbox.c": "8d9f90e4868e0eff662801902c3e402e979cbdddc0f01d65008ccc563a9fc565",
+        "src/app/mathbox.h": "4abdfe788fcc23fe70033aed90d23f6d220ec59a753e584a339487f9a33b29fa",
+        "src/cw_runtime/cw.h": "c7d4c44dec6d933f028658ff89c35680b5ca3ee64ed9baf15cde4b4f87637903"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        {
+          "first": "arm64",
+          "arm64": 5730708,
+          "x86_64": 6078708
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 6134084,
+          "arm64": 5650167
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 6249625,
+          "arm64": 5696250
+        },
+        {
+          "first": "arm64",
+          "arm64": 5861041,
+          "x86_64": 5920875
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 5974917,
+          "arm64": 5829917
+        },
+        {
+          "first": "arm64",
+          "arm64": 5693417,
+          "x86_64": 6019375
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 5986333,
+          "arm64": 5978792
+        },
+        {
+          "first": "arm64",
+          "arm64": 5641459,
+          "x86_64": 6125708
+        }
+      ],
+      "medianPairedRatio": 1.0589886079033501
+    },
+    {
+      "name": "loop",
+      "source": "java",
+      "target": "cpp",
+      "outputs": {
+        "CMakeLists.txt": "57a2d1d0a7b951e5e19b102cf4559bb7587fc8a6ff61b33f53cfab3153776e7e",
+        "src/app/mathbox.cpp": "e16980afc90dd54afdff5c27eb25efacb779f0f71fc59ec934a87f36e023a8aa",
+        "src/app/mathbox.hpp": "17d909e563f6551e5a8c350cc002fd92172fb8eb34cdb66e668505f4494ce7e6",
+        "src/cw_runtime/runtime.hpp": "f06b8ba356a311582ae617d895f34806bf20d2728596b051ac3cd9126ee4d407"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        {
+          "first": "x86_64",
+          "x86_64": 6018625,
+          "arm64": 5718459
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 6109500,
+          "arm64": 5678458
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 5959583,
+          "arm64": 5671625
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 6030000,
+          "arm64": 6131333
+        },
+        {
+          "first": "arm64",
+          "arm64": 5694958,
+          "x86_64": 6096542
+        },
+        {
+          "first": "arm64",
+          "arm64": 5722625,
+          "x86_64": 6022375
+        },
+        {
+          "first": "arm64",
+          "arm64": 5813250,
+          "x86_64": 6002458
+        },
+        {
+          "first": "arm64",
+          "arm64": 5736166,
+          "x86_64": 6084333
+        }
+      ],
+      "medianPairedRatio": 1.0524352614680779
+    },
+    {
+      "name": "polynomial",
+      "source": "java",
+      "target": "cpp",
+      "outputs": {
+        "CMakeLists.txt": "57a2d1d0a7b951e5e19b102cf4559bb7587fc8a6ff61b33f53cfab3153776e7e",
+        "src/app/mathbox.cpp": "0df9591d88e12767240cfcaa8c0f2e19a195632574bed00cd90905a4734759f2",
+        "src/app/mathbox.hpp": "4e85e75e9c7bd50fd8fdcc353352e8b5671865a8a8f71b21c47d55c3ddad50e4",
+        "src/cw_runtime/runtime.hpp": "f06b8ba356a311582ae617d895f34806bf20d2728596b051ac3cd9126ee4d407"
+      },
+      "calls": 4194304,
+      "trialsNs": [
+        {
+          "first": "x86_64",
+          "x86_64": 4173500,
+          "arm64": 2971458
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 4129542,
+          "arm64": 2973833
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 4175750,
+          "arm64": 2946916
+        },
+        {
+          "first": "arm64",
+          "arm64": 3039792,
+          "x86_64": 4226583
+        },
+        {
+          "first": "arm64",
+          "arm64": 3075417,
+          "x86_64": 4140167
+        },
+        {
+          "first": "arm64",
+          "arm64": 2966958,
+          "x86_64": 4131500
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 4234792,
+          "arm64": 2988792
+        },
+        {
+          "first": "arm64",
+          "arm64": 2987084,
+          "x86_64": 4135916
+        }
+      ],
+      "medianPairedRatio": 1.3914610958025926
+    },
+    {
+      "name": "recursive",
+      "source": "cpp",
+      "target": "c",
+      "outputs": {
+        "CMakeLists.txt": "299f80a85749ebf7ad1cd760cf3cb642a0da836a87b4cadcb6fa92f5633a4caa",
+        "src/app/mathbox.c": "c05e0eab97828a278fd789f077aa7d021ff21dacfb94ef5b9621805819118fee",
+        "src/app/mathbox.h": "d35cccd2de685f40f66f9e0d184331324d322e6fc00694821b4000680c5f0191",
+        "src/cw_runtime/cw.h": "c7d4c44dec6d933f028658ff89c35680b5ca3ee64ed9baf15cde4b4f87637903"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        {
+          "first": "x86_64",
+          "x86_64": 35325000,
+          "arm64": 32385500
+        },
+        {
+          "first": "arm64",
+          "arm64": 32348459,
+          "x86_64": 35068333
+        },
+        {
+          "first": "arm64",
+          "arm64": 31717417,
+          "x86_64": 35528584
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 35879292,
+          "arm64": 32620542
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 35366334,
+          "arm64": 31605458
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 35182834,
+          "arm64": 32767209
+        },
+        {
+          "first": "arm64",
+          "arm64": 32915917,
+          "x86_64": 35430750
+        },
+        {
+          "first": "arm64",
+          "arm64": 31954250,
+          "x86_64": 35408875
+        }
+      ],
+      "medianPairedRatio": 1.0953323185974386
+    },
+    {
+      "name": "recursive",
+      "source": "java",
+      "target": "cpp",
+      "outputs": {
+        "CMakeLists.txt": "57a2d1d0a7b951e5e19b102cf4559bb7587fc8a6ff61b33f53cfab3153776e7e",
+        "src/app/mathbox.cpp": "e18c70d9d7a375cd1b1f75bb98fc41d2ec86ae6a35dad785e15a41231a74d358",
+        "src/app/mathbox.hpp": "4e85e75e9c7bd50fd8fdcc353352e8b5671865a8a8f71b21c47d55c3ddad50e4",
+        "src/cw_runtime/runtime.hpp": "f06b8ba356a311582ae617d895f34806bf20d2728596b051ac3cd9126ee4d407"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        {
+          "first": "x86_64",
+          "x86_64": 37696083,
+          "arm64": 37445791
+        },
+        {
+          "first": "arm64",
+          "arm64": 36549833,
+          "x86_64": 37225584
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 37688750,
+          "arm64": 36968500
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 37914334,
+          "arm64": 36370375
+        },
+        {
+          "first": "arm64",
+          "arm64": 37050042,
+          "x86_64": 37541208
+        },
+        {
+          "first": "arm64",
+          "arm64": 37473834,
+          "x86_64": 37451250
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 37377375,
+          "arm64": 36973834
+        },
+        {
+          "first": "arm64",
+          "arm64": 36790375,
+          "x86_64": 37213042
+        }
+      ],
+      "medianPairedRatio": 1.0123726740959196
+    },
+    {
+      "name": "polynomial",
+      "source": "typescript",
+      "target": "c",
+      "outputs": {
+        "CMakeLists.txt": "299f80a85749ebf7ad1cd760cf3cb642a0da836a87b4cadcb6fa92f5633a4caa",
+        "src/app/mathbox.c": "722bc08ad28c664c6eddd15bb978fda995e516cc503a967fd7a7a1cc8cefa23f",
+        "src/app/mathbox.h": "88652d5c408f4bb4e935445939c84c522fb0e6b6e2f29769f6f447746b4abc7c",
+        "src/cw_runtime/cw.h": "c7d4c44dec6d933f028658ff89c35680b5ca3ee64ed9baf15cde4b4f87637903"
+      },
+      "calls": 4194304,
+      "trialsNs": [
+        {
+          "first": "x86_64",
+          "x86_64": 6390333,
+          "arm64": 3915917
+        },
+        {
+          "first": "arm64",
+          "arm64": 4012208,
+          "x86_64": 6432292
+        },
+        {
+          "first": "arm64",
+          "arm64": 4024666,
+          "x86_64": 6974541
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 7500666,
+          "arm64": 4449375
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 7142750,
+          "arm64": 4362292
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 6678542,
+          "arm64": 4097792
+        },
+        {
+          "first": "arm64",
+          "arm64": 4164875,
+          "x86_64": 7195833
+        },
+        {
+          "first": "arm64",
+          "arm64": 4368584,
+          "x86_64": 6770708
+        }
+      ],
+      "medianPairedRatio": 1.6346356961503665
+    },
+    {
+      "name": "loop",
+      "source": "cpp",
+      "target": "c",
+      "outputs": {
+        "CMakeLists.txt": "299f80a85749ebf7ad1cd760cf3cb642a0da836a87b4cadcb6fa92f5633a4caa",
+        "src/app/mathbox.c": "abc2f249a464e9e79e1b4ccd3bbee8037c26c4f6478d1c019ecae595c5f06caa",
+        "src/app/mathbox.h": "33d3cc6f29f1ff566eae2690667e6340616cfc89c4f37b32fb08a1a9719dae81",
+        "src/cw_runtime/cw.h": "c7d4c44dec6d933f028658ff89c35680b5ca3ee64ed9baf15cde4b4f87637903"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        {
+          "first": "arm64",
+          "arm64": 5606917,
+          "x86_64": 5927209
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 5806083,
+          "arm64": 4456166
+        },
+        {
+          "first": "arm64",
+          "arm64": 4697917,
+          "x86_64": 5862625
+        },
+        {
+          "first": "arm64",
+          "arm64": 5005833,
+          "x86_64": 5784125
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 5907208,
+          "arm64": 4587208
+        },
+        {
+          "first": "arm64",
+          "arm64": 4592750,
+          "x86_64": 5858709
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 5921500,
+          "arm64": 4958541
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 7333917,
+          "arm64": 5234042
+        }
+      ],
+      "medianPairedRatio": 1.2617815021519818
+    },
+    {
+      "name": "polynomial",
+      "source": "python",
+      "target": "c",
+      "outputs": {
+        "CMakeLists.txt": "299f80a85749ebf7ad1cd760cf3cb642a0da836a87b4cadcb6fa92f5633a4caa",
+        "src/app/mathbox.c": "8a5e42d6a72c6165c7cd94661fcea042e881d90ec216142b7cd1c746f2b57c6b",
+        "src/app/mathbox.h": "32f52f146975e38c7580974f936b697dfcc99f8cf912dfba5c2a1b395fb8abdf",
+        "src/cw_runtime/cw.h": "c7d4c44dec6d933f028658ff89c35680b5ca3ee64ed9baf15cde4b4f87637903"
+      },
+      "calls": 4194304,
+      "trialsNs": [
+        {
+          "first": "arm64",
+          "arm64": 4081458,
+          "x86_64": 8055000
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 7056208,
+          "arm64": 4379000
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 6846167,
+          "arm64": 4570708
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 7729375,
+          "arm64": 4524625
+        },
+        {
+          "first": "arm64",
+          "arm64": 4968292,
+          "x86_64": 6620875
+        },
+        {
+          "first": "arm64",
+          "arm64": 4300458,
+          "x86_64": 7491834
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 7036083,
+          "arm64": 4848667
+        },
+        {
+          "first": "arm64",
+          "arm64": 4523375,
+          "x86_64": 7259333
+        }
+      ],
+      "medianPairedRatio": 1.6081115497382155
+    },
+    {
+      "name": "polynomial",
+      "source": "java",
+      "target": "c",
+      "outputs": {
+        "CMakeLists.txt": "299f80a85749ebf7ad1cd760cf3cb642a0da836a87b4cadcb6fa92f5633a4caa",
+        "src/app/mathbox.c": "1aee2921719387589e097bcbf11b1f5340d96324b7a953468956474e8ecec25a",
+        "src/app/mathbox.h": "f4aeaa38522f5fb43caca2aef68056c9a145988e06bcc0973c90ccb82782a2ac",
+        "src/cw_runtime/cw.h": "c7d4c44dec6d933f028658ff89c35680b5ca3ee64ed9baf15cde4b4f87637903"
+      },
+      "calls": 4194304,
+      "trialsNs": [
+        {
+          "first": "x86_64",
+          "x86_64": 4351250,
+          "arm64": 3304875
+        },
+        {
+          "first": "arm64",
+          "arm64": 3156167,
+          "x86_64": 4236791
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 4281750,
+          "arm64": 3051292
+        },
+        {
+          "first": "arm64",
+          "arm64": 4207833,
+          "x86_64": 4269458
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 4298167,
+          "arm64": 3162500
+        },
+        {
+          "first": "arm64",
+          "arm64": 3285500,
+          "x86_64": 4393625
+        },
+        {
+          "first": "arm64",
+          "arm64": 3245084,
+          "x86_64": 4251417
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 4325209,
+          "arm64": 3468834
+        }
+      ],
+      "medianPairedRatio": 1.3269465184353835
+    },
+    {
+      "name": "recursive",
+      "source": "typescript",
+      "target": "c",
+      "outputs": {
+        "CMakeLists.txt": "299f80a85749ebf7ad1cd760cf3cb642a0da836a87b4cadcb6fa92f5633a4caa",
+        "src/app/mathbox.c": "64ebb0e11aa81f61af57f944c5bce79fb1401e285afc5f048f3751daaa59d827",
+        "src/app/mathbox.h": "88652d5c408f4bb4e935445939c84c522fb0e6b6e2f29769f6f447746b4abc7c",
+        "src/cw_runtime/cw.h": "c7d4c44dec6d933f028658ff89c35680b5ca3ee64ed9baf15cde4b4f87637903"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        {
+          "first": "arm64",
+          "arm64": 33353417,
+          "x86_64": 35567500
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 35972208,
+          "arm64": 30450708
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 35921250,
+          "arm64": 30783667
+        },
+        {
+          "first": "arm64",
+          "arm64": 30082333,
+          "x86_64": 36568958
+        },
+        {
+          "first": "arm64",
+          "arm64": 31975250,
+          "x86_64": 35714542
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 36731084,
+          "arm64": 31066208
+        },
+        {
+          "first": "arm64",
+          "arm64": 30687791,
+          "x86_64": 35646750
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 35770042,
+          "arm64": 30661834
+        }
+      ],
+      "medianPairedRatio": 1.166745699351615
+    },
+    {
+      "name": "polynomial",
+      "source": "c",
+      "target": "cpp",
+      "outputs": {
+        "CMakeLists.txt": "57a2d1d0a7b951e5e19b102cf4559bb7587fc8a6ff61b33f53cfab3153776e7e",
+        "src/app/mathbox.cpp": "1f0f52873e0c63f78ad14ced789043d8e9643283573776fc9c4101bbb67c4f27",
+        "src/app/mathbox.hpp": "3e9273c4a985aa67f34e43467049f781f3cc3aadb30095e569ddbf0aceabb15a",
+        "src/cw_runtime/runtime.hpp": "f06b8ba356a311582ae617d895f34806bf20d2728596b051ac3cd9126ee4d407"
+      },
+      "calls": 4194304,
+      "trialsNs": [
+        {
+          "first": "arm64",
+          "arm64": 3974208,
+          "x86_64": 6397833
+        },
+        {
+          "first": "arm64",
+          "arm64": 4085792,
+          "x86_64": 6425000
+        },
+        {
+          "first": "arm64",
+          "arm64": 4017833,
+          "x86_64": 6490208
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 6607625,
+          "arm64": 4163417
+        },
+        {
+          "first": "arm64",
+          "arm64": 4056750,
+          "x86_64": 6437500
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 6375250,
+          "arm64": 4024167
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 6401875,
+          "arm64": 4001458
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 6383292,
+          "arm64": 4003708
+        }
+      ],
+      "medianPairedRatio": 1.5907064140267577
+    },
+    {
+      "name": "recursive",
+      "source": "python",
+      "target": "cpp",
+      "outputs": {
+        "CMakeLists.txt": "57a2d1d0a7b951e5e19b102cf4559bb7587fc8a6ff61b33f53cfab3153776e7e",
+        "src/app/mathbox.cpp": "a0bd1c105470ce69c3ad8935fb12cc90705479b2184c461174908d73654fda1d",
+        "src/app/mathbox.hpp": "9b04debb7dcc28e70f3519579981c1f235162a292bd3ce0b399a3a6ad8730826",
+        "src/cw_runtime/runtime.hpp": "f06b8ba356a311582ae617d895f34806bf20d2728596b051ac3cd9126ee4d407"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        {
+          "first": "x86_64",
+          "x86_64": 36022125,
+          "arm64": 35595417
+        },
+        {
+          "first": "arm64",
+          "arm64": 34440791,
+          "x86_64": 34847792
+        },
+        {
+          "first": "arm64",
+          "arm64": 32473208,
+          "x86_64": 35454833
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 35453375,
+          "arm64": 32156709
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 34671458,
+          "arm64": 31797250
+        },
+        {
+          "first": "arm64",
+          "arm64": 32376041,
+          "x86_64": 36987375
+        },
+        {
+          "first": "arm64",
+          "arm64": 34995792,
+          "x86_64": 37847333
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 38984625,
+          "arm64": 33448791
+        }
+      ],
+      "medianPairedRatio": 1.0911048579454008
+    },
+    {
+      "name": "loop",
+      "source": "c",
+      "target": "cpp",
+      "outputs": {
+        "CMakeLists.txt": "57a2d1d0a7b951e5e19b102cf4559bb7587fc8a6ff61b33f53cfab3153776e7e",
+        "src/app/mathbox.cpp": "ec68677f2ad4e446e34e25b2f0820273d41533e2b6514d1d93e080151cc20904",
+        "src/app/mathbox.hpp": "4c7bb0d32f6f53879a2327a719f53f5da1155f01729f8163a922002868173756",
+        "src/cw_runtime/runtime.hpp": "f06b8ba356a311582ae617d895f34806bf20d2728596b051ac3cd9126ee4d407"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        {
+          "first": "x86_64",
+          "x86_64": 6220166,
+          "arm64": 4362750
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 6241500,
+          "arm64": 4689666
+        },
+        {
+          "first": "arm64",
+          "arm64": 4686291,
+          "x86_64": 6014875
+        },
+        {
+          "first": "arm64",
+          "arm64": 4634250,
+          "x86_64": 6409416
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 6643250,
+          "arm64": 4693167
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 5938917,
+          "arm64": 4279042
+        },
+        {
+          "first": "arm64",
+          "arm64": 4551750,
+          "x86_64": 5886917
+        },
+        {
+          "first": "arm64",
+          "arm64": 4247750,
+          "x86_64": 6051167
+        }
+      ],
+      "medianPairedRatio": 1.3854808281884754
+    },
+    {
+      "name": "polynomial",
+      "source": "typescript",
+      "target": "cpp",
+      "outputs": {
+        "CMakeLists.txt": "57a2d1d0a7b951e5e19b102cf4559bb7587fc8a6ff61b33f53cfab3153776e7e",
+        "src/app/mathbox.cpp": "576fae2fc0d5cecf23d4b977aab6b17724102f5023224b553a58e4c5bd8ea795",
+        "src/app/mathbox.hpp": "3571523bc7a191a89ada397c994953061c0bc363ea5cd7fca7f82928e41af998",
+        "src/cw_runtime/runtime.hpp": "f06b8ba356a311582ae617d895f34806bf20d2728596b051ac3cd9126ee4d407"
+      },
+      "calls": 4194304,
+      "trialsNs": [
+        {
+          "first": "x86_64",
+          "x86_64": 6554625,
+          "arm64": 4211916
+        },
+        {
+          "first": "arm64",
+          "arm64": 4261458,
+          "x86_64": 6446375
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 6694958,
+          "arm64": 4445333
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 7101750,
+          "arm64": 4268750
+        },
+        {
+          "first": "arm64",
+          "arm64": 4470500,
+          "x86_64": 7094250
+        },
+        {
+          "first": "arm64",
+          "arm64": 4439334,
+          "x86_64": 7065541
+        },
+        {
+          "first": "arm64",
+          "arm64": 4473250,
+          "x86_64": 7151000
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 7192209,
+          "arm64": 4488166
+        }
+      ],
+      "medianPairedRatio": 1.5892399152819376
+    },
+    {
+      "name": "loop",
+      "source": "typescript",
+      "target": "c",
+      "outputs": {
+        "CMakeLists.txt": "299f80a85749ebf7ad1cd760cf3cb642a0da836a87b4cadcb6fa92f5633a4caa",
+        "src/app/mathbox.c": "3ee7116663dcc6ed24cb76d799750e6f96d27df73627c080bd54fe525837d06e",
+        "src/app/mathbox.h": "31b6e61d2bbdcaa64b9d66a0b00ce9c616171066a1b166d383fd0fad0b7d3791",
+        "src/cw_runtime/cw.h": "c7d4c44dec6d933f028658ff89c35680b5ca3ee64ed9baf15cde4b4f87637903"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        {
+          "first": "arm64",
+          "arm64": 5600333,
+          "x86_64": 6002667
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 5907708,
+          "arm64": 4796125
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 5764625,
+          "arm64": 4731042
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 5826083,
+          "arm64": 4517542
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 5763791,
+          "arm64": 4472125
+        },
+        {
+          "first": "arm64",
+          "arm64": 4402209,
+          "x86_64": 5822458
+        },
+        {
+          "first": "arm64",
+          "arm64": 4748000,
+          "x86_64": 5767041
+        },
+        {
+          "first": "arm64",
+          "arm64": 4539167,
+          "x86_64": 5826916
+        }
+      ],
+      "medianPairedRatio": 1.2577320510741417
+    },
+    {
+      "name": "polynomial",
+      "source": "cpp",
+      "target": "c",
+      "outputs": {
+        "CMakeLists.txt": "299f80a85749ebf7ad1cd760cf3cb642a0da836a87b4cadcb6fa92f5633a4caa",
+        "src/app/mathbox.c": "bb04cbe2a35856efe8b77ee9d1dc008b0ff28eb1a3c821721b713ae078d59984",
+        "src/app/mathbox.h": "d35cccd2de685f40f66f9e0d184331324d322e6fc00694821b4000680c5f0191",
+        "src/cw_runtime/cw.h": "c7d4c44dec6d933f028658ff89c35680b5ca3ee64ed9baf15cde4b4f87637903"
+      },
+      "calls": 4194304,
+      "trialsNs": [
+        {
+          "first": "x86_64",
+          "x86_64": 6467583,
+          "arm64": 4154959
+        },
+        {
+          "first": "arm64",
+          "arm64": 4150625,
+          "x86_64": 6446583
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 6438708,
+          "arm64": 4093667
+        },
+        {
+          "first": "arm64",
+          "arm64": 4055000,
+          "x86_64": 6625292
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 6446750,
+          "arm64": 4002375
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 6455041,
+          "arm64": 4066333
+        },
+        {
+          "first": "arm64",
+          "arm64": 4152500,
+          "x86_64": 6383542
+        },
+        {
+          "first": "arm64",
+          "arm64": 4058209,
+          "x86_64": 6554250
+        }
+      ],
+      "medianPairedRatio": 1.5801407344006788
+    },
+    {
+      "name": "recursive",
+      "source": "c",
+      "target": "cpp",
+      "outputs": {
+        "CMakeLists.txt": "57a2d1d0a7b951e5e19b102cf4559bb7587fc8a6ff61b33f53cfab3153776e7e",
+        "src/app/mathbox.cpp": "9ef524da8eacf268bf99cb1ee81fd67d214dcc21509c87271441ee6dd87947bd",
+        "src/app/mathbox.hpp": "3e9273c4a985aa67f34e43467049f781f3cc3aadb30095e569ddbf0aceabb15a",
+        "src/cw_runtime/runtime.hpp": "f06b8ba356a311582ae617d895f34806bf20d2728596b051ac3cd9126ee4d407"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        {
+          "first": "x86_64",
+          "x86_64": 35440791,
+          "arm64": 32287500
+        },
+        {
+          "first": "arm64",
+          "arm64": 31623209,
+          "x86_64": 35112708
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 34907000,
+          "arm64": 32637917
+        },
+        {
+          "first": "arm64",
+          "arm64": 31780250,
+          "x86_64": 35083167
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 34630625,
+          "arm64": 31701375
+        },
+        {
+          "first": "arm64",
+          "arm64": 31931417,
+          "x86_64": 36162084
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 35945042,
+          "arm64": 31841625
+        },
+        {
+          "first": "arm64",
+          "arm64": 32266750,
+          "x86_64": 35551750
+        }
+      ],
+      "medianPairedRatio": 1.1028687252033689
+    },
+    {
+      "name": "loop",
+      "source": "python",
+      "target": "cpp",
+      "outputs": {
+        "CMakeLists.txt": "57a2d1d0a7b951e5e19b102cf4559bb7587fc8a6ff61b33f53cfab3153776e7e",
+        "src/app/mathbox.cpp": "917b30813af69640bd1fb6307052be0fb3c61253dd82935724e48b36f69d7239",
+        "src/app/mathbox.hpp": "e4cc31fbbe019a181208f2c3f97154170bd974632aec42cfb9a99f71286caf70",
+        "src/cw_runtime/runtime.hpp": "f06b8ba356a311582ae617d895f34806bf20d2728596b051ac3cd9126ee4d407"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        {
+          "first": "x86_64",
+          "x86_64": 5682208,
+          "arm64": 4243333
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 5783208,
+          "arm64": 4247292
+        },
+        {
+          "first": "arm64",
+          "arm64": 4323667,
+          "x86_64": 5696875
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 5703917,
+          "arm64": 4432333
+        },
+        {
+          "first": "arm64",
+          "arm64": 4164166,
+          "x86_64": 5757708
+        },
+        {
+          "first": "arm64",
+          "arm64": 4423458,
+          "x86_64": 5580083
+        },
+        {
+          "first": "arm64",
+          "arm64": 4329375,
+          "x86_64": 5783333
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 5588250,
+          "arm64": 4316792
+        }
+      ],
+      "medianPairedRatio": 1.3267190848330592
+    },
+    {
+      "name": "recursive",
+      "source": "java",
+      "target": "c",
+      "outputs": {
+        "CMakeLists.txt": "299f80a85749ebf7ad1cd760cf3cb642a0da836a87b4cadcb6fa92f5633a4caa",
+        "src/app/mathbox.c": "d405bdb1e5c0fa93096332aad62989dbb11b929a4b9cfacae441ec1dbe9a24eb",
+        "src/app/mathbox.h": "f4aeaa38522f5fb43caca2aef68056c9a145988e06bcc0973c90ccb82782a2ac",
+        "src/cw_runtime/cw.h": "c7d4c44dec6d933f028658ff89c35680b5ca3ee64ed9baf15cde4b4f87637903"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        {
+          "first": "x86_64",
+          "x86_64": 37128375,
+          "arm64": 36462125
+        },
+        {
+          "first": "arm64",
+          "arm64": 36658708,
+          "x86_64": 37128917
+        },
+        {
+          "first": "arm64",
+          "arm64": 38393417,
+          "x86_64": 38536667
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 37297459,
+          "arm64": 36289083
+        },
+        {
+          "first": "arm64",
+          "arm64": 36741125,
+          "x86_64": 37210375
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 37176750,
+          "arm64": 36221417
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 37118625,
+          "arm64": 36705542
+        },
+        {
+          "first": "arm64",
+          "arm64": 36555916,
+          "x86_64": 37223583
+        }
+      ],
+      "medianPairedRatio": 1.0155454663119148
+    },
+    {
+      "name": "loop",
+      "source": "python",
+      "target": "c",
+      "outputs": {
+        "CMakeLists.txt": "299f80a85749ebf7ad1cd760cf3cb642a0da836a87b4cadcb6fa92f5633a4caa",
+        "src/app/mathbox.c": "7e1da09e931d8cf956067d922a718570c687cb827118f5bdc1fe429480480e5a",
+        "src/app/mathbox.h": "8de9bf69c40346063c493cbc839838ca0be8d7cbb923e650d1b8dcd4a7c5b7fb",
+        "src/cw_runtime/cw.h": "c7d4c44dec6d933f028658ff89c35680b5ca3ee64ed9baf15cde4b4f87637903"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        {
+          "first": "x86_64",
+          "x86_64": 5683000,
+          "arm64": 4397833
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 5701084,
+          "arm64": 4824542
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 5675459,
+          "arm64": 4548583
+        },
+        {
+          "first": "arm64",
+          "arm64": 4580167,
+          "x86_64": 5908834
+        },
+        {
+          "first": "arm64",
+          "arm64": 4447750,
+          "x86_64": 5656792
+        },
+        {
+          "first": "arm64",
+          "arm64": 4675292,
+          "x86_64": 5940542
+        },
+        {
+          "first": "arm64",
+          "arm64": 4886875,
+          "x86_64": 5802541
+        },
+        {
+          "first": "x86_64",
+          "x86_64": 5741291,
+          "arm64": 4485167
+        }
+      ],
+      "medianPairedRatio": 1.2712285413895192
+    }
+  ]
+}

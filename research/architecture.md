@@ -44,3 +44,19 @@ The x86_64 timings include Rosetta overhead and cannot predict performance
 on native Intel or AMD hardware. These measurements do not compare translator
 latency or optimizer schedules. The offline audit checks completeness, trial
 order and medians. It cannot authenticate the observations or elapsed times.
+
+## Recorded run
+
+The [measurements](results/architecture.json) at revision `d4974a3` used
+Apple Clang 21 on an Apple M5. All 12,288 binary/input checks passed in
+the initial correctness gate. All 192 paired trials passed their per-process
+correctness checks and timed-loop checksum checks.
+
+| Workload | Median ratio across eight routes | Range of route medians |
+| --- | ---: | ---: |
+| Polynomial | 1.585 | 1.327–1.635 |
+| Loop | 1.267 | 1.052–1.385 |
+| Recursion | 1.099 | 1.012–1.167 |
+
+Use `python3.13 -m research.architecture --audit research/results/architecture.json`
+to recompute these summaries from the saved trials.
