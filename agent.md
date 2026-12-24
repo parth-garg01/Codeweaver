@@ -72,3 +72,10 @@ and `export PATH="$PWD/.codeweaver/tools/node_modules/.bin:$PATH"`.
   limited evidence. Six selected schedules were slightly slower on fresh inputs.
 - No whole-project accuracy, proof of equivalence, world-first novelty, patent
   eligibility or journal acceptance has been established.
+
+## Follow-up in progress
+
+The requested extension starts at f6e564e. See research/FOLLOWUP.md. The
+original paper data stay frozen. The new work covers adaptive selection,
+learned fault predicates, finer incremental reuse, historical comparison and
+coverage analysis. Keep commits local and the follow-up results separate.

@@ -1,0 +1,26 @@
+# Follow-up study design
+
+The baseline is f6e564e. This local design precedes the new measurements.
+The first paper's data and selectors remain unchanged by default.
+
+1. Compute the ordinary greedy suite for the same pool, seeds and budget.
+   Replace each slot only if the prefix plus replacement plus pending greedy
+   suffix can still attain the original count of covered modeled effects.
+   Rank eligible alternatives using previously untested learned failure
+   predicates, input diversity and marginal effects. Spend unused calls on
+   exploration. Evaluate the finite coverage bound separately from real faults.
+2. Learn hypotheses from disagreements and controls on previous numeric
+   translations, separated by language direction, numeric representation and
+   arity. Keep learned hints out of certificates. Test feedback on held-out rows.
+3. Check reuse after unrelated edits, dependency changes, input changes and
+   toolchain changes. Exercise both numeric domains across all 20 directions.
+4. Recover real defects from version history. Compare with independently
+   maintained generators on the same candidate domains and elapsed budgets.
+   Record setup exclusions, overdue evaluations, failures and negative results.
+5. Re-evaluate all 1,000 original expressions using the separate C scorer and
+   four calls. Compare paired modeled and operator detections against the
+   original selector. These are exploratory follow-ups on known data. Do not
+   infer general translation accuracy or a speedup from modeled coverage.
+
+Each panel has its own limitations. Historical defects are internal to
+CodeWeaver. No second machine is assumed. Keep new outputs separate.
