@@ -6,10 +6,92 @@ The paper asks whether selecting inputs by their effect on a return value
 improves fault detection under a four-call cap. The measurements are local and
 the draft is private. No manuscript or repository release has been submitted.
 
+## Branch and external follow-up
+
+The [protocol](EXTENSION.md) and [replication guide](REPLICATION.md) cover
+the [104 additional confirmations](results/expanded.json), [first-hit
+analysis](results/discovery.json), [controlled trials](results/branches.json)
+and [whole-file reruns](oss/README.md#compatibility-follow-up).
+At four calls input diversity exposed disagreements on 98 of the 104
+problems and online feedback on 95. None of the 28 whole-file routes on
+seven additional projects passed. Sections 12.4–12.7 report the limitations.
+The [review pack](review-pack/) awaits two independent readers.
+
+## External validation and transfer
+
+Sections 10–12 of the [manuscript](manuscript.pdf) integrate the adaptive
+supplement and the following research targets. These are exploratory
+evaluations. Each row below uses a different experimental unit.
+
+| Panel | Evidence and scope |
+| --- | --- |
+| [Open-source inputs](oss/README.md) | [Recorded outcomes](results/oss.json) for 12 files from eight repositories and 13 function extracts. Three of 52 extract routes differed on five calls. |
+| [Published wrong answers](external/PLAN.md) | [50 witnessed discrepancies](results/external.json) from the [CoTran archive](https://github.com/PrithwishJana/CoTran/tree/c02d3b4ef856c676c3924dd720824e581a30f1a5). One external translation per problem. These are separate from CodeWeaver's four historical fixes. |
+| [Cross-group transfer](results/transfer.json) | On 20 of those problems, 252 of 320 new test rows differed. Hints raised first-call discovery from 17 to 18 problems. By four calls both found 18. |
+| [Structural changes](UNSEEN.md) | [Three unseen injected families](results/unseen.json) on 1,000 additional generated trees. These do not add to the count of genuine translation defects. |
+| [Specialist comparison](specialists.md) | [Exact optimization and adaptive random testing](results/specialists.json), with [operator sensitivity across optimal solutions](results/specialist-ties.json). |
+| [Instruction sets](architecture.md) | [Original](results/architecture.json), [repeat](results/architecture-repeat.json) and [native arm64](results/native-arm64.json). Both x86-64 runs used Rosetta on the one Apple M5. |
+
+### Check and reproduce the extensions
+
+From the project root, run the first four commands with Python 3.13. The
+unit tests use saved evidence without running third-party programs. The
+structural and tie analyses compile the local C scorer.
+
+```sh
+export PYTHONPATH=src:.
+python3.13 -m unittest tests.unit.test_validation_panels
+python3.13 -m research.external.transfer | cmp research/results/transfer.json -
+python3.13 -m research.external.sensitivity | cmp research/results/transfer-sensitivity.json -
+python3.13 -m research.architecture --audit research/results/architecture-repeat.json
+python3.13 -m research.unseen | cmp research/results/unseen.json -
+python3.13 -m research.specialist_ties | cmp research/results/specialist-ties.json -
+```
+
+For fresh external runs use a disposable macOS workspace with the five
+toolchains listed below. Inspect the [pinned files](external/manifest.json)
+before execution. The first external command only downloads and verifies
+the sources. With a prepopulated flat cache omit `--fetch`. No benchmark
+source is bundled. The Java/Python runner disables annotation processing,
+limits each execution to four seconds and uses sandbox-exec to deny network
+and file writes during execution. It still permits file reads. Both panels
+require trusted isolation. The open-source runner executes selected extracts
+without OS isolation. Its optional `--checkout DIR` accepts subdirectories
+named after the repositories and checks each file digest.
+
+```sh
+work=$(mktemp -d)
+python3.13 -m research.external "$work/archive" --fetch
+python3.13 -m research.external "$work/archive" --record "$work/external.json"
+cmp "$work/external.json" research/results/external.json
+python3.13 -m research.oss "$work/oss.json"
+```
+
+The external reader restores quoted spaces and Python indentation for the
+pinned subset. A first run exposed four reader errors from a terminal DEDENT.
+After correcting that token handling we reran the full fixed list. No pairs
+were replaced. The result file includes both observed outputs per input.
+Environment metadata and diagnostics may vary by host.
+
+For transfer, the explicit groups in [the protocol](external/PLAN.md)
+override the broad manifest tags for lines 510 and 1016. Sort coordinates by
+SHA-256 of the UTF-8 string formed from the decimal line number, a slash
+and the Python list representation. Take the first 16 even-sum rows for
+calibration and 16 odd-sum rows for testing. No executions were excluded.
+Parity can remove all revealing inputs for some tasks. These probes measure
+agreement outside the published witness without a separate domain oracle.
+
+The [post hoc reversal](results/transfer-sensitivity.json) refits all
+learners with odd sums for calibration. On even sums, 19 of 20 tasks
+exhibited differences. Both cross-group and plain ranking found 17 on the
+first call and 19 by four calls. For both splits, FSCS-ART draws 32 suites
+per task using the original ten-candidate rule, integer coordinate ranks
+and seed 241226 plus the archive line. Reversal reuses the same observations.
+
 ## Adaptive verification follow-up
 
 The [two-page supplement](followup.pdf) and [study design](FOLLOWUP.md)
-describe a separate extension to the original paper. The [coverage proof](COVERAGE.md)
+describe the extension now integrated into the paper. The [coverage proof](COVERAGE.md)
 covers the completed batch with a fixed model, pool and equal costs.
 The [CLI guide](../docs/semantic-migration.md#adaptive-arithmetic-probes)
 and [learning guide](../docs/fault-models.md) describe use on trusted libraries.
@@ -157,6 +239,6 @@ funding, competing interests, data availability and release decision.
 Add confirmed authors to the graphical abstract and check all claims and
 references. Resolve patent and prior-disclosure questions before public release.
 
-Remaining external validity gaps include defects from independent projects,
+Remaining external validity gaps include representative failure sampling,
 independent labeling and performance across additional hosts and workloads.
 Preserve this panel as a completed study when designing the next one.

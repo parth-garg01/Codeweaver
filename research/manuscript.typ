@@ -32,26 +32,28 @@
 #block[#set par(justify:false)
 #text(size:24pt,weight:700,fill:ink,hyphenate:false,title)]
 #v(2pt)
-#text(font:"Libertinus Sans",size:11pt,fill:teal)[An empirical study of semantic differences, replay and schedule selection in CodeWeaver]
+#text(font:"Libertinus Sans",size:11pt,fill:teal)[An empirical study of fault detection and replay in CodeWeaver]
 = Abstract
-Translating a function can change its behavior even when the output compiles. We study how to allocate a small execution budget to detect such changes. A selector models one arithmetic fault at a time and prioritizes inputs that keep its effect visible at the return. A separate C evaluator tested 25,000 single-site mutants of 1,000 generated expressions. With at most four calls per expression, the selector detected 11,814 of 12,651 detectable modeled faults, compared with 9,369 for selection based on local changes. On unmodeled operator replacements, fixed boundary inputs detected more faults. In a second experiment, 20 directed language pairs reproduced the evaluator's predictions on 2,640 inputs. An isolated checker rejected 88 false records with recomputed checksums on replay. A correctness gate rejected two inaccurate schedules. On one integer polynomial, selected schedules reduced median loop time by more than 5% on four routes, all targeting Python. The evidence supports prioritizing observable effects when the fault model is appropriate. Broader generalization remains open.
+A translated program can compile and still return the wrong answer. Which inputs expose such changes within four calls? On 1,000 generated expressions, following arithmetic effects to the return detected 11,814 of 12,651 detectable modeled faults. Local scoring detected 9,369. Fixed inputs did better on unmodeled operator replacements. Adaptive selection preserved greedy coverage and reached the modeled optimum on 975 of 1,000 further expressions. We reproduced 154 wrong translations from an external archive. On 104 held-out problems, online feedback found disagreements on 95 by four calls and input diversity found 98. In a separate experiment with 160 injected branch faults, path-aware selection found 119 and a specialized constraint solver found all 160. Only seven of 76 whole-file routes across 15 repositories passed validation after compatibility changes. The benefits of effect modeling depend on the fault family, input pool and available analysis time.
 
 #text(size:10pt)[*Keywords*  translation validation, mutation testing, test selection, floating point, differential testing]
 = 1. Introduction
 A tester who can afford four calls to a translated function must decide which inputs to try. A local difference may disappear before the function returns. For example, replacing a negative zero with positive zero changes its bits. Adding positive zero to either value then produces the same result under round-to-nearest arithmetic. A test focused only on the first operation can spend a call without exposing any discrepancy to a caller.
 
-We evaluate four linked decisions in a translator for Python, C, C++, Java and TypeScript. First, which operations merit review? Second, which inputs make a possible fault observable? Third, what can another process establish from an execution record? Fourth, after rejecting incorrect candidates, does the selected implementation run faster on fresh inputs?
+We ask three questions. *RQ1* How often does propagation expose faults that local scoring misses? *RQ2* Can a selector preserve modeled coverage and still find previously unseen changes? *RQ3* Do those gains extend to external wrong translations and rare branch faults?
 
-The main experiment isolates the second decision. The other experiments measure the limits of static labels, replay and optimization separately. They use different fixtures, so their success rates cannot be multiplied into an estimate of end-to-end translation accuracy.
+Sections 4–6 isolate propagation, Section 10 tests transfer to new fault families and Sections 11–12 evaluate real programs and controlled branches. Replay and timing experiments provide supporting evidence about deployment. The panels use different units and cannot establish an overall translation accuracy rate.
 
 #note[
-*Unit of analysis.* The arithmetic study samples programs. The replay study counts decisions on specified records. The performance study repeats one polynomial under different toolchains. Each of the five languages serves as both a source and a destination, yielding 20 ordered routes. Routes on the same program are correlated.
+*Unit of analysis.* We distinguish generated expressions, externally translated problems, replay decisions and timing trials. Each of five languages serves as both source and destination, yielding 20 routes. Routes on the same program are correlated.
 ]
 #pagebreak()
 = 2. Prior work and contribution
 Translation validation checks an individual compilation. Necula applied this approach to optimizing compilers #cite(1). Alive2 checks LLVM transformations with bounded reasoning #cite(2). VERT uses a WebAssembly-derived reference when evaluating Rust translations #cite(3). CodeWeaver instead records concrete executions on local toolchains. A replay claim is limited to its listed observations.
 
 FPGen uses symbolic execution to generate inputs that expose floating-point error #cite(4). Jeangoudoux, Darulova and Lauter generate mutation tests for numerical specifications under accuracy requirements #cite(5). Jehan and Wotawa evaluate greedy reduction of test suites using mutation coverage #cite(6). These precedents establish several ingredients of the present work. Our comparison asks how much detection changes when the same greedy rule receives propagated effects in place of local effects. We make no claim of priority for mutation testing, greedy selection or translation validation.
+
+Luo et al. compare test prioritization on mutants and real faults #cite(12). We report both separately. Recent translation studies use fuzzing and differential outcomes to locate erroneous lines in tHinter #cite(13) and metamorphic testing for high-performance applications in Kaizen #cite(14). We focus on the first calls needed to observe a discrepancy.
 
 Performance tuning under an accuracy constraint also has precedents. Precimonious searches floating-point configurations #cite(7). Our tuning experiment changes the schedule of an integer computation and requires exact agreement on selected cases. We do not execute any of these published systems as baselines.
 = 3. Implementation and scope
@@ -146,7 +148,7 @@ The earlier library pilot in the repository compared six extracted CPython and p
 = 8. Independent replay
 A certificate records language identifiers, source and output fingerprints, the callable, the argument rows and the observations. Typed records include a contract. A matching pair receives a checksum over the claim. A reviewer can inspect the binding alone or compile and re-execute both sides. An isolated Python interpreter ran outside the repository with only the checker and typed observation module. The integer checker uses separate execution drivers. Typed verification and replay share a driver implementation.
 
-We tested integer subtraction and binary64 multiplication in all 20 directions, plus a list append and length example from Python to four destinations. Each of these 44 records was checked under six conditions in each mode. The checker had to produce the expected status and reason. Every process used a fresh temporary workspace.
+We tested integer subtraction and binary64 multiplication in all 20 directions, plus a list append and length example from Python to four destinations. Each of these 44 records was checked under six conditions in each mode. The checker had to produce the expected status and reason. Each invocation used a fresh interpreter with shared checker scripts.
 
 #tab((1fr,119pt,118pt),
 [Condition],[Integrity only],[Execution requested],
@@ -190,34 +192,240 @@ A separate control translated $(x times x + 1) - x times x$ from Python to TypeS
 == 9.1 Same-host repeat
 In a post hoc rerun from a fresh directory, three routes changed their choice to the baseline. The shared schedule won 16 routes. The median time ratio was 0.9841. All 20 classifications using the 5% band remained unchanged. The same four Python destinations improved by more than 5%. The detector counts, arithmetic detections, kernel results and 528 replay decisions reproduced. This repeat checks stability on one host.
 #pagebreak()
-= 10. Interpretation and threats to validity
-== 10.1 What the experiment isolates
+= 10. Adaptive selection and specialist comparisons
+== 10.1 Preserving the original detections
+The operator deficit in Section 6 motivated a second selector. Let $G$ be the union of modeled labels covered by the greedy suite after removing seed coverage. Replace one slot at a time. Reserve later greedy rows and require the new row to cover every label in $G$ missing from the accepted prefix and reserved suffix. Among eligible unused rows prefer untested learned predicates, then additional modeled effects, then novel input features. Use the same ranking to fill unused slots.
+
+The current greedy row is always feasible. By induction the prefix and suffix together retain $G$ after every choice. For equal costs, let $O$ be optimal coverage at budget $k$. At any greedy prefix covering $c$ labels, at least one of the optimal rows adds at least $(O-c)/k$ labels. Iterating the classical coverage bound #cite(9) yields
+$ F("adaptive") >= |G| >= (1 - (1 - 1/k)^k) O. $
+For four calls the factor is 175/256. This guarantee covers modeled labels on a fixed pool after completing the suite. It says nothing about first-hit latency or unseen faults.
+
+== 10.2 A second block of 1,000 expressions
+The next 1,000 distinct trees in the generator stream formed the adaptive holdout. We disabled learned rules. Later, on this same block, we compared adaptive selection with integer programming and fixed-size candidate set adaptive random testing (FSCS-ART) #cite(10).
+
+#tab((1fr,65pt,79pt,80pt),
+[Selector],[Calls],[Modeled],[Operators],
+[Greedy],[3,646],[11,725],[4,698],
+[Greedy with random completion],[4,000],[11,725],[4,807.70],
+[Adaptive],[4,000],[11,735],[4,855],
+[HiGHS optimum for modeled labels],[4,000],[11,760],[4,803],
+[FSCS-ART],[4,000],[4,590.53],[4,697.78],
+[Detectable in pool],[ ],[12,545],[4,957])
+#cap("Table 5")[The C evaluator scored all methods. Random completion is an exact expectation. FSCS-ART entries average 32 four-call suites per expression. Computation time is outside the call budget.]
+
+Adaptive selection retained all greedy labels and gained 168 operator detections while losing 11. The paired gain was 0.157 per expression (95% bootstrap interval 0.127 to 0.188). Fixed edges and bit diversity detected 4,834 and 4,826 substitutions. Both exceeded adaptive selection on the original panel, where it detected 4,849. The ordering changed between panels.
+#pagebreak()
+== 10.3 How close is the modeled optimum?
+HiGHS maximized the number of covered labels with four binary row choices active. Each label indicator was bounded by the sum of choices exposing it. We required an optimal solver status and checked the objective separately by enumerating unions of maximal label sets. Adaptive selection tied the optimum on 975 programs and missed one label on each of 25 others. The mean shortfall was 0.025 per program (95% bootstrap interval 0.016 to 0.035).
+
+The solver chose one optimum per program. A post hoc enumeration of all attainable four-row unions found that 323 programs had optima with different operator scores. Summing the individual minima and maxima gave 4,515 to 4,938 operator detections. Both the reported solver score and the adaptive score lie inside this range. A change of tie breaking could reverse their ordering.
+
+FSCS-ART began with a random row. Each subsequent choice maximized the minimum Euclidean distance to earlier rows among ten randomly drawn unused candidates. We used numeric coordinate ranks with negative zero immediately before positive zero. This finite-pool adaptation uses no fault information.
+
+== 10.4 Three previously unmodeled structural changes
+We froze the selectors and used expressions 2,001 through 3,000. No output of the new fault evaluator entered selection. At a subtraction we reversed the operands. At any binary site we separately returned its left operand alone or supplied the right operand twice. The Python register evaluator matched the C reference on all 132,000 unchanged rows. We scored each changed site separately using the same observation rules.
+
+#tab((1fr,65pt,65pt,65pt),
+[Four calls per program],[Reverse],[Left only],[Right twice],
+[Eligible sites],[1,663],[5,000],[5,000],
+[Detectable in pool],[1,306],[4,881],[3,925],
+[*Adaptive*],[*1,303*],[*4,714*],[*3,863*],
+[Fixed edges],[1,288],[4,642],[3,814],
+[Bit diversity],[1,281],[4,649],[3,736],
+[FSCS-ART mean],[1,280.78],[4,569.72],[3,752.41],
+[Uniform expectation],[1,273.93],[4,487.91],[3,703.58])
+#cap("Table 6")[Single-site injections on new trees from the same generator. Different edits may be observationally equivalent. These counts exclude the historical and external defects.]
+
+Paired mean gains over fixed edges were 0.015, 0.072 and 0.049 per tree. The respective 95% bootstrap intervals were 0.008 to 0.024, 0.030 to 0.116 and 0.024 to 0.075. These exploratory intervals use 5,000 resamples without adjustment for multiple comparisons.
+#pagebreak()
+= 11. Evidence from real programs
+== 11.1 Eight open-source repositories before repairs
+We pinned 12 files by revision and digest from TheAlgorithms (C, C++ and Python), Apache Commons Numbers and Math, maath, Click and Werkzeug. We chose 13 short functions close to the supported subset, including two Python text functions. We translated each whole file in isolation, then separately tested the extracts. Java methods required a class wrapper and TypeScript required an export and numeric directive. Function statements were unchanged.
+
+#tab((1fr,44pt,60pt,66pt,60pt,45pt),
+[Unit],[Passed],[Warnings],[Incomplete],[Differed],[Failed],
+[Whole file routes],[3],[2],[5],[–],[38],
+[Extract routes],[46],[–],[–],[3],[3])
+#cap("Table 7")[Five of 48 whole-file routes passed validation, including two with warnings. No whole file was executed. Extract passes required agreement and replay. Dashes mark inapplicable outcomes.]
+
+Of 52 function routes, one was rejected and two failed TypeScript observation. This left 4,230 of 4,276 planned comparisons. All 46 fully matching routes replayed their 4,206 observations. The other three completed routes had five differences in 24 calls, all in Click’s #raw("_posixify"). The function splits on whitespace, joins words with hyphens and lowercases the result. C and C++ retained capital omega before a newline where Python returned lowercase omega. C, C++ and Java retained a nonbreaking space between A and B where Python inserted a hyphen. These are two observed behaviors across three targets.
+
+== 11.2 Fifty wrong translations from an independent archive
+We recovered one published wrong answer per problem from the CoTran archive for AVATAR-TC #cite(11). The sample favored short programs with one to three numeric inputs and distinct nonempty outputs. We selected the problems after inspecting the logs and pinned them before local execution. We reversed source tokenization, kept each logged translation unchanged and compared whitespace-separated tokens ignoring case and equivalent decimal spelling.
+
+#tab((1fr,108pt,108pt,54pt),
+[Archive model],[Java to Python],[Python to Java],[Total],
+[CodeT5],[5],[11],[16],
+[PLBART],[7],[10],[17],
+[CoTranBaseline],[10],[7],[17],
+[*Confirmed*],[*22*],[*28*],[*50*])
+#cap("Table 8")[Both programs ran for all 50 problems. Each source reproduced the expected answer and each translation reproduced the published discrepant answer.]
+
+The sample covers 31 Codeforces, 14 AtCoder and five Aizu problems. On Codeforces 622A, for example, input 3 produced 2 in Java and −3 in the translated Python. Selection on known failures precludes estimating translation accuracy or counting independent root causes.
+#pagebreak()
+== 11.3 Can learned failure conditions transfer?
+We used five verified problems from each of four computation groups. For each problem we excluded its published witness, sampled 16 calibration and 16 test rows in a fixed hash order and split by even versus odd coordinate sum. Single inputs ranged from 2 to 40 and paired coordinates from 2 to 12, with task-specific restrictions. The split prevents shared inputs across folds but can hide parity-sensitive failures.
+
+We held out a whole computation group at a time. The frozen learner saw only calibration examples from other groups with matching translation direction and input arity. A local variant used only the current problem’s calibration examples. We ranked test rows without static effects, with or without learned hints. Neither method saw test labels. All 640 additional executions of source–target pairs completed.
+
+#tab((1fr,72pt,80pt,74pt,66pt),
+[Test group],[Rows],[Differences],[First hit],[By four],
+[Sequence generation],[80],[80],[5 / 5],[5 / 5],
+[Digits or bits],[80],[62],[5 / 5],[5 / 5],
+[Conditions],[80],[36],[3 / 5],[3 / 5],
+[Quotients and counts],[80],[74],[5 / 5],[5 / 5])
+#cap("Table 9")[Cross-group hints. Differences count test inputs. Detection counts problems with at least one disagreement by the stated call limit.]
+
+#tab((1fr,66pt,66pt,66pt,66pt),
+[Ranking],[With rules],[First hit],[By four],[Missed],
+[Without hints],[0],[17],[18],[2],
+[Cross-group hints],[2],[18],[18],[2],
+[Local hints],[4],[17],[18],[2],
+[Uniform expectation],[ ],[15.75],[17.91],[2.09])
+#cap("Table 10")[All 20 problems enter each comparison. The last column counts problems missed by four calls. Neither of the two missed problems had a discrepancy anywhere in its test pool.]
+
+Cross-group rules flagged 17 of 252 discrepancies and seven agreements. Local rules flagged 18 discrepancies and seven agreements. Most problems produced no rule. Search still found discrepancies frequently because 78.75% of test rows differed. The one extra first-call detection with transfer yielded no additional detection by four calls.
+
+#note[*When the split hides a fault.* In Codeforces 55A, a power-of-two test became a test for evenness. All held-out inputs were odd integers above one. Both programs rejected every one, even though they disagreed on the published input of one.]
+
+== 11.4 Sensitivity to the split
+We then swapped calibration and test rows and refit each model. With even sums as tests, 251 of 320 rows differed. Plain and cross-group selection each found 17 problems on the first call. Local hints found 19. All three found all 19 detectable problems by four calls. The one-problem first-call advantage of transfer did not recur.
+
+In a post hoc comparison, FSCS-ART averaged 18.00 problems by four calls on the original split and 18.72 on reversal (32 suites per task). Uniform sampling expected 17.91 and 18.69 respectively. These checks reuse the same programs and observations.
+
+The groups describe computations. Their underlying defect mechanisms may overlap. We did not independently adjudicate the problem constraints or correct answers for the additional inputs. They measure behavioral disagreement only.
+#pagebreak()
+= 12. Timing, external discovery and branch faults
+== 12.1 Search under a time limit
+We rebuilt both sides of four CodeWeaver fixes involving Java overflow, Unicode length, literal replacement and rounding. All ten repaired routes matched their 64-row pools. On the faulty versions each method received the same shuffled inputs for 12 paired seeds per route. We rotated method order and stopped on the first discrepancy or at 25 ms. Processes were warm. Ranking, communication and execution were timed. Compilation and startup were excluded.
+
+#tab((1fr,82pt,80pt,86pt),
+[Generator],[Detections],[Call pairs],[Median hit],
+[CodeWeaver],[120 / 120],[272],[0.383 ms],
+[Shuffled order],[120 / 120],[392],[0.147 ms],
+[Hypothesis 6.177.3],[120 / 120],[520],[0.638 ms],
+[fast-check 5.0.1],[120 / 120],[542],[0.292 ms])
+#cap("Table 11")[Hypothesis and fast-check generated pool indices without shrinking. CodeWeaver used integer effects on addition and diversity elsewhere. The 120 trials per arm share four fixes.]
+
+Shuffling was quickest overall. CodeWeaver used the fewest calls in aggregate, yet needed 118 call pairs on rounding against 90 for fast-check. The initial threshold learner detected one of 57 held-out overflow cases per target and none of 53 rounding cases. After inspecting those results we added signed widths and periodic remainders. On 64 fresh inputs per route the revised rules identified all 16 overflow failures per target and eight rounding failures without false alarms. These inputs exercise known defects.
+
+== 12.2 Reusing evidence
+Integer subtraction and binary64 multiplication on 20 directions yielded 40 four-call batches. Unchanged runs reused all observations. Substituting an incompatible target reused only the source rows, reran every target row and blocked certification in every batch. This cache assumes deterministic inputs and trusted tools. Independent replay still runs both programs.
+
+== 12.3 Instruction sets on one Apple M5
+We compiled each of 24 translations to C or C++ for native arm64 and Rosetta x86-64. Each binary passed 256 oracle cases. Timed loops also passed checksum checks in eight balanced pairs per translation.
+
+#tab((1fr,98pt,78pt,78pt),
+[Workload],[Calls per trial],[First run],[Repeat],
+[Polynomial],[4,194,304],[1.585],[1.585],
+[Loop],[131,072],[1.267],[1.277],
+[Recursion],[131,072],[1.099],[1.092])
+#cap("Table 12")[Median across eight routes of the within-route median paired x86-64 to arm64 elapsed-time ratio. Timers include calls and accumulation. Larger ratios indicate longer execution under Rosetta.]
+
+The ratios include dynamic translation overhead. They cannot predict native execution on a second processor. The two runs used identical generated files.
+#pagebreak()
+== 12.4 A second external panel
+We locked 110 additional problems and their candidate inputs before execution. We excluded all 50 development problems, screened six logs for short Java and Python pairs with numeric inputs and preferred shorter pairs. Three candidates failed compilation and three did not reproduce both recorded outputs. The other 104 brought the number of reproduced wrong translations to 154. The 104 include 76 Codeforces, 15 Aizu and 13 AtCoder problems. Of these, 58 translated Java to Python and 46 translated Python to Java. Independent human review remains open.
+
+For each confirmed pair we replaced one number on the last input line with a value from 1 to 32, retaining the preceding lines. Each pool contained 16 distinct variations and excluded the original witness. A changed value can violate problem constraints. Without a separate oracle these probes measure output disagreements. They yielded 1,384 disagreements, 170 agreements and 110 unsuccessful pairs. Every attempted pair cost one call. We scored failures to execute as misses.
+
+#tab((1fr,46pt,46pt,46pt,46pt,46pt),
+[Order],[1],[2],[4],[8],[16],
+[Input diversity],[87],[91],[*98*],[99],[99],
+[Online feedback],[87],[93],[*95*],[98],[99],
+[FSCS-ART],[85],[90],[95],[97],[99],
+[Uniform mean],[86.50],[91.51],[94.81],[96.97],[99.00])
+#cap("Table 13")[Problems with a disagreement by each call budget, out of 104. Uniform values are exact expectations without replacement. FSCS-ART used one seeded order per problem and Euclidean distances on raw inputs.]
+
+Without source labels, diversity prioritizes unseen values, magnitude classes and pairwise comparisons. We replayed stored observations in selection order. Before the first hit, feedback favors distance from a single observed output class, then proximity to two classes with different source outputs. It treats execution errors as a shared class. The algorithm only receives the response for the row it just chose.
+
+The planned four-call comparison gave feedback zero wins, three losses and 101 ties. The paired difference was −2.88 percentage points (95% percentile interval −6.73 to 0.00, 5,000 problem resamples, exact two-sided sign test #emph[p] = 0.25). Holm adjustment over the four secondary budgets gave 1.00 throughout. At 30% discordance and a 15-point advantage, the exact test would have 76.6% power at 5% significance. Only three problems actually separated the methods. The data give little information about smaller effects.
+
+#note[*How often can the order matter?* On 70 problems every input revealed a disagreement. On five, no probe did. Only 29 problems offered any opportunity to change the detection outcome by reordering the pool. The high first-call rates reflect this sampling constraint.]
+#pagebreak()
+== 12.5 Rare branch faults and specialist comparisons
+We generated 32 integer programs for each of five failure counts among 256 inputs. Four disjoint guards compute the same linear function as the fallback. A target adds one inside a randomly positioned guard. The source exposes all thresholds. Only the scorer knows which guard is faulty. Exhaustive checks verified each failure count. These are injections in Python fixtures.
+
+#let branch-data = json("results/branches.json")
+#let branch-row(label, method) = {
+  let counts = ("1","6","18","64","160").map(width => branch-data.totals.at(width).at(method).at(2))
+  (label, ..counts.map(n => str(n)), str(counts.sum()), str(branch-data.timed.at(method)))
+}
+#tab((1fr,33pt,33pt,33pt,33pt,33pt,45pt,47pt),
+[Method],[1],[6],[18],[64],[160],[Total],[25 ms],
+..branch-row("Shuffle","shuffle"),
+..branch-row("Diversity","diversity"),
+..branch-row("Local effects","local"),
+..branch-row("Return effects","propagated"),
+..branch-row("Effects and paths","adaptive"),
+..branch-row("With feedback","online"),
+..branch-row("Affine pool","affine"),
+..branch-row("Z3","z3"),
+..branch-row("Edge mutation","coverage"),
+..branch-row("Distance search","search"),
+..branch-row("Metamorphic","metamorphic"),
+..branch-row("Hypothesis","hypothesis"))
+#cap("Table 14")[Four-call detections by number of failing inputs, then total out of 160. The last column uses a separate trial capped at 25 ms and 64 target calls. Timings include method setup in a shared process. We check elapsed time at calls, so setup can overrun.]
+
+We scored prefixes of a 64-call order. At 1, 2, 4, 8, 16, 32 and 64 calls the path-aware selector found 6, 45, 119, 160, 160, 160 and 160 faults. Shuffle found 32, 49, 65, 82, 93, 119 and 133. At four calls the paired difference was +33.75 points against shuffle (95% interval +23.13 to +43.75), −3.75 against local effects (−13.13 to +6.25) and −25.63 against Z3 (−32.50 to −18.75). We adjusted exact tests across seven budgets per comparator. These intervals describe the generator.
+
+Z3 4.15.4 solves one conjunction per guard. Hypothesis 6.177.3 generates bounded integers without shrinking. Our edge search mutates inputs that added coverage. Distance search keeps six inputs closest to a guard boundary. The metamorphic check compares each target result to the first and requires twice the input difference. Both calls count. These simple implementations lack the infrastructure of full fuzzing systems.
+
+The path-aware order recovered all 32 single-input faults, compared with nine for local effects. At the broadest failure width it lost nine cases to local selection. A strategy that seeks narrow boundaries can give up early discoveries elsewhere. All 160 fixtures share one template, so the interval counts do not establish performance across unrelated branch structures.
+#pagebreak()
+== 12.6 Cost of branch reasoning
+The bounded interpreter follows typed integer locals, nested decisions and loops in the Python source. It records alternative arithmetic results and inverted comparisons. A second execution with one site changed checks whether the return differs. Path labels distinguish taken edges and distances of −1, 0 and 1 from comparisons. We skip undefined variants. For TypeScript the tool can also model rounding one arithmetic result to binary64. A bound of 64 loop iterations and 2,048 expression evaluations limits each trace.
+
+The affine variant estimates a comparison’s slope from neighboring inputs and proposes a root and its two neighbors. It rechecks concrete paths, since the estimate may cross guards or involve nonlinear terms. In Table 14 we filled 64 slots with these candidates first and then shuffled inputs, in place of the full 256-row pool. This changes both the pool and the cost. Online selection can stop after the first discrepancy, while the offline selector prepares a full order before execution. The optional reducer tries smaller signed coordinates and accepts only re-executed mismatches. We exclude these extra calls from discovery budgets.
+
+#tab((1fr,84pt,100pt,86pt),
+[Arithmetic sites],[Candidates],[Model (ms)],[Rank (ms)],
+[1],[16],[0.22],[0.06],
+[1],[512],[3.61],[1.96],
+[8],[256],[34.69],[1.40],
+[24],[64],[64.65],[0.59],
+[48],[256],[1,012.29],[4.36],
+[48],[512],[1,998.54],[9.00])
+#cap("Table 15")[Selected medians of five trials on repeated integer additions with 16 selected rows. Modeling includes parsing and re-execution. Timing excludes external compilers. The full grid contains 16 configurations.]
+
+#note[*Reducing a precision failure.* A Python fixture returns 1 below 100,000,000 and computes #raw("(x*x+1)-x*x") otherwise. The TypeScript translation lost the unit at 2,147,483,647. After 32 additional attempts the reducer reached 100,000,000, the first input taking this branch. Python returned 1 and TypeScript returned 0. This illustrates a known rounding mechanism and adds no external defect.]
+
+== 12.7 Whole files after compatibility changes
+We revised Unicode whitespace and lowercase handling, translated a restricted form of doctest to assertions and allowed the typed harness to call private TypeScript functions in a temporary module. Now 51 of 52 extracts replayed across 4,257 observations with no disagreements. C still rejected the header classifier. Scalar lowercase mappings can miss context-sensitive forms.
+
+On the original whole files, seven of 48 routes passed validation, four with warnings. Two were incomplete and 39 failed. Both gains came from one repository. Giving each repository equal weight, the mean improvement was 2.08 points (95% bootstrap interval 0.00 to 6.25, eight repositories). Seven more files from Pillow, NetworkX, date-fns, Commons Lang, libpng, curl and GLFW yielded 27 failures and one incomplete route. These results measure isolated file support. They provide no evidence of successful project migrations.
+#pagebreak()
+= 13. Interpretation and threats to validity
+== 13.1 What the experiment isolates
 The key distinction is where an input earns credit. A local selector may spend a call on a fault whose effect disappears before the return. The guided selector asks whether any difference survives. Keeping the budget and candidate pool fixed makes this difference measurable. The operator results show a cost of specializing the objective. If defects outside the model are plausible, retaining some general-purpose tests merits direct evaluation.
 
-The prefix study estimates how much the operator deficit might shrink under one completion policy. It cannot establish the benefit of a new adaptive strategy. A subsequent experiment should choose its policy before collecting defects and evaluate it under equal wall time as well as equal call counts.
+On the second block the adaptive extension detected 0.021 more operator changes per program than fixed edges (95% interval −0.006 to 0.050). The transfer panel illustrates why an advantage on generated trees may be hard to observe in practice. On tasks with many failing inputs, simple sampling nearly exhausted the available discoveries.
 
-== 10.2 Internal validity
+== 13.2 Internal validity
 We defined the labels and the fault families internally. The risk development set directly informed implementation. The separate challenge was also designed internally after examining detector behavior. The second run on its repaired cases measures regression coverage only. Independent annotations and adjudication would improve the evidence.
 
 The selector and C scorer implement the same hypothetical changes. Independent implementations reduce the risk of counting a coding mistake as a successful prediction, but both can share mistaken assumptions. An injected change may have no witness within the pool. The reported conditional detection rate therefore depends on the pool. A sign test across synthetic expressions also cannot characterize uncertainty over software projects.
 
-== 10.3 External validity
+== 13.3 External validity
 The arithmetic corpus contains short, branch-free expressions. The distribution of five-node trees is specific to this generator. Implementations of equivalent formulas, mutations within a program and translations across targets can be correlated. The sample assigns only one expression per route, so effects of languages and expressions cannot be separated there. The FPBench check crosses all five trees with every direction but covers a narrow operator subset.
 
 Only three logical programs entered the replay study. Only one polynomial entered the main timing experiment. Timings depend on compiler settings, runtime warm-up, system load and processor. Training always measured the baseline first. Held-out measurements balanced that order, but used the same timing harness. The unchanged baseline is compared with itself on the route where the tuner retained it.
 
-== 10.4 Practical scope
+== 13.4 Practical scope
 A developer may use risk labels to select review sites, then inspect a failing input before deciding whether a translation is acceptable. A clean record supports repeating the observed tests. It leaves general equivalence, race freedom and memory safety unresolved. Tuning costs can exceed any benefit on short-lived workloads.
 #pagebreak()
-= 11. Conclusion
-On the generated arithmetic corpus, propagating modeled changes to the return exposed 2,445 additional faults compared with local selection, using 125 fewer calls. The advantage did not extend to the held-out operator family against the two strongest general-purpose baselines. A separate replay experiment caught every resealed false record tested, and a constrained tuner rejected inaccurate candidates. These findings support a bounded testing workflow. A broader comparison on naturally occurring translation defects remains necessary.
+= 14. Conclusion
+Following arithmetic effects to the return found 2,445 more modeled faults than local selection. Adaptive selection preserved greedy coverage and improved on fixed inputs for three new structural changes. Online feedback gave no clear four-call benefit on the additional 104 archived failures. On rare, explicit branch boundaries, a specialized solver was strongest. We recommend reporting the available source information, the cost of analysis and the number of calls together.
 
 == Reproduction and data availability
-The study ran on an Apple M5 under macOS with CPython 3.13.18, Apple Clang 21, OpenJDK 21, Node 26.13.0 and TypeScript 5.9.3. The private replication package contains the plan, generator, C evaluator, per-program rows, risk labels, replay outcomes, timing samples and FPBench extracts. The plan was committed before measurement and was not externally preregistered. Public availability and repository identifiers remain to be confirmed by the authors.
+The study ran on one Apple M5 under macOS with CPython 3.13.18, Apple Clang 21, OpenJDK 21, Node 26.13.0 and TypeScript 5.9.3. The private package contains the plans, generators, protocols, source manifests, measurements and audit tests. The follow-ups extend an internal plan without external preregistration. Third-party programs are retrieved from pinned sources. Release awaits author review.
 
 == Author review and disclosure
 OpenAI Codex assisted with implementation, experimental design, running analyses and drafting the manuscript. Human authors must review the data, interpretation, citations and disclosure before submission. Author details, contributions, funding and competing interests remain unconfirmed.
 
+== Limits on interpretation
+The external sample was deliberately enriched for wrong answers. Neither those 154 problems nor the four historical fixes support estimates of defect prevalence. Within each group, programs can share algorithms or failure mechanisms. Our parity split can also change the distribution between training and testing. Future evaluations should include independently labeled faults and a second host running native x86-64 code.
+#pagebreak()
 = References
 #set text(size:10.5pt)
 #set par(justify:false,leading:.48em,spacing:.7em)
@@ -230,3 +438,12 @@ OpenAI Codex assisted with implementation, experimental design, running analyses
 #refitem(6,"https://doi.org/10.1109/ACCESS.2023.3289073")[Jehan S, Wotawa F. An empirical study of greedy test suite minimization techniques using mutation coverage. IEEE Access, 2023. doi:10.1109/ACCESS.2023.3289073.]
 #refitem(7,"https://doi.org/10.1145/2503210.2503296")[Rubio-González C, et al. Precimonious: Tuning assistant for floating-point precision. SC, 2013. doi:10.1145/2503210.2503296.]
 #refitem(8,"https://github.com/FPBench/FPBench/tree/408c85c030990e6bf08b7b9f5abeb6b23ac452e7/benchmarks")[FPBench Project Contributors. FPBench benchmark suite. Rosa and FPTaylor collections, revision 408c85c0. Extracts used under the MIT license.]
+#refitem(9,"https://doi.org/10.1007/BF01588971")[Nemhauser GL, Wolsey LA, Fisher ML. An analysis of approximations for maximizing submodular set functions I. Mathematical Programming, 1978. doi:10.1007/BF01588971.]
+#refitem(10,"https://doi.org/10.1007/978-3-540-30502-6_23")[Chen TY, Leung H, Mak IK. Adaptive random testing. ASIAN, 2004. doi:10.1007/978-3-540-30502-6\_23.]
+#refitem(11,"https://doi.org/10.3233/FAIA240968")[Jana P, Jha P, Ju H, Kishore G, Mahajan A, Ganesh V. CoTran: An LLM-based code translator using reinforcement learning with feedback from compiler and symbolic execution. ECAI, 2024. doi:10.3233/FAIA240968.]
+#refitem(12,"https://arxiv.org/abs/1807.08823")[Luo Q, Moran K, Poshyvanyk D, Di Penta M. Assessing test case prioritization on real faults and mutants. arXiv:1807.08823, 2018.]
+#refitem(13,"https://arxiv.org/abs/2501.09475")[Wu S, Sun X, Wang X, Zhou Y. Guided debugging of auto-translated code using differential testing. arXiv:2501.09475, 2025.]
+#refitem(14,"https://arxiv.org/abs/2607.04058")[Ludwig O, et al. Kaizen: Metamorphic fuzzing and differential testing for LLM-translated HPC applications. arXiv:2607.04058, 2026.]
+
+== External materials
+#link("https://github.com/PrithwishJana/CoTran/tree/c02d3b4ef856c676c3924dd720824e581a30f1a5")[CoTran archive, revision c02d3b4e]. The external manifest lists the six model logs, source rows, problem identifiers and file digests. The open-source manifest lists all upstream repositories, revisions, file paths, extract boundaries and digests.

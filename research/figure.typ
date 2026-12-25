@@ -2,8 +2,8 @@
 #let teal = rgb("#006c6a")
 #let blue = rgb("#39739f")
 #let gold = rgb("#a65b20")
-#let title = "Effect-guided testing of translated programs under a four-call budget"
-#let summary = [CodeWeaver ranks inputs by whether a local arithmetic change reaches the return value. Across 1,000 generated programs, up to four calls exposed 93.4% of pool-detectable modeled faults versus 74.1% for local selection. Fixed edges and bit diversity exposed more unmodeled operator changes.]
+#let title = "Coverage-preserving test selection for translated programs"
+#let summary = [On 1,000 generated programs, following arithmetic effects to the return exposed 93.4% of detectable modeled faults in up to four calls. Local selection exposed 74.1%. Fixed inputs did better on unmodeled operators. In a separate test of 104 faulty translations, online feedback found disagreements on 95 problems by four calls and input diversity found 98.]
 #let panel() = {
   let data = json("results/probes.json")
   let total = data.reachable.slice(0,4).sum()
