@@ -197,6 +197,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     migrate_parser = with_project("migrate", "Generate the target project.")
     migrate_parser.add_argument(
+        "--ts-entry",
+        action="append",
+        default=[],
+        metavar="PATH",
+        help="bundle a unary TypeScript numeric entry with a relative literal import (repeatable)",
+    )
+    migrate_parser.add_argument(
         "--to",
         dest="target",
         default="typescript",
@@ -548,6 +555,7 @@ def _cmd_migrate(args: argparse.Namespace) -> int:
         scan=_scan_options(args),
         policy=_policy(args),
         run_validation=not args.no_validate,
+        ts_entries=tuple(args.ts_entry),
     )
     if "," in args.target:
         targets = [name.strip() for name in args.target.split(",")]

@@ -83,6 +83,7 @@ class MigrationOptions:
     scan: ScanOptions = field(default_factory=ScanOptions)
     policy: ExecutionPolicy = field(default_factory=ExecutionPolicy)
     run_validation: bool = True
+    ts_entries: tuple[str, ...] = ()
 
 
 @dataclass
@@ -147,6 +148,7 @@ def analyse_project(
     *,
     source_language: str = "python",
     options: ScanOptions | None = None,
+    ts_entries: tuple[str, ...] = (),
     progress: ProgressCallback | None = None,
 ) -> AnalysisResult:
     """Scan *root*, parse every supported file and build the project model."""
@@ -173,6 +175,25 @@ def analyse_project(
         return result
 
     candidates = scan.files_for(source_language)
+    if ts_entries:
+        if source_language != "typescript":
+            raise CodeWeaverError("--ts-entry requires TypeScript input")
+        from codeweaver.frontends.ts_numeric import parse_entry
+
+        scanned = {r.path: r for r in candidates}
+        if len(set(ts_entries)) != len(ts_entries) or not set(ts_entries) <= scanned.keys():
+            raise CodeWeaverError(
+                "select distinct scanned TypeScript entry files relative to the project"
+            )
+        candidates = [scanned[p] for p in ts_entries]
+
+        def read_dependency(path: str) -> str:
+            if path not in scanned:
+                raise ValueError(f"unavailable TypeScript constant module {path}")
+            from codeweaver.sync import safe_file
+
+            return safe_file(resolved, path).read_text(encoding="utf-8")
+
     total = len(candidates)
     for index, record in enumerate(candidates, start=1):
         if progress is not None:
@@ -188,7 +209,17 @@ def analyse_project(
             )
             result.parse_failures.append(record.path)
             continue
-        parsed = frontend.parse_module(text, record.path)
+        if ts_entries:
+            try:
+                parsed = parse_entry(text, record.path, read_dependency)
+            except (ValueError, OSError, CodeWeaverError) as exc:
+                diagnostics.error(
+                    "CW0420", str(exc), stage="frontend/typescript", span=SourceSpan(record.path)
+                )
+                result.parse_failures.append(record.path)
+                continue
+        else:
+            parsed = frontend.parse_module(text, record.path)
         diagnostics.extend(list(parsed.diagnostics))
         if parsed.module is None:
             result.parse_failures.append(record.path)
@@ -268,7 +299,11 @@ def run_migration(
     started_at = datetime.now(UTC).isoformat(timespec="seconds")
 
     analysis = analyse_project(
-        root, source_language=source_language, options=options.scan, progress=progress
+        root,
+        source_language=source_language,
+        options=options.scan,
+        progress=progress,
+        ts_entries=options.ts_entries,
     )
     return _generate(analysis, output_dir, options, started, started_at, progress, should_cancel)
 
@@ -293,7 +328,9 @@ def run_batch(
         registry.resolve(source_language, target)
     started = time.monotonic()
     started_at = datetime.now(UTC).isoformat(timespec="seconds")
-    snapshot = analyse_project(root, source_language=source_language, options=options.scan)
+    snapshot = analyse_project(
+        root, source_language=source_language, options=options.scan, ts_entries=options.ts_entries
+    )
     base = Path(output_dir).expanduser().resolve()
     for target in targets:
         destination = base / target

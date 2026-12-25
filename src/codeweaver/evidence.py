@@ -65,6 +65,11 @@ def manifest(
         ],
         "policies": policies,
         **(
+            {"numericEntries": {m.path: m.meta["constantSource"] for m in analysis.modules}}
+            if analysis.modules and all("constantSource" in m.meta for m in analysis.modules)
+            else {}
+        ),
+        **(
             {"numericDomain": "binary64"}
             if any(m.meta.get("numericDomain") == "binary64" for m in analysis.modules)
             else {}
