@@ -1,0 +1,58 @@
+[
+  {
+    "repo": "python-pillow/Pillow",
+    "revision": "4f4ae53c0e31c59e0912e856b34000155efab62d",
+    "language": "python",
+    "file": "src/PIL/_util.py",
+    "sha256": "7f185676b2c04727363ec3203779bdfd4d5d637a1429b57b9a4a0771782879e0",
+    "functions": []
+  },
+  {
+    "repo": "networkx/networkx",
+    "revision": "b8ddbea92fd41f6c6086d73197922bceed6d9924",
+    "language": "python",
+    "file": "networkx/utils/misc.py",
+    "sha256": "2e9716072b64adbd1f047f1744ff139d412a30847e13d9468754cad025246672",
+    "functions": []
+  },
+  {
+    "repo": "date-fns/date-fns",
+    "revision": "a9739fb3e5384a810e90d7376446f6d84ecc5029",
+    "language": "typescript",
+    "file": "pkgs/core/src/millisecondsToSeconds/index.ts",
+    "sha256": "7cb38feef239d65b5efebdb0e183a16d1121a0751073d07ba5f995f35c3d0213",
+    "functions": []
+  },
+  {
+    "repo": "apache/commons-lang",
+    "revision": "9f8fbc028f3d2b85c851fd1f194331cbe2eb0bd2",
+    "language": "java",
+    "file": "src/main/java/org/apache/commons/lang3/math/NumberUtils.java",
+    "sha256": "e24b9aaf2cd634ada67897f6aec8a1aa23f270a955bb3ae1c44f2685d194a1b1",
+    "functions": []
+  },
+  {
+    "repo": "libpng/libpng",
+    "revision": "43b7f9ad5e86e6dce2a4a6ec9d661ff8d35cc159",
+    "language": "c",
+    "file": "pngerror.c",
+    "sha256": "eff6d2c20c58c2ace633aae6e2a0cafefc0a81c1e8f7a3717b0afcd1266af6e3",
+    "functions": []
+  },
+  {
+    "repo": "curl/curl",
+    "revision": "94d770a2381180ae43a2e9a747a513a36face97d",
+    "language": "c",
+    "file": "lib/strcase.c",
+    "sha256": "c544dd160799c8dd052ef06e4607487816fe7f63d50fa9bf8eb3fb518c9b3ca0",
+    "functions": []
+  },
+  {
+    "repo": "glfw/glfw",
+    "revision": "92dcf4ce74f2e2554a98fea09be7c705c17daa5a",
+    "language": "c",
+    "file": "src/posix_time.c",
+    "sha256": "ab87a8466871bda1ffa0b7a0cdc81df1fcea7d0956479a09fbc637fd4d925e9c",
+    "functions": []
+  }
+]

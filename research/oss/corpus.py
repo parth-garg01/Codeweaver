@@ -10,10 +10,13 @@ FILES = json.loads(Path(__file__).with_name("files.json").read_bytes())
 LANGUAGES = ("c", "cpp", "java", "typescript", "python")
 
 
-def fetch(item):
+def fetch(item, checkout=None):
     url = "https://raw.githubusercontent.com/{repo}/{revision}/{file}".format(**item)
-    with urlopen(url, timeout=30) as response:
-        data = response.read(1024 * 1024)
+    if checkout is not None:
+        data = (checkout / item["repo"].split("/")[-1] / item["file"]).read_bytes()
+    else:
+        with urlopen(url, timeout=30) as response:
+            data = response.read(1024 * 1024)
     if hashlib.sha256(data).hexdigest() != item["sha256"]:
         raise ValueError(f"unreviewed file {url}")
     return data

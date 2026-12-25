@@ -1,0 +1,1254 @@
+{
+  "environment": {
+    "python": "3.13.18",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "cc": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "c++": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "javac": "javac 21.0.13.0.3",
+    "java": "openjdk 21.0.13.0.3 2026-10-24",
+    "node": "v26.13.0",
+    "tsc": "Version 5.9.3"
+  },
+  "summary": {
+    "wholeFiles": {
+      "failed": 38,
+      "incomplete": 5,
+      "passed": 3,
+      "passed with warnings": 2
+    },
+    "extracts": {
+      "replayed": 46,
+      "different": 3,
+      "executionFailed": 2,
+      "rejected": 1
+    },
+    "planned": 4276,
+    "executed": 4230,
+    "different": 5,
+    "replayed": 4206
+  },
+  "records": [
+    {
+      "file": 0,
+      "target": "cpp",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 1
+      }
+    },
+    {
+      "file": 0,
+      "target": "java",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 0,
+      "target": "typescript",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 0,
+      "target": "python",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 3,
+        "errored": 0
+      }
+    },
+    {
+      "file": 0,
+      "target": "cpp",
+      "function": "func",
+      "planned": 81,
+      "status": "replayed",
+      "certificate": "67a87ad862b9f5d4c5697a2ec1c2705507935c44ae1e6cd41475442e8cb4f5b4"
+    },
+    {
+      "file": 0,
+      "target": "java",
+      "function": "func",
+      "planned": 81,
+      "status": "replayed",
+      "certificate": "0050ba566bfc595cef77dadc304a5e09f8417f2cc69ae4dfcb4b46806fbd70f5"
+    },
+    {
+      "file": 0,
+      "target": "typescript",
+      "function": "func",
+      "planned": 81,
+      "status": "replayed",
+      "certificate": "59e38028ba75c529f18fdae2187d88cb2f2c6dfdb7d7ccbabaab12ec55b4a00d"
+    },
+    {
+      "file": 0,
+      "target": "python",
+      "function": "func",
+      "planned": 81,
+      "status": "replayed",
+      "certificate": "24e37b70a0f1c488459fb3a3bc4106351058cba5441003f5fe423c485b310d15"
+    },
+    {
+      "file": 1,
+      "target": "cpp",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 1
+      }
+    },
+    {
+      "file": 1,
+      "target": "java",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 1,
+      "target": "typescript",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 1,
+      "target": "python",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 3,
+        "errored": 0
+      }
+    },
+    {
+      "file": 1,
+      "target": "cpp",
+      "function": "getPointKey",
+      "planned": 44,
+      "status": "replayed",
+      "certificate": "0b23b8a4307abac0d2bd22d25bc0fba65f8431b50651ad9742c7b146060ee982"
+    },
+    {
+      "file": 1,
+      "target": "java",
+      "function": "getPointKey",
+      "planned": 44,
+      "status": "replayed",
+      "certificate": "50ecda8ab5aa13bf879523d808c0da70eb246d40668447d64d4c3db50710ca73"
+    },
+    {
+      "file": 1,
+      "target": "typescript",
+      "function": "getPointKey",
+      "planned": 44,
+      "status": "replayed",
+      "certificate": "087883e6be55969bc726eb1e73d08f1b03d8dc1a5a8c247b81d6f0eb9d3bf1b6"
+    },
+    {
+      "file": 1,
+      "target": "python",
+      "function": "getPointKey",
+      "planned": 44,
+      "status": "replayed",
+      "certificate": "31196046bade1930228fdab9032b0f5dea73fafda56434e7184f7e724ba23d92"
+    },
+    {
+      "file": 2,
+      "target": "c",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 1
+      }
+    },
+    {
+      "file": 2,
+      "target": "java",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 2,
+      "target": "typescript",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 2,
+      "target": "python",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 3,
+        "errored": 0
+      }
+    },
+    {
+      "file": 2,
+      "target": "c",
+      "function": "addition_rule_independent",
+      "planned": 25,
+      "status": "replayed",
+      "certificate": "c111ff6d3b9c8e1d6750077a518b23d544687b41080009ff353573270262d041"
+    },
+    {
+      "file": 2,
+      "target": "java",
+      "function": "addition_rule_independent",
+      "planned": 25,
+      "status": "replayed",
+      "certificate": "2ba882f6bd1561554e1e4721b38ff7b40228b4f2c14b272cf9e1c8fd04eca100"
+    },
+    {
+      "file": 2,
+      "target": "typescript",
+      "function": "addition_rule_independent",
+      "planned": 25,
+      "status": "replayed",
+      "certificate": "6cc60cc824c2798706a1b11454c161a2843b258396bb0a5239ff060d7adf0940"
+    },
+    {
+      "file": 2,
+      "target": "python",
+      "function": "addition_rule_independent",
+      "planned": 25,
+      "status": "replayed",
+      "certificate": "9a89199719ad4ed084d96ba5dbe21de7ff8fb2f644ec3399eb0641efcb9acfb2"
+    },
+    {
+      "file": 2,
+      "target": "c",
+      "function": "addition_rule_dependent",
+      "planned": 125,
+      "status": "replayed",
+      "certificate": "3e94d96bddd5bdada6fc17b0776c44f2f34aca275fec80ba63c8f405fca41a8c"
+    },
+    {
+      "file": 2,
+      "target": "java",
+      "function": "addition_rule_dependent",
+      "planned": 125,
+      "status": "replayed",
+      "certificate": "d176f5075d84ecc7737941e7e091f3a9fa5c1e10e3d22c243ad972112b40f532"
+    },
+    {
+      "file": 2,
+      "target": "typescript",
+      "function": "addition_rule_dependent",
+      "planned": 125,
+      "status": "replayed",
+      "certificate": "36960ddd543bc922b4b9cc151ed9ae943189ddf21ca0853485e2df2a83d43239"
+    },
+    {
+      "file": 2,
+      "target": "python",
+      "function": "addition_rule_dependent",
+      "planned": 125,
+      "status": "replayed",
+      "certificate": "7a6e02f97e3448cee8537b2a5b2e068c88beaaa10f51189f2cf6ef2a5a5ee96b"
+    },
+    {
+      "file": 3,
+      "target": "c",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 1
+      }
+    },
+    {
+      "file": 3,
+      "target": "cpp",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 1
+      }
+    },
+    {
+      "file": 3,
+      "target": "typescript",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 3,
+      "target": "python",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 3,
+        "errored": 0
+      }
+    },
+    {
+      "file": 3,
+      "target": "c",
+      "function": "representableDelta",
+      "planned": 81,
+      "status": "replayed",
+      "certificate": "029b57ae36a6696a51347429a66aca7e1e3120b60875d8b692eb6576fa192765"
+    },
+    {
+      "file": 3,
+      "target": "cpp",
+      "function": "representableDelta",
+      "planned": 81,
+      "status": "replayed",
+      "certificate": "ae0427f1dc3f8f87b39d4ab1f4021989cac273f90d89b765a2ba470b04161c45"
+    },
+    {
+      "file": 3,
+      "target": "typescript",
+      "function": "representableDelta",
+      "planned": 81,
+      "status": "replayed",
+      "certificate": "c11a177e6663ff8c545617a2f7e5d897009e2c517bc163268af4cfce8ca0ee17"
+    },
+    {
+      "file": 3,
+      "target": "python",
+      "function": "representableDelta",
+      "planned": 81,
+      "status": "replayed",
+      "certificate": "4732360824a62b7592ae73aaa90ae320dcc631f7111f8d651ec87cbd2fd85a7e"
+    },
+    {
+      "file": 4,
+      "target": "c",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 1
+      }
+    },
+    {
+      "file": 4,
+      "target": "cpp",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 1
+      }
+    },
+    {
+      "file": 4,
+      "target": "typescript",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 4,
+      "target": "python",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 3,
+        "errored": 0
+      }
+    },
+    {
+      "file": 4,
+      "target": "c",
+      "function": "twoProductLow",
+      "planned": 25,
+      "status": "replayed",
+      "certificate": "40bed74e44182ea953f484d843ff90c587d4d2c5bfb9720690ede4673e3d0be6"
+    },
+    {
+      "file": 4,
+      "target": "cpp",
+      "function": "twoProductLow",
+      "planned": 25,
+      "status": "replayed",
+      "certificate": "8d4bd92e4dda9d89a6da9fd35cf680a2f7ff40322a8a315863dd21cdab58fba8"
+    },
+    {
+      "file": 4,
+      "target": "typescript",
+      "function": "twoProductLow",
+      "planned": 25,
+      "status": "replayed",
+      "certificate": "bf70b3bfc659a0231bdac9ac3bba0c42e72b97d252eac813bdc8805a7fc60c7a"
+    },
+    {
+      "file": 4,
+      "target": "python",
+      "function": "twoProductLow",
+      "planned": 25,
+      "status": "replayed",
+      "certificate": "168767124e8d7038644c5b093174e9c299822524420a8fd3256e0a3442fc0ab4"
+    },
+    {
+      "file": 5,
+      "target": "c",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 1
+      }
+    },
+    {
+      "file": 5,
+      "target": "cpp",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 1
+      }
+    },
+    {
+      "file": 5,
+      "target": "typescript",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 5,
+      "target": "python",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 3,
+        "errored": 0
+      }
+    },
+    {
+      "file": 5,
+      "target": "c",
+      "function": "midpoint",
+      "planned": 81,
+      "status": "replayed",
+      "certificate": "e8f460e99278a5ae4300d35c4db1f439e6da87841e3aa48e0d0ae951e1f0643c"
+    },
+    {
+      "file": 5,
+      "target": "cpp",
+      "function": "midpoint",
+      "planned": 81,
+      "status": "replayed",
+      "certificate": "98ca96fd942c378afdc7b4d696da819417cf0741a2b1594b38035743f71ed74c"
+    },
+    {
+      "file": 5,
+      "target": "typescript",
+      "function": "midpoint",
+      "planned": 81,
+      "status": "replayed",
+      "certificate": "cb2d3e1caaca21a3106d9faadb1de1964174f439b1dbf24ac605d9ed3918825d"
+    },
+    {
+      "file": 5,
+      "target": "python",
+      "function": "midpoint",
+      "planned": 81,
+      "status": "replayed",
+      "certificate": "f9357a88f2768ee350f249d4cc33b58d1408b496cdcfdfac799f215a97c87262"
+    },
+    {
+      "file": 6,
+      "target": "c",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 1
+      }
+    },
+    {
+      "file": 6,
+      "target": "cpp",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 1
+      }
+    },
+    {
+      "file": 6,
+      "target": "java",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 6,
+      "target": "python",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 3,
+        "errored": 0
+      }
+    },
+    {
+      "file": 6,
+      "target": "c",
+      "function": "triArea",
+      "planned": 125,
+      "status": "replayed",
+      "certificate": "9f939022db70569c58996d2b6ed5b809dd3e3302c8e153efe963c1ea6e65237b"
+    },
+    {
+      "file": 6,
+      "target": "cpp",
+      "function": "triArea",
+      "planned": 125,
+      "status": "replayed",
+      "certificate": "79722ec56798f30184ba0f124e4d9c2d760a5958efbc5db1abf30c7fd65c3811"
+    },
+    {
+      "file": 6,
+      "target": "java",
+      "function": "triArea",
+      "planned": 125,
+      "status": "replayed",
+      "certificate": "fd7a427750efc46e05ab1564d98d2e2660f843cc4a0679619156cf1818df26b4"
+    },
+    {
+      "file": 6,
+      "target": "python",
+      "function": "triArea",
+      "planned": 125,
+      "status": "replayed",
+      "certificate": "55aa782d5303b175716f1f9230f357e8753f8bed0e8670799d0b0f199332a65e"
+    },
+    {
+      "file": 7,
+      "target": "c",
+      "status": "incomplete",
+      "translated": 1,
+      "errors": [],
+      "unsupported": 139,
+      "validation": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 7,
+      "target": "cpp",
+      "status": "failed",
+      "translated": 1,
+      "errors": [],
+      "unsupported": 69,
+      "validation": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 7,
+      "target": "java",
+      "status": "failed",
+      "translated": 1,
+      "errors": [],
+      "unsupported": 69,
+      "validation": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 7,
+      "target": "typescript",
+      "status": "failed",
+      "translated": 1,
+      "errors": [],
+      "unsupported": 6,
+      "validation": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 7,
+      "target": "c",
+      "function": "_posixify",
+      "planned": 8,
+      "status": "different",
+      "failures": [
+        5,
+        7
+      ],
+      "examples": [
+        [
+          [
+            "\u03a9\nX"
+          ],
+          [
+            "Scf892d78"
+          ],
+          [
+            "Scea92d78"
+          ]
+        ],
+        [
+          [
+            "A\u00a0B"
+          ],
+          [
+            "S612d62"
+          ],
+          [
+            "S61c2a062"
+          ]
+        ]
+      ]
+    },
+    {
+      "file": 7,
+      "target": "cpp",
+      "function": "_posixify",
+      "planned": 8,
+      "status": "different",
+      "failures": [
+        5,
+        7
+      ],
+      "examples": [
+        [
+          [
+            "\u03a9\nX"
+          ],
+          [
+            "Scf892d78"
+          ],
+          [
+            "Scea92d78"
+          ]
+        ],
+        [
+          [
+            "A\u00a0B"
+          ],
+          [
+            "S612d62"
+          ],
+          [
+            "S61c2a062"
+          ]
+        ]
+      ]
+    },
+    {
+      "file": 7,
+      "target": "java",
+      "function": "_posixify",
+      "planned": 8,
+      "status": "different",
+      "failures": [
+        7
+      ],
+      "examples": [
+        [
+          [
+            "A\u00a0B"
+          ],
+          [
+            "S612d62"
+          ],
+          [
+            "S61c2a062"
+          ]
+        ]
+      ]
+    },
+    {
+      "file": 7,
+      "target": "typescript",
+      "function": "_posixify",
+      "planned": 8,
+      "status": "executionFailed",
+      "reason": "tsc failed: Subject.ts(5,14): error TS2339: Property 'join' does not exist on type '\"-\"'."
+    },
+    {
+      "file": 8,
+      "target": "c",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0304"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 1
+      }
+    },
+    {
+      "file": 8,
+      "target": "cpp",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0304"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 1
+      }
+    },
+    {
+      "file": 8,
+      "target": "java",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0304"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 8,
+      "target": "typescript",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0304"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 8,
+      "target": "c",
+      "function": "_is_entity_header",
+      "planned": 19,
+      "status": "rejected",
+      "errors": [],
+      "unsupported": 2
+    },
+    {
+      "file": 8,
+      "target": "cpp",
+      "function": "_is_entity_header",
+      "planned": 19,
+      "status": "replayed",
+      "certificate": "60aa7f0bf1d857d5c0247305c3f814cfb81ad553f27dce911cae69529922f05f"
+    },
+    {
+      "file": 8,
+      "target": "java",
+      "function": "_is_entity_header",
+      "planned": 19,
+      "status": "replayed",
+      "certificate": "3caa9c4a573da085746130a91ab4484659f34b76b5f6bdaf0d7152544fb0c3cd"
+    },
+    {
+      "file": 8,
+      "target": "typescript",
+      "function": "_is_entity_header",
+      "planned": 19,
+      "status": "executionFailed",
+      "reason": "tsc failed: Subject.ts(21,105): error TS2339: Property 'lower' does not exist on type 'string'."
+    },
+    {
+      "file": 9,
+      "target": "c",
+      "status": "passed",
+      "translated": 1,
+      "errors": [],
+      "unsupported": 0,
+      "validation": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 9,
+      "target": "cpp",
+      "status": "passed",
+      "translated": 1,
+      "errors": [],
+      "unsupported": 0,
+      "validation": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 9,
+      "target": "java",
+      "status": "passed",
+      "translated": 1,
+      "errors": [],
+      "unsupported": 0,
+      "validation": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 9,
+      "target": "typescript",
+      "status": "passed with warnings",
+      "translated": 1,
+      "errors": [],
+      "unsupported": 0,
+      "validation": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 9,
+      "target": "c",
+      "function": "sum_of_ap_series",
+      "planned": 64,
+      "status": "replayed",
+      "certificate": "eac3e2270e69463e3f2993eb48c6a0cb37065ffb17a4b0f572509f4ff53ea86a"
+    },
+    {
+      "file": 9,
+      "target": "cpp",
+      "function": "sum_of_ap_series",
+      "planned": 64,
+      "status": "replayed",
+      "certificate": "e0cbae2f518551eed5f13a8db224a9afee68317292180679c9d11fb697400037"
+    },
+    {
+      "file": 9,
+      "target": "java",
+      "function": "sum_of_ap_series",
+      "planned": 64,
+      "status": "replayed",
+      "certificate": "ab46b9d073b0305012aaa6cdfc53f1cc85ab4348f2e8072991b25db921e859be"
+    },
+    {
+      "file": 9,
+      "target": "typescript",
+      "function": "sum_of_ap_series",
+      "planned": 64,
+      "status": "replayed",
+      "certificate": "68bd411a2d324b44c1250961c66667f2586b42f8da9c7c0d174fd5672b4714b0"
+    },
+    {
+      "file": 10,
+      "target": "c",
+      "status": "incomplete",
+      "translated": 1,
+      "errors": [],
+      "unsupported": 2,
+      "validation": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 10,
+      "target": "cpp",
+      "status": "incomplete",
+      "translated": 1,
+      "errors": [],
+      "unsupported": 1,
+      "validation": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 10,
+      "target": "java",
+      "status": "incomplete",
+      "translated": 1,
+      "errors": [],
+      "unsupported": 2,
+      "validation": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 10,
+      "target": "typescript",
+      "status": "failed",
+      "translated": 1,
+      "errors": [],
+      "unsupported": 1,
+      "validation": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 10,
+      "target": "c",
+      "function": "is_int_palindrome",
+      "planned": 135,
+      "status": "replayed",
+      "certificate": "0525a16f78f2acc8d9508bbf152b4a9e883e8539a5356e2b01e0c1e1c17be7ac"
+    },
+    {
+      "file": 10,
+      "target": "cpp",
+      "function": "is_int_palindrome",
+      "planned": 135,
+      "status": "replayed",
+      "certificate": "2b67acbfcb6cb51e9f8e5ebf59b2674982821077b1298e0a1f80584d5e10a63f"
+    },
+    {
+      "file": 10,
+      "target": "java",
+      "function": "is_int_palindrome",
+      "planned": 135,
+      "status": "replayed",
+      "certificate": "ff6577b78325d9f0b294245543a679482eb089d4854896ea8f4d57c08aa7aeab"
+    },
+    {
+      "file": 10,
+      "target": "typescript",
+      "function": "is_int_palindrome",
+      "planned": 135,
+      "status": "replayed",
+      "certificate": "d0c697dc87a96531670453d8daa6a53805bbc69109d3c167662e0fac0e902f11"
+    },
+    {
+      "file": 11,
+      "target": "c",
+      "status": "incomplete",
+      "translated": 1,
+      "errors": [],
+      "unsupported": 45,
+      "validation": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 11,
+      "target": "cpp",
+      "status": "passed with warnings",
+      "translated": 1,
+      "errors": [],
+      "unsupported": 0,
+      "validation": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 11,
+      "target": "java",
+      "status": "failed",
+      "translated": 1,
+      "errors": [],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 11,
+      "target": "typescript",
+      "status": "failed",
+      "translated": 1,
+      "errors": [],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 11,
+      "target": "c",
+      "function": "determinant",
+      "planned": 256,
+      "status": "replayed",
+      "certificate": "c15e66cd0a79fae3835a59db1bbdc31e33a6db6f18e09375e6743e523dc16c5a"
+    },
+    {
+      "file": 11,
+      "target": "cpp",
+      "function": "determinant",
+      "planned": 256,
+      "status": "replayed",
+      "certificate": "ef37e2d854b9d4d274e2f53e8e757fc8f4afe2bfd8b88cd68a7d2c565478cfc2"
+    },
+    {
+      "file": 11,
+      "target": "java",
+      "function": "determinant",
+      "planned": 256,
+      "status": "replayed",
+      "certificate": "5421ac9c7ed591bf20292ebacee406a19ffbc248547f99b8fbb3bafada8c3f4a"
+    },
+    {
+      "file": 11,
+      "target": "typescript",
+      "function": "determinant",
+      "planned": 256,
+      "status": "replayed",
+      "certificate": "83369f637dbe8424c3c65785441189e261814ade96671b1112cf7d171313873d"
+    }
+  ]
+}

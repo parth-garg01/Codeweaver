@@ -38,3 +38,35 @@ are by the tool developers and do not estimate repository-wide accuracy.
 | [pallets/click](https://github.com/pallets/click) | LICENSE.txt (BSD 3-Clause) | POSIX name conversion |
 | [pallets/werkzeug](https://github.com/pallets/werkzeug) | LICENSE.txt (BSD 3-Clause) | Entity header classification |
 | [TheAlgorithms/Python](https://github.com/TheAlgorithms/Python) | LICENSE.md (MIT) | Sequence sum, palindrome, determinant |
+
+## Measured results
+
+Of 48 whole-file attempts, 38 failed validation, five were incomplete,
+three passed and two passed with warnings. All five passes came from
+TheAlgorithms/Python. None of the complete files were executed.
+Of 52 function routes, 46 replayed successfully on 4,206 calls. The C
+backend rejected Werkzeug's header classifier. TypeScript observation
+failed for the Click and Werkzeug extracts. These exclusions account for
+46 of 4,276 planned calls.
+
+The remaining 24 calls exercised Click's `_posixify` on C, C++ and Java.
+The [record](../results/oss.json) retains the five differing calls.
+On C and C++, `Ω\nX` returned `Ω-x` instead of `ω-x`. On all three targets
+`A\u00a0B` retained the nonbreaking space instead of returning `a-b`.
+These observations are grouped by input and target, without assuming
+independent causes. See the [reproduction commands](../README.md#check-and-reproduce-the-extensions).
+
+## Compatibility follow-up
+
+The [intermediate run](../results/oss-repaired.json) after the text fixes
+had zero differences on 4,230 comparisons. The private TypeScript functions
+still failed during observation. We added an export only to the temporary
+test module and implemented guarded translation of literal doctest examples.
+The [rerun](../results/oss-final.json) replayed 4,257 comparisons across 51
+routes. C rejected one extract with 19 planned cases. Whole-file outcomes
+were seven passes (four with warnings), two incomplete and 39 failed.
+
+The [seven extra files](additional.json) come from distinct projects and
+were tested as whole files only. [No route passed](../results/oss-additional.json).
+The counts describe one file per repository and four target languages.
+See the [replication instructions](../REPLICATION.md).

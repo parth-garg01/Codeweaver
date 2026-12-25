@@ -1,0 +1,457 @@
+{
+  "environment": {
+    "python": "3.13.18",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "cc": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "c++": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "javac": "javac 21.0.13.0.3",
+    "java": "openjdk 21.0.13.0.3 2026-10-24",
+    "node": "v26.13.0",
+    "tsc": "Version 5.9.3"
+  },
+  "summary": {
+    "wholeFiles": {
+      "failed": 27,
+      "incomplete": 1
+    },
+    "extracts": {},
+    "planned": 0,
+    "executed": 0,
+    "different": 0,
+    "replayed": 0
+  },
+  "records": [
+    {
+      "file": 0,
+      "target": "c",
+      "status": "failed",
+      "translated": 1,
+      "errors": [],
+      "unsupported": 12,
+      "validation": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 0,
+      "target": "cpp",
+      "status": "incomplete",
+      "translated": 1,
+      "errors": [],
+      "unsupported": 6,
+      "validation": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 0,
+      "target": "java",
+      "status": "failed",
+      "translated": 1,
+      "errors": [],
+      "unsupported": 5,
+      "validation": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 0,
+      "target": "typescript",
+      "status": "failed",
+      "translated": 1,
+      "errors": [],
+      "unsupported": 2,
+      "validation": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 1,
+      "target": "c",
+      "status": "failed",
+      "translated": 1,
+      "errors": [],
+      "unsupported": 217,
+      "validation": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 1,
+      "target": "cpp",
+      "status": "failed",
+      "translated": 1,
+      "errors": [],
+      "unsupported": 89,
+      "validation": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 1,
+      "target": "java",
+      "status": "failed",
+      "translated": 1,
+      "errors": [],
+      "unsupported": 88,
+      "validation": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 1,
+      "target": "typescript",
+      "status": "failed",
+      "translated": 1,
+      "errors": [],
+      "unsupported": 12,
+      "validation": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 2,
+      "target": "c",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 1
+      }
+    },
+    {
+      "file": 2,
+      "target": "cpp",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 1
+      }
+    },
+    {
+      "file": 2,
+      "target": "java",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 2,
+      "target": "python",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 3,
+        "errored": 0
+      }
+    },
+    {
+      "file": 3,
+      "target": "c",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 1
+      }
+    },
+    {
+      "file": 3,
+      "target": "cpp",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 1
+      }
+    },
+    {
+      "file": 3,
+      "target": "typescript",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 3,
+      "target": "python",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 3,
+        "errored": 0
+      }
+    },
+    {
+      "file": 4,
+      "target": "cpp",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 1
+      }
+    },
+    {
+      "file": 4,
+      "target": "java",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 4,
+      "target": "typescript",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 4,
+      "target": "python",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 3,
+        "errored": 0
+      }
+    },
+    {
+      "file": 5,
+      "target": "cpp",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 1
+      }
+    },
+    {
+      "file": 5,
+      "target": "java",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 5,
+      "target": "typescript",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 5,
+      "target": "python",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 3,
+        "errored": 0
+      }
+    },
+    {
+      "file": 6,
+      "target": "cpp",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 1
+      }
+    },
+    {
+      "file": 6,
+      "target": "java",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 6,
+      "target": "typescript",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 2,
+        "errored": 0
+      }
+    },
+    {
+      "file": 6,
+      "target": "python",
+      "status": "failed",
+      "translated": 0,
+      "errors": [
+        "CW0420"
+      ],
+      "unsupported": 0,
+      "validation": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 3,
+        "errored": 0
+      }
+    }
+  ]
+}
