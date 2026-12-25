@@ -1,0 +1,662 @@
+[
+  {
+    "line": 1496,
+    "task": "codeforces_1293_B",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "dc62adae8296d23a79b24347de8e53271ae40724e7843e0d47c951e380220797"
+  },
+  {
+    "line": 178,
+    "task": "codeforces_334_A",
+    "log": "CoTranBaseline-python-java.results",
+    "digest": "81474d76b980c874dd6173fe37ead56a439f46081a262a366c9f2713498f1dc8"
+  },
+  {
+    "line": 248,
+    "task": "aizu_p00013_A",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "2bae2eb774fd5d28ceec249a7c78e5404b742334dba2eb8f7dc90f40e839b53d"
+  },
+  {
+    "line": 885,
+    "task": "atcoder_ABC112_A",
+    "log": "codet5-java-python.results",
+    "digest": "2624f8e4ec5ed2bdf171ed3d054f5d6df015303d5a958c82e07fb9dfac5e77b8"
+  },
+  {
+    "line": 1554,
+    "task": "codeforces_794_B",
+    "log": "codet5-python-java.results",
+    "digest": "a976ec5d8d02291f728bdd75424eec7ca45fa40f8bdffb220c977deea0971b93"
+  },
+  {
+    "line": 1556,
+    "task": "aizu_p02037_A",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "4a4f71dd60769c97e1bbb91690439c1b312b5de649a312abb15de122751033b3"
+  },
+  {
+    "line": 79,
+    "task": "codeforces_1107_B",
+    "log": "codet5-java-python.results",
+    "digest": "53407bb5555abf0fe0443b6f5f0520d4f6df6553cc0cb76c9006c25f7e1b92a3"
+  },
+  {
+    "line": 1624,
+    "task": "codeforces_591_A",
+    "log": "codet5-python-java.results",
+    "digest": "3ff28918dd9a0d83bb739fba1eae1694c3d4ef3e1746b58b3958d638c7ac3214"
+  },
+  {
+    "line": 901,
+    "task": "codeforces_1060_A",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "ad1f3b6b171be23c53643d217cf8f149477c331c55f87bac1ecfac34a8269d86"
+  },
+  {
+    "line": 826,
+    "task": "codeforces_270_A",
+    "log": "codet5-java-python.results",
+    "digest": "6070e189ecb623d9f1547db70517bb4e666abb917a3783a4814a22405900d74c"
+  },
+  {
+    "line": 464,
+    "task": "atcoder_ABC085_B",
+    "log": "plbart-python-java.results",
+    "digest": "8919990a4d787bf87ac5a4b62fec62367375840c84414db6001333b27a39f4b6"
+  },
+  {
+    "line": 1687,
+    "task": "codeforces_92_A",
+    "log": "codet5-java-python.results",
+    "digest": "6d7c6fb7f807f0b9c063d24be7cbd76811613a6e28329d2e23da0178a20dc98f"
+  },
+  {
+    "line": 1012,
+    "task": "atcoder_ABC070_B",
+    "log": "codet5-python-java.results",
+    "digest": "06426312f8fe6ebcc71213780aea84f4575819d20cc68cb9a3ce1458f4f3f10c"
+  },
+  {
+    "line": 1160,
+    "task": "codeforces_1041_A",
+    "log": "codet5-java-python.results",
+    "digest": "e4d432462ed4436ec149c9f13319822ec156cd352bb0c73aee8a73b55528da67"
+  },
+  {
+    "line": 1351,
+    "task": "codeforces_23_B",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "ab365bd0d457cd7e44f2d078867c92773fa1d90b940d48bae5a849007289f8e9"
+  },
+  {
+    "line": 347,
+    "task": "codeforces_344_A",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "0af0cb091ebff4df171c4892545abbf4f75ab0395b9db0a02fa32ab2d3f1ea3a"
+  },
+  {
+    "line": 853,
+    "task": "codeforces_1312_A",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "2cad6e97a8d107622fe6e8db76b87f80d4b5ae31929a65be54ec7d171f4e6002"
+  },
+  {
+    "line": 1104,
+    "task": "codeforces_1187_A",
+    "log": "codet5-python-java.results",
+    "digest": "cfce24b3f492c55d968aefbe4fb0884e21d89eb85e2d29d6ce1022e9e1291bd7"
+  },
+  {
+    "line": 402,
+    "task": "codeforces_873_A",
+    "log": "CoTranBaseline-python-java.results",
+    "digest": "c5a9012db1615ff7c69a790450e82b502de5f13569dd40c10df605d0b9a321b3"
+  },
+  {
+    "line": 1723,
+    "task": "codeforces_723_A",
+    "log": "plbart-python-java.results",
+    "digest": "6a65534edcd612722bfdf90dd9c08fd4f447795487277b2c10e29e9c2ac6dda4"
+  },
+  {
+    "line": 1593,
+    "task": "atcoder_ABC108_B",
+    "log": "CoTranBaseline-python-java.results",
+    "digest": "33addd4aa7cc582a2542dec7e3f78138165ecfc05fee0f8b3a1a1d0594ee2cad"
+  },
+  {
+    "line": 610,
+    "task": "codeforces_651_A",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "3430fb3054623013ac61129469393dccfe86cdaada244c2b73b26354947d0198"
+  },
+  {
+    "line": 1097,
+    "task": "codeforces_37_A",
+    "log": "CoTranBaseline-python-java.results",
+    "digest": "51177e5edfeb331b94b9d28f75604f934e4e1d58c46f8d6ab4778e2b0593b89b"
+  },
+  {
+    "line": 456,
+    "task": "codeforces_450_B",
+    "log": "codet5-python-java.results",
+    "digest": "86f829d04f7037d7e7a7795d9e2fda4c34d982f798596d232395c91aed06ca34"
+  },
+  {
+    "line": 200,
+    "task": "codeforces_893_A",
+    "log": "codet5-python-java.results",
+    "digest": "10b24260b803910eb14221680d44f8e774c18ed6978692215fff787397fc4f3f"
+  },
+  {
+    "line": 1410,
+    "task": "codeforces_1455_B",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "4e0015dc80e276e405a8758f30f4087d5be074f9bea09bf8a2d04c24d9d3d099"
+  },
+  {
+    "line": 481,
+    "task": "codeforces_1716_A",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "90d6f481a214b7995471137cd41125f7c639e602a788fad95bab7f2f77064936"
+  },
+  {
+    "line": 1559,
+    "task": "codeforces_570_B",
+    "log": "plbart-python-java.results",
+    "digest": "33c72fd0ae0f155e04dc8b38854ba7af3fa36b252412cf961dc29f91b3d6c9e1"
+  },
+  {
+    "line": 1407,
+    "task": "atcoder_ABC114_C",
+    "log": "codet5-python-java.results",
+    "digest": "1f4d5a99e056a7f7fc2786702a8eb2b1c8c4657ce9209c094836e4c4880058d9"
+  },
+  {
+    "line": 950,
+    "task": "codeforces_764_A",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "50baf860c25753978b4caad32a270b89fb228712ee1ef80fc27ac668f6aa48e7"
+  },
+  {
+    "line": 1629,
+    "task": "codeforces_1213_A",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "efd5474a13b2040527b223d2d9d937e343e962c7e7a1f32551bc56e598ab1615"
+  },
+  {
+    "line": 1118,
+    "task": "codeforces_71_B",
+    "log": "codet5-python-java.results",
+    "digest": "c6504953fa2afada39bd2977fce073126b52751318ec5b17999c3b1fe443cb76"
+  },
+  {
+    "line": 128,
+    "task": "codeforces_596_B",
+    "log": "plbart-java-python.results",
+    "digest": "e439aa3c4e7035edb2909749fc774507c47a57387eb6163cb207b8a7bf244e89"
+  },
+  {
+    "line": 1695,
+    "task": "codeforces_231_A",
+    "log": "codet5-python-java.results",
+    "digest": "6d0e551bcbac562b36beec3d9821a63d4402b9e4ed67715e483fb1c12dfd9bc9"
+  },
+  {
+    "line": 1646,
+    "task": "aizu_p01574_A",
+    "log": "codet5-python-java.results",
+    "digest": "4be4190665549f3236c1011d933571bd46ea6b3c0ef28e22c64054634b46bc6a"
+  },
+  {
+    "line": 1520,
+    "task": "codeforces_336_B",
+    "log": "codet5-python-java.results",
+    "digest": "eeb61068b8905a2d62892b2ba64baa6a354db0da5efeb7c3dee171270c180ce2"
+  },
+  {
+    "line": 1041,
+    "task": "codeforces_617_B",
+    "log": "codet5-java-python.results",
+    "digest": "36560d4878770f22a286b45b50c4e4633a6b018480afd5c6915822007166d002"
+  },
+  {
+    "line": 898,
+    "task": "atcoder_ABC094_D",
+    "log": "plbart-python-java.results",
+    "digest": "efb8fe6b04d22d6684c6e39cc324268776e4fe45bda733abe86b23d50c4ce57e"
+  },
+  {
+    "line": 91,
+    "task": "codeforces_1248_B",
+    "log": "codet5-python-java.results",
+    "digest": "c7249aafdc9bfe8a6dff5fc356af1148cbea44e7c0408cae9f93c12ba3caa1d9"
+  },
+  {
+    "line": 860,
+    "task": "codeforces_456_A",
+    "log": "codet5-java-python.results",
+    "digest": "bcad1316cecf6ae8ce4e7d7e5987aa5f398b6ade69622f09ccd8e85d90570ccc"
+  },
+  {
+    "line": 919,
+    "task": "codeforces_397_B",
+    "log": "CoTranBaseline-python-java.results",
+    "digest": "14beca7b16dfb0b1ac6d4933b8a3348e3340a4936783f98da483ad52cf8d713e"
+  },
+  {
+    "line": 1644,
+    "task": "codeforces_25_A",
+    "log": "plbart-java-python.results",
+    "digest": "8728fdf74b964bd28f3ef500d500f24661d25fd8c9c811ddf40135ff99cceeec"
+  },
+  {
+    "line": 351,
+    "task": "aizu_p00073_A",
+    "log": "codet5-python-java.results",
+    "digest": "a74ebaedcac8fa1f36dbf1827e6987cea7071fff42f740c94be2fef58e4cc08d"
+  },
+  {
+    "line": 1383,
+    "task": "codeforces_306_A",
+    "log": "plbart-python-java.results",
+    "digest": "a84e27b61e3fc8c5a2c861b12898359b6d7b2e339ccb96794402da2b619f0ed6"
+  },
+  {
+    "line": 1519,
+    "task": "aizu_p00291_A",
+    "log": "plbart-python-java.results",
+    "digest": "5376cf533bd3b230dee9da2b9d0dde7a84d4e260410b69b094ff0fb621832ff6"
+  },
+  {
+    "line": 1450,
+    "task": "aizu_p02402_A",
+    "log": "CoTranBaseline-python-java.results",
+    "digest": "a5a2f6c2d933eaeb6af1fe7e0e7ce37928c672ba6586e675439155ecc8eeeb84"
+  },
+  {
+    "line": 943,
+    "task": "codeforces_709_A",
+    "log": "codet5-java-python.results",
+    "digest": "79d7cfec8d57e04730ba58c02b3bb34c0f5bee673e65c0558882a7fc1d0c39a8"
+  },
+  {
+    "line": 1603,
+    "task": "codeforces_1734_B",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "d98569215548f9eccdfb1a2a5b3c73bab0126fcda8f9276934bad7a70a0373d6"
+  },
+  {
+    "line": 1475,
+    "task": "codeforces_821_B",
+    "log": "plbart-python-java.results",
+    "digest": "2ea5094187171c67bc171e3d6cb448607f240b89a6ab0cce712a9befeb9cd516"
+  },
+  {
+    "line": 633,
+    "task": "aizu_p00564_A",
+    "log": "plbart-java-python.results",
+    "digest": "30369af22039f9ee9421fb19f3357908cabb3b4d13a5a9b836a6c4fe17d578b1"
+  },
+  {
+    "line": 747,
+    "task": "codeforces_1452_A",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "f8be07123e7938d1f491f80067cf25554a735ffe5a92035e10be1739cd2b0cf3"
+  },
+  {
+    "line": 24,
+    "task": "codeforces_939_A",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "412a20858adc46180085c9fc101c4e56dbf840c583f3aaf783258c5b44a273f2"
+  },
+  {
+    "line": 984,
+    "task": "aizu_p00595_A",
+    "log": "plbart-java-python.results",
+    "digest": "692195f948973e982ba59f6c6c807b8d6b8e934792825c2dcf7f73a79843552d"
+  },
+  {
+    "line": 1600,
+    "task": "codeforces_534_B",
+    "log": "CoTranBaseline-python-java.results",
+    "digest": "972bb1f5e6759cd6f5ea09fbc3380949116a9640f96925bb0b8e1710d231a8a9"
+  },
+  {
+    "line": 163,
+    "task": "codeforces_272_B",
+    "log": "codet5-java-python.results",
+    "digest": "6f094cda08151db941959a16315c9ea7d56c91b1f81a99aa2f73f5bd8d3b6ef6"
+  },
+  {
+    "line": 251,
+    "task": "aizu_p02022_A",
+    "log": "CoTranBaseline-python-java.results",
+    "digest": "2e0fb81c9821af2bb04adcf1dec881501a5363feec207bcc9bf1759faf618377"
+  },
+  {
+    "line": 616,
+    "task": "codeforces_500_A",
+    "log": "codet5-java-python.results",
+    "digest": "293c2c0d3d5e3aca3d460efee3a7ec173623cb25daf67532f529ecf3fd57fde2"
+  },
+  {
+    "line": 1661,
+    "task": "atcoder_ARC099_A",
+    "log": "CoTranBaseline-python-java.results",
+    "digest": "b7eb4e65530b7bfb51ee953c1cb4df41bbfef890b15ecd1f29422e0c2f795291"
+  },
+  {
+    "line": 1659,
+    "task": "codeforces_672_A",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "57876eaa2cee69b7ab1d5e251dd03f15c45c81e785bd5abbc3efad45139fdd21"
+  },
+  {
+    "line": 466,
+    "task": "aizu_p02025_A",
+    "log": "plbart-java-python.results",
+    "digest": "a22b87079bb481de1dd2704678312d55fc448f9aa1d705b63e16afa24c5490f6"
+  },
+  {
+    "line": 1301,
+    "task": "codeforces_1042_A",
+    "log": "CoTranBaseline-python-java.results",
+    "digest": "dd811b7cff0c0466eed7cfd022db33a32adacbb647f09cbfaf5b5825d83a159a"
+  },
+  {
+    "line": 279,
+    "task": "codeforces_914_B",
+    "log": "plbart-python-java.results",
+    "digest": "a8b76b3a6fd747a4376cd225dcf5dd1ed2e5937422271f82caffe623e5c5980f"
+  },
+  {
+    "line": 1224,
+    "task": "codeforces_1119_A",
+    "log": "codet5-java-python.results",
+    "digest": "b67e458a8202755bde9253c4a6a2e684bfa0f8c73a644aade237789105de1f06"
+  },
+  {
+    "line": 1601,
+    "task": "codeforces_777_B",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "5d253261fb6e69db87e301cb667978b319e2aa3713a294b09b1065eea9be8273"
+  },
+  {
+    "line": 42,
+    "task": "codeforces_450_A",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "54a429fad2a3b9fcac0896bfd54e726767b5ce9fb7908acf2fdfc44dfd5b3541"
+  },
+  {
+    "line": 1440,
+    "task": "atcoder_AGC012_A",
+    "log": "plbart-java-python.results",
+    "digest": "6dbcb0b4a4cd05d899b2fc3201494950569cadab953b2e182a39e7649d61dfd0"
+  },
+  {
+    "line": 105,
+    "task": "codeforces_768_A",
+    "log": "plbart-python-java.results",
+    "digest": "06d592bfdc25c631c5e323b8111c811addff8dfa2541a133b27b4330c91a748e"
+  },
+  {
+    "line": 316,
+    "task": "atcoder_ABC094_B",
+    "log": "plbart-java-python.results",
+    "digest": "fe9bef6a104718e9dec108595504b9fa4d26bb6572424cb245c9bcd669c6fa83"
+  },
+  {
+    "line": 1387,
+    "task": "aizu_p00379_A",
+    "log": "codet5-java-python.results",
+    "digest": "fe8207cb0b879104065674a0f104ab7915403f969a60022f6b4c5415b33d0a88"
+  },
+  {
+    "line": 1536,
+    "task": "atcoder_ABC120_C",
+    "log": "codet5-java-python.results",
+    "digest": "636530187bcfe555755455ddde817e5b46bf7efdfb3f1454f5f5126d6e242ea5"
+  },
+  {
+    "line": 1612,
+    "task": "aizu_p00096_A",
+    "log": "plbart-java-python.results",
+    "digest": "53bbddc8c844a015843296a5788bf6ca6e1724f57d408bb6a39fe0c6b824ad39"
+  },
+  {
+    "line": 695,
+    "task": "codeforces_1647_A",
+    "log": "plbart-java-python.results",
+    "digest": "a5b72d04b66076247d73cc9b8756f10e6e61b2aeff2de007311412b3a279f5c4"
+  },
+  {
+    "line": 203,
+    "task": "codeforces_986_B",
+    "log": "codet5-python-java.results",
+    "digest": "6ae622695393272c0d8235ded091ce702498a3831eb8347efb73e20ea62d881b"
+  },
+  {
+    "line": 1464,
+    "task": "codeforces_706_B",
+    "log": "plbart-java-python.results",
+    "digest": "4f53ca369efe773b4985af01d9120f9216cf64a6c098e0f0374cf1d315698122"
+  },
+  {
+    "line": 19,
+    "task": "codeforces_1013_A",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "c41de031e7ac74d19cdfd22229cff89d99cac7bf704a5ce548fac2021e3460dd"
+  },
+  {
+    "line": 317,
+    "task": "codeforces_1138_A",
+    "log": "plbart-java-python.results",
+    "digest": "70535e8d1c2b7ceb9bf7df1c79d96473974a5a9eb9048ea82ac71d40d68a9bed"
+  },
+  {
+    "line": 328,
+    "task": "codeforces_1201_B",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "44dbea6564874d282390467e35c105faafaaa467ce20bb63f9115e006da5e277"
+  },
+  {
+    "line": 815,
+    "task": "codeforces_496_A",
+    "log": "codet5-python-java.results",
+    "digest": "5f33e5203d882cef33daff36abbaeca40a4f5673ad3e64b9bfcdf191bd24bd86"
+  },
+  {
+    "line": 1352,
+    "task": "codeforces_469_A",
+    "log": "codet5-java-python.results",
+    "digest": "e1e1e1aa6e63d804ae7dbc6a798177721d29435ea89b8d0e1cf8e8f4e92947b7"
+  },
+  {
+    "line": 1070,
+    "task": "codeforces_569_A",
+    "log": "plbart-python-java.results",
+    "digest": "a8f53ca9473983a5373170a1658f7552e471c76d61dbb0abdb5f6267a936ee21"
+  },
+  {
+    "line": 184,
+    "task": "codeforces_631_A",
+    "log": "codet5-java-python.results",
+    "digest": "b5ca466b944a68541d3b4e272cb0137b5c2339757d59420d204cc8d44b3c7fcf"
+  },
+  {
+    "line": 1321,
+    "task": "codeforces_612_B",
+    "log": "CoTranBaseline-python-java.results",
+    "digest": "3736b4276392814d5d51779adaf42500a0268b818087ad4a771c3c45efd20206"
+  },
+  {
+    "line": 425,
+    "task": "codeforces_265_B",
+    "log": "codet5-python-java.results",
+    "digest": "e1da7244c76a8bc1d0dabb960ceacdabb4f02baaccc811f35636a559396ffa2b"
+  },
+  {
+    "line": 883,
+    "task": "atcoder_ABC072_C",
+    "log": "CoTranBaseline-python-java.results",
+    "digest": "4b4b0a7938e27f6f54e60afaf10449ac02ca9cc63692d69c63b8a3514e8ed901"
+  },
+  {
+    "line": 181,
+    "task": "codeforces_1150_A",
+    "log": "CoTranBaseline-python-java.results",
+    "digest": "2fc5c340308d1625c06ebca2c8bb36d12cb5d2773f546a35e791a511a864db7b"
+  },
+  {
+    "line": 1281,
+    "task": "aizu_p00542_A",
+    "log": "CoTranBaseline-python-java.results",
+    "digest": "c1c4c2a3242916e5a241bbc47cb632322bb8eecc79f3773d2a1c68d2eb2ea963"
+  },
+  {
+    "line": 1200,
+    "task": "atcoder_AGC003_C",
+    "log": "plbart-python-java.results",
+    "digest": "f30ee292e3a1418d4b0491980c981795f06d60bc73ad9e7680d48ceb7c3903dc"
+  },
+  {
+    "line": 226,
+    "task": "codeforces_110_B",
+    "log": "plbart-java-python.results",
+    "digest": "47db7ce0e46f23aed0fa72c2e426242638525faa1636624c5bcbb7ed45e2ef37"
+  },
+  {
+    "line": 754,
+    "task": "codeforces_514_A",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "408926198455f287041e11bf2e9f0a7141e013bd2a9428b61e0b138850e7b1d2"
+  },
+  {
+    "line": 557,
+    "task": "codeforces_1672_A",
+    "log": "codet5-java-python.results",
+    "digest": "c0d61a76a000961137c7c7b50be625105747dc9ce1ffc3dbaaf0e25e32e07e08"
+  },
+  {
+    "line": 933,
+    "task": "codeforces_749_B",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "db1ab19c5cc9ad71db10273d3e0fd9912f1677dd6a2ac86abcbc826c0383b935"
+  },
+  {
+    "line": 875,
+    "task": "codeforces_268_A",
+    "log": "plbart-java-python.results",
+    "digest": "dc9bb6cf855e2c017da3a6b5dbb37bc8d16551eb12784f198e9521af52bdfc9f"
+  },
+  {
+    "line": 1034,
+    "task": "codeforces_242_A",
+    "log": "CoTranBaseline-python-java.results",
+    "digest": "3583070cc88bd4d6015aacae6b945484405c40476e2419ea44324b78403dfe1d"
+  },
+  {
+    "line": 265,
+    "task": "codeforces_624_B",
+    "log": "codet5-python-java.results",
+    "digest": "b2d4a64de859c1396d460d2de82a967dbccea46db3554ea74c42421dd6ff2524"
+  },
+  {
+    "line": 792,
+    "task": "codeforces_1520_B",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "bfabc038a6178b3f502b7bd61ffb0825cca8ec982b6fbf7bc0803bdfd2f7dbd6"
+  },
+  {
+    "line": 1029,
+    "task": "aizu_p00565_A",
+    "log": "codet5-java-python.results",
+    "digest": "556005d7b0d8f227617061c0868f0ceb7f604de7da76836d26b881f4e6ebecb8"
+  },
+  {
+    "line": 561,
+    "task": "codeforces_134_A",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "b091fee8fc4c5b6b7d5cff105aab06ba117270fbf4a0b9525e126e29fee88320"
+  },
+  {
+    "line": 1700,
+    "task": "aizu_p00274_A",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "750b2dabfcbd2c396585e558b5578b75f57ac1ef0b377cb35ee8b2d13c4c0094"
+  },
+  {
+    "line": 130,
+    "task": "codeforces_933_A",
+    "log": "CoTranBaseline-java-python.results",
+    "digest": "84f79e5cdf678251b7a1ccc6976689468fe9e291f8db541436a5632f1d9252a9"
+  },
+  {
+    "line": 973,
+    "task": "codeforces_1185_A",
+    "log": "CoTranBaseline-python-java.results",
+    "digest": "1b378aa6fc7382e049d4d2ff41b2c7895fee3fb018783dfb27550dc15772f9e5"
+  },
+  {
+    "line": 548,
+    "task": "codeforces_459_A",
+    "log": "plbart-python-java.results",
+    "digest": "8632b6555783f995fe56f29032c1e2bccd49ce81c071b4011ac6d651a5b9e95e"
+  },
+  {
+    "line": 1621,
+    "task": "aizu_p00003_A",
+    "log": "codet5-python-java.results",
+    "digest": "5f1cdb92d81416a6fa35d69c745894fa04baf6ce91f513310d8387ea599afd4b"
+  },
+  {
+    "line": 1531,
+    "task": "atcoder_ARC075_A",
+    "log": "codet5-java-python.results",
+    "digest": "3ab558380c91f2bc2b69ce188cbe6f23caa4b9697f3f668cb52aba7bdcf9cffa"
+  },
+  {
+    "line": 724,
+    "task": "codeforces_222_A",
+    "log": "codet5-java-python.results",
+    "digest": "36f4719e336df11f667c0b619d838bb5906d2aa0b26ae4db864a077f915de98f"
+  },
+  {
+    "line": 1426,
+    "task": "codeforces_1642_B",
+    "log": "CoTranBaseline-python-java.results",
+    "digest": "24cffe5031712e244521862c7fa06f8d98d9b7c65eaf3526421a09267322a821"
+  },
+  {
+    "line": 176,
+    "task": "codeforces_581_B",
+    "log": "CoTranBaseline-python-java.results",
+    "digest": "890e1aab14edd67bb16aa95442e2f4b2739403b155e2bfcc4c538cbe2dc4989f"
+  },
+  {
+    "line": 196,
+    "task": "codeforces_1016_A",
+    "log": "CoTranBaseline-python-java.results",
+    "digest": "22b429b02dcfbc142e3f6213d9560310bd6e744b51d2363d3d320afd992b3806"
+  },
+  {
+    "line": 414,
+    "task": "codeforces_789_B",
+    "log": "plbart-python-java.results",
+    "digest": "585bd54220188d5b2eb8a73556b5ce63a3f2fadb0e70662d20dde950b66cf187"
+  },
+  {
+    "line": 273,
+    "task": "codeforces_1020_B",
+    "log": "codet5-java-python.results",
+    "digest": "fa7714b01d0ca65b9aed4a96901b1a1aa64a7bbb1ba1ff62902709a99f3010d6"
+  },
+  {
+    "line": 374,
+    "task": "codeforces_340_A",
+    "log": "plbart-python-java.results",
+    "digest": "25f247ed3e5d16e743258a2bf20161d8710f366ce97856667b3f1bd09617f2dd"
+  }
+]

@@ -1,0 +1,1234 @@
+[
+  {
+    "id": "W001",
+    "problem": "aizu_p00013_A",
+    "input": "1\n6\n0\n8\n10\n0\n0\n0",
+    "reference": "6\n10\n8\n1",
+    "A": "1\n6\n0\n8\n10\n0\n0\n0",
+    "B": "6\n10\n8\n1"
+  },
+  {
+    "id": "W002",
+    "problem": "codeforces_599_A",
+    "input": "10 20 30",
+    "reference": "60",
+    "A": "60",
+    "B": "10"
+  },
+  {
+    "id": "W003",
+    "problem": "atcoder_ABC061_A",
+    "input": "1 3 2",
+    "reference": "Yes",
+    "A": "Yes",
+    "B": "No"
+  },
+  {
+    "id": "W004",
+    "problem": "codeforces_706_B",
+    "input": "5\n3 10 8 6 11\n4\n1\n10\n3\n11",
+    "reference": "0\n4\n1\n5",
+    "A": "0\n4\n1\n5",
+    "B": "-11\n-2\n-9\n-1"
+  },
+  {
+    "id": "W005",
+    "problem": "codeforces_25_A",
+    "input": "5\n2 4 7 8 10",
+    "reference": "3",
+    "A": "3",
+    "B": "4"
+  },
+  {
+    "id": "W006",
+    "problem": "codeforces_336_B",
+    "input": "1 1",
+    "reference": "2.0000000000",
+    "A": "0.0",
+    "B": "2.0"
+  },
+  {
+    "id": "W007",
+    "problem": "codeforces_1452_A",
+    "input": "5\n5 5\n3 4\n7 1\n0 0\n2 0",
+    "reference": "10\n7\n13\n0\n3",
+    "A": "10\n7\n13\n0\n3",
+    "B": "12\n6\n0\n-3\n-3"
+  },
+  {
+    "id": "W008",
+    "problem": "atcoder_ABC053_A",
+    "input": "1000",
+    "reference": "ABC",
+    "A": "ARC",
+    "B": "ABC"
+  },
+  {
+    "id": "W009",
+    "problem": "codeforces_1041_A",
+    "input": "4\n10 13 12 8",
+    "reference": "2",
+    "A": "2",
+    "B": "6"
+  },
+  {
+    "id": "W010",
+    "problem": "codeforces_134_A",
+    "input": "5\n1 2 3 4 5",
+    "reference": "1\n3",
+    "A": "3.0\n3",
+    "B": "1\n3"
+  },
+  {
+    "id": "W011",
+    "problem": "codeforces_1013_A",
+    "input": "5\n1 2 3 4 5\n2 1 4 3 5",
+    "reference": "Yes",
+    "A": "NO",
+    "B": "YES"
+  },
+  {
+    "id": "W012",
+    "problem": "codeforces_581_B",
+    "input": "5\n1 2 3 1 2",
+    "reference": "3 2 0 2 0",
+    "A": "3 2 0 2 0",
+    "B": "1 2 3 1 2"
+  },
+  {
+    "id": "W013",
+    "problem": "aizu_p02116_A",
+    "input": "2",
+    "reference": "1",
+    "A": "1",
+    "B": "2"
+  },
+  {
+    "id": "W014",
+    "problem": "codeforces_1138_A",
+    "input": "7\n2 2 2 1 1 2 2",
+    "reference": "4",
+    "A": "4",
+    "B": "2"
+  },
+  {
+    "id": "W015",
+    "problem": "codeforces_1061_A",
+    "input": "5 11",
+    "reference": "3",
+    "A": "121",
+    "B": "3"
+  },
+  {
+    "id": "W016",
+    "problem": "atcoder_ABC094_B",
+    "input": "5 3 3\n1 2 4",
+    "reference": "1",
+    "A": "0",
+    "B": "1"
+  },
+  {
+    "id": "W017",
+    "problem": "aizu_p00542_A",
+    "input": "100\n34\n76\n42\n10\n0",
+    "reference": "228",
+    "A": "228",
+    "B": "128"
+  },
+  {
+    "id": "W018",
+    "problem": "codeforces_1119_A",
+    "input": "5\n1 2 3 2 3",
+    "reference": "4",
+    "A": "1",
+    "B": "4"
+  },
+  {
+    "id": "W019",
+    "problem": "codeforces_1016_A",
+    "input": "3 5\n3 7 9",
+    "reference": "0 2 1",
+    "A": "0",
+    "B": "0 2 1"
+  },
+  {
+    "id": "W020",
+    "problem": "codeforces_669_A",
+    "input": "1",
+    "reference": "1",
+    "A": "2",
+    "B": "1"
+  },
+  {
+    "id": "W021",
+    "problem": "atcoder_ABC081_A",
+    "input": "101",
+    "reference": "2",
+    "A": "1",
+    "B": "2"
+  },
+  {
+    "id": "W022",
+    "problem": "atcoder_ARC094_A",
+    "input": "10 34 21",
+    "reference": "20",
+    "A": "20",
+    "B": "51"
+  },
+  {
+    "id": "W023",
+    "problem": "codeforces_1020_B",
+    "input": "3\n2 3 2",
+    "reference": "2 2 3",
+    "A": "2 2 3",
+    "B": "2 3 2"
+  },
+  {
+    "id": "W024",
+    "problem": "codeforces_764_A",
+    "input": "1 1 10",
+    "reference": "10",
+    "A": "1",
+    "B": "10"
+  },
+  {
+    "id": "W025",
+    "problem": "codeforces_379_A",
+    "input": "4 2",
+    "reference": "7",
+    "A": "7",
+    "B": "6"
+  },
+  {
+    "id": "W026",
+    "problem": "codeforces_873_A",
+    "input": "4 2 2\n3 6 7 10",
+    "reference": "13",
+    "A": "4",
+    "B": "13"
+  },
+  {
+    "id": "W027",
+    "problem": "atcoder_ABC062_A",
+    "input": "1 3",
+    "reference": "Yes",
+    "A": "Yes",
+    "B": "No"
+  },
+  {
+    "id": "W028",
+    "problem": "codeforces_592_B",
+    "input": "5",
+    "reference": "9",
+    "A": "-5",
+    "B": "9"
+  },
+  {
+    "id": "W029",
+    "problem": "codeforces_340_A",
+    "input": "2 3 6 18",
+    "reference": "3",
+    "A": "6",
+    "B": "3"
+  },
+  {
+    "id": "W030",
+    "problem": "codeforces_821_B",
+    "input": "1 5",
+    "reference": "30",
+    "A": "5",
+    "B": "30"
+  },
+  {
+    "id": "W031",
+    "problem": "aizu_p02402_A",
+    "input": "5\n10 1 5 4 17",
+    "reference": "1 17 37",
+    "A": "17 2147483647 37",
+    "B": "1 17 37"
+  },
+  {
+    "id": "W032",
+    "problem": "codeforces_306_A",
+    "input": "12 3",
+    "reference": "4 4 4",
+    "A": "4 4 4",
+    "B": "121212"
+  },
+  {
+    "id": "W033",
+    "problem": "codeforces_893_A",
+    "input": "3\n1\n1\n2",
+    "reference": "YES",
+    "A": "NO",
+    "B": "YES"
+  },
+  {
+    "id": "W034",
+    "problem": "codeforces_397_B",
+    "input": "2\n5 2 3\n6 4 5",
+    "reference": "Yes\nNo",
+    "A": "Yes\nNo",
+    "B": "No\nNo"
+  },
+  {
+    "id": "W035",
+    "problem": "atcoder_ABC108_B",
+    "input": "0 1 1 0",
+    "reference": "2 1 1 2",
+    "A": "2 1 1 2",
+    "B": "1 1 1"
+  },
+  {
+    "id": "W036",
+    "problem": "codeforces_1213_A",
+    "input": "3\n1 2 3",
+    "reference": "1",
+    "A": "1",
+    "B": "7"
+  },
+  {
+    "id": "W037",
+    "problem": "aizu_p02025_A",
+    "input": "2 2\n1 2\n4 8",
+    "reference": "60",
+    "A": "24",
+    "B": "60"
+  },
+  {
+    "id": "W038",
+    "problem": "codeforces_265_B",
+    "input": "2\n1\n2",
+    "reference": "5",
+    "A": "5",
+    "B": "1"
+  },
+  {
+    "id": "W039",
+    "problem": "codeforces_23_B",
+    "input": "1\n3",
+    "reference": "1",
+    "A": "2\n1",
+    "B": "1"
+  },
+  {
+    "id": "W040",
+    "problem": "codeforces_926_A",
+    "input": "1 10",
+    "reference": "7",
+    "A": "80",
+    "B": "7"
+  },
+  {
+    "id": "W041",
+    "problem": "codeforces_1248_B",
+    "input": "3\n1 2 3",
+    "reference": "26",
+    "A": "1",
+    "B": "26"
+  },
+  {
+    "id": "W042",
+    "problem": "codeforces_1716_A",
+    "input": "4\n1\n3\n4\n12",
+    "reference": "2\n1\n2\n4",
+    "A": "1\n1\n2\n4",
+    "B": "2\n1\n2\n4"
+  },
+  {
+    "id": "W043",
+    "problem": "codeforces_777_B",
+    "input": "3\n123\n321",
+    "reference": "0\n2",
+    "A": "0\n2",
+    "B": "0"
+  },
+  {
+    "id": "W044",
+    "problem": "codeforces_919_B",
+    "input": "1",
+    "reference": "19",
+    "A": "19",
+    "B": "11"
+  },
+  {
+    "id": "W045",
+    "problem": "atcoder_ABC047_A",
+    "input": "10 30 20",
+    "reference": "Yes",
+    "A": "Yes",
+    "B": "No"
+  },
+  {
+    "id": "W046",
+    "problem": "codeforces_459_A",
+    "input": "0 0 0 1",
+    "reference": "1 0 1 1",
+    "A": "1 0 1 1",
+    "B": "-1"
+  },
+  {
+    "id": "W047",
+    "problem": "codeforces_496_A",
+    "input": "3\n1 4 6",
+    "reference": "5",
+    "A": "5",
+    "B": "3"
+  },
+  {
+    "id": "W048",
+    "problem": "codeforces_591_A",
+    "input": "100\n50\n50",
+    "reference": "50",
+    "A": "50.0",
+    "B": "1"
+  },
+  {
+    "id": "W049",
+    "problem": "codeforces_334_A",
+    "input": "2",
+    "reference": "1 4\n2 3",
+    "A": "5 5",
+    "B": "1 4\n2 3"
+  },
+  {
+    "id": "W050",
+    "problem": "codeforces_70_A",
+    "input": "3",
+    "reference": "9",
+    "A": "9",
+    "B": "0"
+  },
+  {
+    "id": "W051",
+    "problem": "atcoder_ABC122_D",
+    "input": "3",
+    "reference": "61",
+    "A": "8",
+    "B": "61"
+  },
+  {
+    "id": "W052",
+    "problem": "codeforces_1185_A",
+    "input": "5 2 6 3",
+    "reference": "2",
+    "A": "2",
+    "B": "14"
+  },
+  {
+    "id": "W053",
+    "problem": "codeforces_1143_B",
+    "input": "390",
+    "reference": "216",
+    "A": "1062",
+    "B": "216"
+  },
+  {
+    "id": "W054",
+    "problem": "codeforces_569_A",
+    "input": "5 2 2",
+    "reference": "2",
+    "A": "2",
+    "B": "1.0"
+  },
+  {
+    "id": "W055",
+    "problem": "aizu_p00595_A",
+    "input": "57 38\n60 84",
+    "reference": "19\n12",
+    "A": "19\n12",
+    "B": "2"
+  },
+  {
+    "id": "W056",
+    "problem": "codeforces_1060_B",
+    "input": "35",
+    "reference": "17",
+    "A": "17",
+    "B": "8"
+  },
+  {
+    "id": "W057",
+    "problem": "codeforces_617_B",
+    "input": "3\n0 1 0",
+    "reference": "1",
+    "A": "1",
+    "B": "0"
+  },
+  {
+    "id": "W058",
+    "problem": "atcoder_AGC025_A",
+    "input": "7392",
+    "reference": "21",
+    "A": "7",
+    "B": "21"
+  },
+  {
+    "id": "W059",
+    "problem": "codeforces_933_A",
+    "input": "4\n1 2 1 2",
+    "reference": "4",
+    "A": "4",
+    "B": "1"
+  },
+  {
+    "id": "W060",
+    "problem": "codeforces_268_A",
+    "input": "3\n1 2\n2 4\n3 4",
+    "reference": "1",
+    "A": "0",
+    "B": "1"
+  },
+  {
+    "id": "W061",
+    "problem": "codeforces_214_A",
+    "input": "9 3",
+    "reference": "1",
+    "A": "1",
+    "B": "0"
+  },
+  {
+    "id": "W062",
+    "problem": "codeforces_1201_B",
+    "input": "4\n1 1 2 2",
+    "reference": "YES",
+    "A": "NO",
+    "B": "YES"
+  },
+  {
+    "id": "W063",
+    "problem": "codeforces_37_A",
+    "input": "3\n1 2 3",
+    "reference": "1 3",
+    "A": "1 1",
+    "B": "1 3"
+  },
+  {
+    "id": "W064",
+    "problem": "codeforces_242_A",
+    "input": "3 2 1 1",
+    "reference": "3\n2 1\n3 1\n3 2",
+    "A": "0\n2 2",
+    "B": "3\n2 1\n3 1\n3 2"
+  },
+  {
+    "id": "W065",
+    "problem": "codeforces_1293_B",
+    "input": "1",
+    "reference": "1.000000000000",
+    "A": "2.0",
+    "B": "1.0"
+  },
+  {
+    "id": "W066",
+    "problem": "codeforces_1312_A",
+    "input": "2\n6 3\n7 3",
+    "reference": "YES\nNO",
+    "A": "NO\nYES",
+    "B": "YES\nNO"
+  },
+  {
+    "id": "W067",
+    "problem": "codeforces_1734_B",
+    "input": "3\n1\n2\n3",
+    "reference": "1 \n1 \n1 1 \n1 \n1 1 \n1 0 1",
+    "A": "1 \n1 \n1 1 \n1 \n1 1 \n1 0 1",
+    "B": "1\n1\n1"
+  },
+  {
+    "id": "W068",
+    "problem": "codeforces_534_B",
+    "input": "5 6\n4 2",
+    "reference": "26",
+    "A": "32",
+    "B": "26"
+  },
+  {
+    "id": "W069",
+    "problem": "codeforces_55_A",
+    "input": "1",
+    "reference": "YES",
+    "A": "NO",
+    "B": "YES"
+  },
+  {
+    "id": "W070",
+    "problem": "codeforces_110_B",
+    "input": "5",
+    "reference": "abcda",
+    "A": "abcda",
+    "B": "aabab"
+  },
+  {
+    "id": "W071",
+    "problem": "atcoder_ABC048_B",
+    "input": "4 8 2",
+    "reference": "3",
+    "A": "4",
+    "B": "3"
+  },
+  {
+    "id": "W072",
+    "problem": "aizu_p00003_A",
+    "input": "3\n4 3 5\n4 3 6\n8 8 8",
+    "reference": "YES\nNO\nNO",
+    "A": "NO\nNO\nYES",
+    "B": "YES\nNO\nNO"
+  },
+  {
+    "id": "W073",
+    "problem": "codeforces_1060_A",
+    "input": "11\n00000000008",
+    "reference": "1",
+    "A": "1",
+    "B": "12"
+  },
+  {
+    "id": "W074",
+    "problem": "atcoder_ABC042_A",
+    "input": "5 5 7",
+    "reference": "YES",
+    "A": "YES",
+    "B": "NO"
+  },
+  {
+    "id": "W075",
+    "problem": "codeforces_86_A",
+    "input": "3 7",
+    "reference": "20",
+    "A": "20",
+    "B": "0"
+  },
+  {
+    "id": "W076",
+    "problem": "codeforces_190_A",
+    "input": "1 2",
+    "reference": "2 2",
+    "A": "2 2",
+    "B": "12"
+  },
+  {
+    "id": "W077",
+    "problem": "codeforces_678_B",
+    "input": "2016",
+    "reference": "2044",
+    "A": "2044",
+    "B": "2016"
+  },
+  {
+    "id": "W078",
+    "problem": "aizu_p02439_A",
+    "input": "4 5 3",
+    "reference": "3 5",
+    "A": "45",
+    "B": "3 5"
+  },
+  {
+    "id": "W079",
+    "problem": "codeforces_450_B",
+    "input": "2 3\n3",
+    "reference": "1",
+    "A": "1",
+    "B": "3"
+  },
+  {
+    "id": "W080",
+    "problem": "codeforces_789_B",
+    "input": "3 2 30 4\n6 14 25 48",
+    "reference": "3",
+    "A": "9223372036854775807",
+    "B": "3"
+  },
+  {
+    "id": "W081",
+    "problem": "codeforces_570_B",
+    "input": "3 1",
+    "reference": "2",
+    "A": "2",
+    "B": "0"
+  },
+  {
+    "id": "W082",
+    "problem": "atcoder_ARC075_A",
+    "input": "6\n1\n2\n3\n4\n5\n6",
+    "reference": "21",
+    "A": "21",
+    "B": "1"
+  },
+  {
+    "id": "W083",
+    "problem": "codeforces_469_A",
+    "input": "4\n3 1 2 3\n2 2 4",
+    "reference": "I become the guy.",
+    "A": "I become the guy.",
+    "B": "Oh, my keyboard!"
+  },
+  {
+    "id": "W084",
+    "problem": "aizu_p00274_A",
+    "input": "2\n3 2\n3\n0 1 1\n1\n1000\n0",
+    "reference": "3\nNA\n2",
+    "A": "3\nNA\n2",
+    "B": "0\n0\n0"
+  },
+  {
+    "id": "W085",
+    "problem": "codeforces_622_A",
+    "input": "3",
+    "reference": "2",
+    "A": "2",
+    "B": "-3"
+  },
+  {
+    "id": "W086",
+    "problem": "codeforces_1558_B",
+    "input": "3 998244353",
+    "reference": "5",
+    "A": "5",
+    "B": "1"
+  },
+  {
+    "id": "W087",
+    "problem": "aizu_p00379_A",
+    "input": "16 2 1000",
+    "reference": "2",
+    "A": "2",
+    "B": "1000"
+  },
+  {
+    "id": "W088",
+    "problem": "codeforces_723_A",
+    "input": "7 1 4",
+    "reference": "6",
+    "A": "6",
+    "B": "-3"
+  },
+  {
+    "id": "W089",
+    "problem": "codeforces_1182_A",
+    "input": "4",
+    "reference": "4",
+    "A": "4",
+    "B": "16"
+  },
+  {
+    "id": "W090",
+    "problem": "codeforces_92_A",
+    "input": "4 11",
+    "reference": "0",
+    "A": "-1",
+    "B": "0"
+  },
+  {
+    "id": "W091",
+    "problem": "aizu_p00376_A",
+    "input": "20 30",
+    "reference": "10",
+    "A": "0",
+    "B": "10"
+  },
+  {
+    "id": "W092",
+    "problem": "codeforces_1107_B",
+    "input": "3\n1 5\n5 2\n3 1",
+    "reference": "5\n38\n19",
+    "A": "4\n43\n26",
+    "B": "5\n38\n19"
+  },
+  {
+    "id": "W093",
+    "problem": "codeforces_631_A",
+    "input": "5\n1 2 4 3 2\n2 3 3 12 1",
+    "reference": "22",
+    "A": "22",
+    "B": "15"
+  },
+  {
+    "id": "W094",
+    "problem": "codeforces_71_B",
+    "input": "10 10 54",
+    "reference": "10 10 10 10 10 4 0 0 0 0",
+    "A": "10 10 10 10 10 4 0 0 0 0",
+    "B": "10 10 10 10 10 10 10 10 10 10"
+  },
+  {
+    "id": "W095",
+    "problem": "atcoder_ABC070_B",
+    "input": "0 75 25 100",
+    "reference": "50",
+    "A": "50",
+    "B": "0"
+  },
+  {
+    "id": "W096",
+    "problem": "atcoder_AGC002_A",
+    "input": "1 3",
+    "reference": "Positive",
+    "A": "Negative",
+    "B": "Positive"
+  },
+  {
+    "id": "W097",
+    "problem": "aizu_p00564_A",
+    "input": "10 3 100 5 180",
+    "reference": "360",
+    "A": "360",
+    "B": "4"
+  },
+  {
+    "id": "W098",
+    "problem": "codeforces_270_A",
+    "input": "3\n30\n60\n90",
+    "reference": "NO\nYES\nYES",
+    "A": "NO\nNO\nNO",
+    "B": "NO\nYES\nYES"
+  },
+  {
+    "id": "W099",
+    "problem": "codeforces_651_A",
+    "input": "3 5",
+    "reference": "6",
+    "A": "6",
+    "B": "0"
+  },
+  {
+    "id": "W100",
+    "problem": "atcoder_AGC012_A",
+    "input": "2\n5 2 8 5 1 5",
+    "reference": "10",
+    "A": "10",
+    "B": "6"
+  },
+  {
+    "id": "W101",
+    "problem": "aizu_p01998_A",
+    "input": "3",
+    "reference": "2",
+    "A": "0",
+    "B": "2"
+  },
+  {
+    "id": "W102",
+    "problem": "aizu_p00291_A",
+    "input": "3 1 4 0 4 1",
+    "reference": "0",
+    "A": "0",
+    "B": "1"
+  },
+  {
+    "id": "W103",
+    "problem": "atcoder_ABC079_B",
+    "input": "5",
+    "reference": "11",
+    "A": "11",
+    "B": "9"
+  },
+  {
+    "id": "W104",
+    "problem": "codeforces_914_B",
+    "input": "3\n4 5 7",
+    "reference": "Conan",
+    "A": "Conan",
+    "B": "Conan\nConan\nConan"
+  },
+  {
+    "id": "W105",
+    "problem": "atcoder_AGC003_C",
+    "input": "1\n114",
+    "reference": "0",
+    "A": "1",
+    "B": "0"
+  },
+  {
+    "id": "W106",
+    "problem": "codeforces_761_A",
+    "input": "2 3",
+    "reference": "YES",
+    "A": "NO",
+    "B": "YES"
+  },
+  {
+    "id": "W107",
+    "problem": "aizu_p00096_A",
+    "input": "2\n3\n35",
+    "reference": "10\n20\n8436",
+    "A": "4008004\n12028020005\n1",
+    "B": "10\n20\n8436"
+  },
+  {
+    "id": "W108",
+    "problem": "atcoder_ABC085_B",
+    "input": "4\n10\n8\n8\n6",
+    "reference": "3",
+    "A": "3",
+    "B": "6"
+  },
+  {
+    "id": "W109",
+    "problem": "atcoder_ABC114_C",
+    "input": "575",
+    "reference": "4",
+    "A": "0",
+    "B": "4"
+  },
+  {
+    "id": "W110",
+    "problem": "codeforces_222_A",
+    "input": "3 2\n3 1 1",
+    "reference": "1",
+    "A": "2",
+    "B": "1"
+  },
+  {
+    "id": "W111",
+    "problem": "aizu_p02137_A",
+    "input": "5700",
+    "reference": "5500",
+    "A": "11",
+    "B": "5500"
+  },
+  {
+    "id": "W112",
+    "problem": "codeforces_171_A",
+    "input": "3 14",
+    "reference": "44",
+    "A": "44",
+    "B": "17"
+  },
+  {
+    "id": "W113",
+    "problem": "aizu_p01574_A",
+    "input": "6 2\n2\n5",
+    "reference": "Yes",
+    "A": "Yes",
+    "B": "No"
+  },
+  {
+    "id": "W114",
+    "problem": "codeforces_678_A",
+    "input": "5 3",
+    "reference": "6",
+    "A": "2",
+    "B": "6"
+  },
+  {
+    "id": "W115",
+    "problem": "atcoder_ABC083_C",
+    "input": "3 20",
+    "reference": "3",
+    "A": "2",
+    "B": "3"
+  },
+  {
+    "id": "W116",
+    "problem": "codeforces_96_B",
+    "input": "4500",
+    "reference": "4747",
+    "A": "2",
+    "B": "4747"
+  },
+  {
+    "id": "W117",
+    "problem": "aizu_p02022_A",
+    "input": "3 2\n3 1 5\n2 4",
+    "reference": "54",
+    "A": "6",
+    "B": "54"
+  },
+  {
+    "id": "W118",
+    "problem": "codeforces_596_B",
+    "input": "5\n1 2 3 4 5",
+    "reference": "5",
+    "A": "4",
+    "B": "5"
+  },
+  {
+    "id": "W119",
+    "problem": "codeforces_30_A",
+    "input": "2 18 2",
+    "reference": "3",
+    "A": "3",
+    "B": "5"
+  },
+  {
+    "id": "W120",
+    "problem": "codeforces_546_A",
+    "input": "3 17 4",
+    "reference": "13",
+    "A": "-50",
+    "B": "13"
+  },
+  {
+    "id": "W121",
+    "problem": "codeforces_79_A",
+    "input": "2 2",
+    "reference": "Ciel",
+    "A": "Hanako",
+    "B": "Ciel"
+  },
+  {
+    "id": "W122",
+    "problem": "atcoder_ABC072_C",
+    "input": "7\n3 1 4 1 5 9 2",
+    "reference": "4",
+    "A": "2",
+    "B": "4"
+  },
+  {
+    "id": "W123",
+    "problem": "aizu_p02037_A",
+    "input": "5 8\n2 2",
+    "reference": "8",
+    "A": "8",
+    "B": "0"
+  },
+  {
+    "id": "W124",
+    "problem": "atcoder_ABC120_C",
+    "input": "0",
+    "reference": "0",
+    "A": "1",
+    "B": "0"
+  },
+  {
+    "id": "W125",
+    "problem": "codeforces_986_B",
+    "input": "5\n2 4 5 1 3",
+    "reference": "Petr",
+    "A": "Petr",
+    "B": "Um_nik"
+  },
+  {
+    "id": "W126",
+    "problem": "codeforces_1520_B",
+    "input": "6\n1\n2\n3\n4\n5\n100",
+    "reference": "1\n2\n3\n4\n5\n18",
+    "A": "1\n2\n3\n4\n5\n23",
+    "B": "1\n2\n3\n4\n5\n18"
+  },
+  {
+    "id": "W127",
+    "problem": "codeforces_450_A",
+    "input": "5 2\n1 3 1 4 2",
+    "reference": "4",
+    "A": "4",
+    "B": "3"
+  },
+  {
+    "id": "W128",
+    "problem": "codeforces_500_A",
+    "input": "8 4\n1 2 1 2 1 2 1",
+    "reference": "YES",
+    "A": "NO",
+    "B": "YES"
+  },
+  {
+    "id": "W129",
+    "problem": "atcoder_ABC112_A",
+    "input": "2\n1\n1",
+    "reference": "2",
+    "A": "H",
+    "B": "2"
+  },
+  {
+    "id": "W130",
+    "problem": "atcoder_ABC094_D",
+    "input": "5\n6 9 4 2 11",
+    "reference": "11 6",
+    "A": "1111",
+    "B": "11 6"
+  },
+  {
+    "id": "W131",
+    "problem": "codeforces_581_A",
+    "input": "3 1",
+    "reference": "1 1",
+    "A": "0 0",
+    "B": "1 1"
+  },
+  {
+    "id": "W132",
+    "problem": "codeforces_760_B",
+    "input": "4 6 2",
+    "reference": "2",
+    "A": "2",
+    "B": "4"
+  },
+  {
+    "id": "W133",
+    "problem": "codeforces_456_A",
+    "input": "2\n1 2\n2 1",
+    "reference": "Happy Alex",
+    "A": "Happy Alex",
+    "B": "Poor Alex"
+  },
+  {
+    "id": "W134",
+    "problem": "atcoder_ARC099_A",
+    "input": "7 3\n1 2 3 4 5 6 7",
+    "reference": "3",
+    "A": "3",
+    "B": "0"
+  },
+  {
+    "id": "W135",
+    "problem": "codeforces_514_A",
+    "input": "27",
+    "reference": "22",
+    "A": "45",
+    "B": "22"
+  },
+  {
+    "id": "W136",
+    "problem": "codeforces_1042_A",
+    "input": "4\n6\n1\n1\n1\n1",
+    "reference": "3 7",
+    "A": "3 7",
+    "B": "1 1"
+  },
+  {
+    "id": "W137",
+    "problem": "codeforces_939_A",
+    "input": "5\n2 4 5 1 3",
+    "reference": "YES",
+    "A": "NO",
+    "B": "YES"
+  },
+  {
+    "id": "W138",
+    "problem": "codeforces_709_A",
+    "input": "2 7 10\n5 6",
+    "reference": "1",
+    "A": "1",
+    "B": "0"
+  },
+  {
+    "id": "W139",
+    "problem": "codeforces_1036_A",
+    "input": "4 3",
+    "reference": "1",
+    "A": "0",
+    "B": "1"
+  },
+  {
+    "id": "W140",
+    "problem": "codeforces_1455_B",
+    "input": "5\n1\n2\n3\n4\n5",
+    "reference": "1\n3\n2\n3\n4",
+    "A": "1\n1\n2\n2\n3",
+    "B": "1\n3\n2\n3\n4"
+  },
+  {
+    "id": "W141",
+    "problem": "codeforces_672_A",
+    "input": "3",
+    "reference": "3",
+    "A": "33",
+    "B": "3"
+  },
+  {
+    "id": "W142",
+    "problem": "codeforces_58_B",
+    "input": "10",
+    "reference": "10 5 1",
+    "A": "10 5 1",
+    "B": "1 2 5"
+  },
+  {
+    "id": "W143",
+    "problem": "aizu_p00565_A",
+    "input": "5\n0 1 0 0 0",
+    "reference": "2",
+    "A": "2",
+    "B": "9"
+  },
+  {
+    "id": "W144",
+    "problem": "codeforces_897_B",
+    "input": "2 100",
+    "reference": "33",
+    "A": "3",
+    "B": "33"
+  },
+  {
+    "id": "W145",
+    "problem": "codeforces_768_A",
+    "input": "2\n1 5",
+    "reference": "0",
+    "A": "-3",
+    "B": "0"
+  },
+  {
+    "id": "W146",
+    "problem": "codeforces_624_B",
+    "input": "3\n2 5 5",
+    "reference": "11",
+    "A": "11",
+    "B": "7"
+  },
+  {
+    "id": "W147",
+    "problem": "codeforces_344_A",
+    "input": "6\n10\n10\n10\n01\n10\n10",
+    "reference": "3",
+    "A": "1",
+    "B": "3"
+  },
+  {
+    "id": "W148",
+    "problem": "codeforces_579_A",
+    "input": "5",
+    "reference": "2",
+    "A": "3",
+    "B": "2"
+  },
+  {
+    "id": "W149",
+    "problem": "codeforces_272_B",
+    "input": "3\n1 2 4",
+    "reference": "3",
+    "A": "3",
+    "B": "0"
+  },
+  {
+    "id": "W150",
+    "problem": "atcoder_ABC086_B",
+    "input": "1 21",
+    "reference": "Yes",
+    "A": "Yes",
+    "B": "No"
+  },
+  {
+    "id": "W151",
+    "problem": "codeforces_1672_A",
+    "input": "2\n4\n2 4 2 1\n1\n1",
+    "reference": "errorgorn\nmaomao90",
+    "A": "maomao90\nerrorgorn",
+    "B": "errorgorn\nmaomao90"
+  },
+  {
+    "id": "W152",
+    "problem": "codeforces_612_B",
+    "input": "3\n3 1 2",
+    "reference": "3",
+    "A": "3",
+    "B": "0"
+  },
+  {
+    "id": "W153",
+    "problem": "codeforces_1642_B",
+    "input": "2\n3\n1 1 2\n6\n5 1 2 2 2 4",
+    "reference": "2 2 3 \n4 4 4 4 5 6",
+    "A": "1 2 \n1 2 4 5",
+    "B": "2 2 3\n4 4 4 4 5 6"
+  },
+  {
+    "id": "W154",
+    "problem": "codeforces_1647_A",
+    "input": "5\n1\n2\n3\n4\n5",
+    "reference": "1\n2\n21\n121\n212",
+    "A": "1\n2\n21\n121\n212",
+    "B": "[]\n[]\n[12]\n[12, 12]\n[12, 12, 12]"
+  }
+]
