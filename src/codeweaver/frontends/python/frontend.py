@@ -97,7 +97,60 @@ def parse_source(source: str, path: str) -> ParseResult:
     return ParseResult(module, diagnostics)
 
 
+def _example_checks(tree: ast.Module, ctx: ConversionContext) -> None:
+    """Translate a standalone doctest entry point only if every example is a literal check."""
+    if not tree.body or not isinstance(tree.body[-1], ast.If):
+        return
+    guard = tree.body[-1]
+    if (
+        guard.orelse
+        or ast.unparse(guard.test) != "__name__ == '__main__'"
+        or [ast.unparse(s) for s in guard.body] != ["import doctest", "doctest.testmod()"]
+    ):
+        return
+    import doctest
+
+    checks: list[ast.stmt] = []
+    if not all(isinstance(n, ast.FunctionDef) for n in tree.body[:-1]) or ast.get_docstring(tree):
+        return
+    for fn in tree.body[:-1]:
+        assert isinstance(fn, ast.FunctionDef)
+        if fn.decorator_list:
+            return
+        try:
+            examples = doctest.DocTestParser().get_examples(ast.get_docstring(fn) or "")
+            for example in examples:
+                call = ast.parse(example.source.strip(), mode="eval").body
+                wanted = ast.literal_eval(example.want.strip())
+                if (
+                    example.options
+                    or not isinstance(call, ast.Call)
+                    or not isinstance(call.func, ast.Name)
+                    or call.func.id != fn.name
+                    or call.keywords
+                    or type(wanted) not in (int, bool)
+                    or any(type(ast.literal_eval(a)) is not int for a in call.args)
+                ):
+                    return
+                check = ast.Assert(
+                    test=ast.Compare(left=call, ops=[ast.Eq()], comparators=[ast.Constant(wanted)]),
+                    msg=None,
+                )
+                checks.append(ast.fix_missing_locations(ast.copy_location(check, guard.body[1])))
+        except (ValueError, SyntaxError, TypeError, RecursionError):
+            return
+    if checks:
+        ctx.diagnostics.warning(
+            "CW0419",
+            "literal doctest examples translated to assertions without doctest reporting",
+            stage="frontend/python",
+            span=ctx.span(guard),
+        )
+        guard.body = checks
+
+
 def _convert_module(tree: ast.Module, path: str, ctx: ConversionContext) -> IRModule:
+    _example_checks(tree, ctx)
     module = IRModule(
         name=module_name_for_path(path),
         path=path,

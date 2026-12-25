@@ -422,6 +422,13 @@ def execute(
                 "compiled",
             )
             (folder / "compiled" / path.with_suffix(".js").name).rename(folder / "subject.mjs")
+            # Python private functions stay private in shipped TypeScript.
+            # Expose a requested binding only in the temporary observation driver.
+            if not original and re.fullmatch(r"_[A-Za-z0-9_]+", name):
+                subject = folder / "subject.mjs"
+                if re.search(rf"^function {name}\(", subject.read_text(), re.M):
+                    with subject.open("a") as module:
+                        module.write(f"\nexport {{ {name} }};\n")
             output = _run(folder, "node", "--input-type=module", "-e", _JS)
     else:
         output = _compiled(folder, lang, path, name, spec, rows, files, original)
