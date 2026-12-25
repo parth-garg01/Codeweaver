@@ -60,3 +60,28 @@ correctness checks and timed-loop checksum checks.
 
 Use `python3.13 -m research.architecture --audit research/results/architecture.json`
 to recompute these summaries from the saved trials.
+
+## Repeat and portable native run
+
+The [repeat](results/architecture-repeat.json) used the same 24 output
+fingerprint sets with the updated timer wrapper. Its median ratios were
+1.585, 1.277 and 1.092 in the same order. We also ran the single-ISA path
+on [native arm64](results/native-arm64.json). Both runs used the working
+tree based on 6a1b879. The revision field records HEAD only.
+
+For independent measurements on a native Linux or macOS host with Python
+3.13, Git, C11 and C++20 compilers, use the same checkout and run
+
+```sh
+export PYTHONPATH=src:.
+python3.13 -m research.architecture --native --record /tmp/native.json
+python3.13 -m research.architecture --audit /tmp/native.json
+```
+
+The native path uses the default compiler ISA and checks the binary against
+the Python host architecture. macOS additionally rejects Rosetta execution.
+On Linux verify the physical CPU and absence of emulation independently.
+Compare generated file hashes and toolchain metadata before interpreting
+timings. The single-host command reports median nanoseconds per call.
+Different hosts are independent runs and cannot form paired trials.
+Native Linux and native x86-64 remain untested.

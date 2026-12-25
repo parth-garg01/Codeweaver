@@ -1,0 +1,570 @@
+{
+  "metadata": {
+    "revision": "6a1b879d62be39c0e29a004acbdd33826f4f69e2",
+    "host": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "cpu": "Apple M5",
+    "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "cppCompiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "python": "3.13.18",
+    "seed": 241226,
+    "rows": 256,
+    "trials": 8,
+    "execution": {
+      "arm64": "native"
+    }
+  },
+  "measurements": [
+    {
+      "name": "recursive",
+      "source": "python",
+      "target": "c",
+      "outputs": {
+        "CMakeLists.txt": "299f80a85749ebf7ad1cd760cf3cb642a0da836a87b4cadcb6fa92f5633a4caa",
+        "src/app/mathbox.c": "5e6569e79b3c0090d4f9b60887c03f9975bd3a480a6466d954388d066c732cae",
+        "src/app/mathbox.h": "32f52f146975e38c7580974f936b697dfcc99f8cf912dfba5c2a1b395fb8abdf",
+        "src/cw_runtime/cw.h": "c7d4c44dec6d933f028658ff89c35680b5ca3ee64ed9baf15cde4b4f87637903"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        34796125,
+        32386875,
+        32132958,
+        31989916,
+        31747250,
+        31811459,
+        31610000,
+        31775166
+      ],
+      "medianNs": 31900687.5
+    },
+    {
+      "name": "recursive",
+      "source": "typescript",
+      "target": "cpp",
+      "outputs": {
+        "CMakeLists.txt": "57a2d1d0a7b951e5e19b102cf4559bb7587fc8a6ff61b33f53cfab3153776e7e",
+        "src/app/mathbox.cpp": "133f115b704c339f9ce2655eb73b9efb547d0768daa0f22f4c032d33dbe71714",
+        "src/app/mathbox.hpp": "3571523bc7a191a89ada397c994953061c0bc363ea5cd7fca7f82928e41af998",
+        "src/cw_runtime/runtime.hpp": "f06b8ba356a311582ae617d895f34806bf20d2728596b051ac3cd9126ee4d407"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        29903125,
+        31134583,
+        30176833,
+        29610708,
+        30158000,
+        30230833,
+        31028375,
+        29158625
+      ],
+      "medianNs": 30167416.5
+    },
+    {
+      "name": "loop",
+      "source": "typescript",
+      "target": "cpp",
+      "outputs": {
+        "CMakeLists.txt": "57a2d1d0a7b951e5e19b102cf4559bb7587fc8a6ff61b33f53cfab3153776e7e",
+        "src/app/mathbox.cpp": "868cb9ff777731360571fdad7d8d7ec73ebf3c2491228e6959b5d428d2836600",
+        "src/app/mathbox.hpp": "6b2bb680d05f4da35e6d26bffb38f81d2ba991bf3ee59c7ce6988babde145d9c",
+        "src/cw_runtime/runtime.hpp": "f06b8ba356a311582ae617d895f34806bf20d2728596b051ac3cd9126ee4d407"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        4173500,
+        4235375,
+        4333208,
+        4350791,
+        4372750,
+        4396667,
+        4399792,
+        4445875
+      ],
+      "medianNs": 4361770.5
+    },
+    {
+      "name": "polynomial",
+      "source": "python",
+      "target": "cpp",
+      "outputs": {
+        "CMakeLists.txt": "57a2d1d0a7b951e5e19b102cf4559bb7587fc8a6ff61b33f53cfab3153776e7e",
+        "src/app/mathbox.cpp": "1af51f1e7d043548e22052965f89fbc71ec1ff81f615961678ea5d7a009818ae",
+        "src/app/mathbox.hpp": "9b04debb7dcc28e70f3519579981c1f235162a292bd3ce0b399a3a6ad8730826",
+        "src/cw_runtime/runtime.hpp": "f06b8ba356a311582ae617d895f34806bf20d2728596b051ac3cd9126ee4d407"
+      },
+      "calls": 4194304,
+      "trialsNs": [
+        4017167,
+        3976958,
+        3974250,
+        4054167,
+        4100333,
+        4140875,
+        3940417,
+        3936875
+      ],
+      "medianNs": 3997062.5
+    },
+    {
+      "name": "loop",
+      "source": "java",
+      "target": "c",
+      "outputs": {
+        "CMakeLists.txt": "299f80a85749ebf7ad1cd760cf3cb642a0da836a87b4cadcb6fa92f5633a4caa",
+        "src/app/mathbox.c": "8d9f90e4868e0eff662801902c3e402e979cbdddc0f01d65008ccc563a9fc565",
+        "src/app/mathbox.h": "4abdfe788fcc23fe70033aed90d23f6d220ec59a753e584a339487f9a33b29fa",
+        "src/cw_runtime/cw.h": "c7d4c44dec6d933f028658ff89c35680b5ca3ee64ed9baf15cde4b4f87637903"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        5689333,
+        5630334,
+        5711792,
+        5656292,
+        5705625,
+        5679667,
+        5705834,
+        5686959
+      ],
+      "medianNs": 5688146.0
+    },
+    {
+      "name": "loop",
+      "source": "java",
+      "target": "cpp",
+      "outputs": {
+        "CMakeLists.txt": "57a2d1d0a7b951e5e19b102cf4559bb7587fc8a6ff61b33f53cfab3153776e7e",
+        "src/app/mathbox.cpp": "e16980afc90dd54afdff5c27eb25efacb779f0f71fc59ec934a87f36e023a8aa",
+        "src/app/mathbox.hpp": "17d909e563f6551e5a8c350cc002fd92172fb8eb34cdb66e668505f4494ce7e6",
+        "src/cw_runtime/runtime.hpp": "f06b8ba356a311582ae617d895f34806bf20d2728596b051ac3cd9126ee4d407"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        5603375,
+        5621333,
+        5600041,
+        5677459,
+        5620250,
+        5624917,
+        5600166,
+        5649583
+      ],
+      "medianNs": 5620791.5
+    },
+    {
+      "name": "polynomial",
+      "source": "java",
+      "target": "cpp",
+      "outputs": {
+        "CMakeLists.txt": "57a2d1d0a7b951e5e19b102cf4559bb7587fc8a6ff61b33f53cfab3153776e7e",
+        "src/app/mathbox.cpp": "0df9591d88e12767240cfcaa8c0f2e19a195632574bed00cd90905a4734759f2",
+        "src/app/mathbox.hpp": "4e85e75e9c7bd50fd8fdcc353352e8b5671865a8a8f71b21c47d55c3ddad50e4",
+        "src/cw_runtime/runtime.hpp": "f06b8ba356a311582ae617d895f34806bf20d2728596b051ac3cd9126ee4d407"
+      },
+      "calls": 4194304,
+      "trialsNs": [
+        2971000,
+        2905542,
+        2919416,
+        2906459,
+        2900000,
+        2936625,
+        2967542,
+        2977500
+      ],
+      "medianNs": 2928020.5
+    },
+    {
+      "name": "recursive",
+      "source": "cpp",
+      "target": "c",
+      "outputs": {
+        "CMakeLists.txt": "299f80a85749ebf7ad1cd760cf3cb642a0da836a87b4cadcb6fa92f5633a4caa",
+        "src/app/mathbox.c": "c05e0eab97828a278fd789f077aa7d021ff21dacfb94ef5b9621805819118fee",
+        "src/app/mathbox.h": "d35cccd2de685f40f66f9e0d184331324d322e6fc00694821b4000680c5f0191",
+        "src/cw_runtime/cw.h": "c7d4c44dec6d933f028658ff89c35680b5ca3ee64ed9baf15cde4b4f87637903"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        32064625,
+        32749083,
+        33418583,
+        31713667,
+        31852958,
+        32767708,
+        32016750,
+        31982167
+      ],
+      "medianNs": 32040687.5
+    },
+    {
+      "name": "recursive",
+      "source": "java",
+      "target": "cpp",
+      "outputs": {
+        "CMakeLists.txt": "57a2d1d0a7b951e5e19b102cf4559bb7587fc8a6ff61b33f53cfab3153776e7e",
+        "src/app/mathbox.cpp": "e18c70d9d7a375cd1b1f75bb98fc41d2ec86ae6a35dad785e15a41231a74d358",
+        "src/app/mathbox.hpp": "4e85e75e9c7bd50fd8fdcc353352e8b5671865a8a8f71b21c47d55c3ddad50e4",
+        "src/cw_runtime/runtime.hpp": "f06b8ba356a311582ae617d895f34806bf20d2728596b051ac3cd9126ee4d407"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        36703709,
+        36494000,
+        36528583,
+        36744167,
+        36433583,
+        36457542,
+        36786334,
+        36573875
+      ],
+      "medianNs": 36551229.0
+    },
+    {
+      "name": "polynomial",
+      "source": "typescript",
+      "target": "c",
+      "outputs": {
+        "CMakeLists.txt": "299f80a85749ebf7ad1cd760cf3cb642a0da836a87b4cadcb6fa92f5633a4caa",
+        "src/app/mathbox.c": "722bc08ad28c664c6eddd15bb978fda995e516cc503a967fd7a7a1cc8cefa23f",
+        "src/app/mathbox.h": "88652d5c408f4bb4e935445939c84c522fb0e6b6e2f29769f6f447746b4abc7c",
+        "src/cw_runtime/cw.h": "c7d4c44dec6d933f028658ff89c35680b5ca3ee64ed9baf15cde4b4f87637903"
+      },
+      "calls": 4194304,
+      "trialsNs": [
+        3974667,
+        4007875,
+        4006250,
+        4029917,
+        4067208,
+        3956458,
+        3960959,
+        4158875
+      ],
+      "medianNs": 4007062.5
+    },
+    {
+      "name": "loop",
+      "source": "cpp",
+      "target": "c",
+      "outputs": {
+        "CMakeLists.txt": "299f80a85749ebf7ad1cd760cf3cb642a0da836a87b4cadcb6fa92f5633a4caa",
+        "src/app/mathbox.c": "abc2f249a464e9e79e1b4ccd3bbee8037c26c4f6478d1c019ecae595c5f06caa",
+        "src/app/mathbox.h": "33d3cc6f29f1ff566eae2690667e6340616cfc89c4f37b32fb08a1a9719dae81",
+        "src/cw_runtime/cw.h": "c7d4c44dec6d933f028658ff89c35680b5ca3ee64ed9baf15cde4b4f87637903"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        4639625,
+        4601500,
+        4418667,
+        4439667,
+        4631375,
+        4399375,
+        4431500,
+        4753459
+      ],
+      "medianNs": 4520583.5
+    },
+    {
+      "name": "polynomial",
+      "source": "python",
+      "target": "c",
+      "outputs": {
+        "CMakeLists.txt": "299f80a85749ebf7ad1cd760cf3cb642a0da836a87b4cadcb6fa92f5633a4caa",
+        "src/app/mathbox.c": "8a5e42d6a72c6165c7cd94661fcea042e881d90ec216142b7cd1c746f2b57c6b",
+        "src/app/mathbox.h": "32f52f146975e38c7580974f936b697dfcc99f8cf912dfba5c2a1b395fb8abdf",
+        "src/cw_runtime/cw.h": "c7d4c44dec6d933f028658ff89c35680b5ca3ee64ed9baf15cde4b4f87637903"
+      },
+      "calls": 4194304,
+      "trialsNs": [
+        4074083,
+        4118333,
+        4208708,
+        4155791,
+        3955875,
+        3995125,
+        4066666,
+        4038583
+      ],
+      "medianNs": 4070374.5
+    },
+    {
+      "name": "polynomial",
+      "source": "java",
+      "target": "c",
+      "outputs": {
+        "CMakeLists.txt": "299f80a85749ebf7ad1cd760cf3cb642a0da836a87b4cadcb6fa92f5633a4caa",
+        "src/app/mathbox.c": "1aee2921719387589e097bcbf11b1f5340d96324b7a953468956474e8ecec25a",
+        "src/app/mathbox.h": "f4aeaa38522f5fb43caca2aef68056c9a145988e06bcc0973c90ccb82782a2ac",
+        "src/cw_runtime/cw.h": "c7d4c44dec6d933f028658ff89c35680b5ca3ee64ed9baf15cde4b4f87637903"
+      },
+      "calls": 4194304,
+      "trialsNs": [
+        2932791,
+        2946208,
+        2945375,
+        2966542,
+        2937791,
+        2943000,
+        3107708,
+        2928250
+      ],
+      "medianNs": 2944187.5
+    },
+    {
+      "name": "recursive",
+      "source": "typescript",
+      "target": "c",
+      "outputs": {
+        "CMakeLists.txt": "299f80a85749ebf7ad1cd760cf3cb642a0da836a87b4cadcb6fa92f5633a4caa",
+        "src/app/mathbox.c": "64ebb0e11aa81f61af57f944c5bce79fb1401e285afc5f048f3751daaa59d827",
+        "src/app/mathbox.h": "88652d5c408f4bb4e935445939c84c522fb0e6b6e2f29769f6f447746b4abc7c",
+        "src/cw_runtime/cw.h": "c7d4c44dec6d933f028658ff89c35680b5ca3ee64ed9baf15cde4b4f87637903"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        31011542,
+        29601334,
+        30119458,
+        30365416,
+        30353125,
+        30459750,
+        29911542,
+        29562833
+      ],
+      "medianNs": 30236291.5
+    },
+    {
+      "name": "polynomial",
+      "source": "c",
+      "target": "cpp",
+      "outputs": {
+        "CMakeLists.txt": "57a2d1d0a7b951e5e19b102cf4559bb7587fc8a6ff61b33f53cfab3153776e7e",
+        "src/app/mathbox.cpp": "1f0f52873e0c63f78ad14ced789043d8e9643283573776fc9c4101bbb67c4f27",
+        "src/app/mathbox.hpp": "3e9273c4a985aa67f34e43467049f781f3cc3aadb30095e569ddbf0aceabb15a",
+        "src/cw_runtime/runtime.hpp": "f06b8ba356a311582ae617d895f34806bf20d2728596b051ac3cd9126ee4d407"
+      },
+      "calls": 4194304,
+      "trialsNs": [
+        4008417,
+        3947584,
+        4044166,
+        3986750,
+        3979167,
+        3948167,
+        4095875,
+        4028209
+      ],
+      "medianNs": 3997583.5
+    },
+    {
+      "name": "recursive",
+      "source": "python",
+      "target": "cpp",
+      "outputs": {
+        "CMakeLists.txt": "57a2d1d0a7b951e5e19b102cf4559bb7587fc8a6ff61b33f53cfab3153776e7e",
+        "src/app/mathbox.cpp": "a0bd1c105470ce69c3ad8935fb12cc90705479b2184c461174908d73654fda1d",
+        "src/app/mathbox.hpp": "9b04debb7dcc28e70f3519579981c1f235162a292bd3ce0b399a3a6ad8730826",
+        "src/cw_runtime/runtime.hpp": "f06b8ba356a311582ae617d895f34806bf20d2728596b051ac3cd9126ee4d407"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        32574291,
+        32829916,
+        30765958,
+        32012500,
+        33038958,
+        32140042,
+        32370542,
+        31735541
+      ],
+      "medianNs": 32255292.0
+    },
+    {
+      "name": "loop",
+      "source": "c",
+      "target": "cpp",
+      "outputs": {
+        "CMakeLists.txt": "57a2d1d0a7b951e5e19b102cf4559bb7587fc8a6ff61b33f53cfab3153776e7e",
+        "src/app/mathbox.cpp": "ec68677f2ad4e446e34e25b2f0820273d41533e2b6514d1d93e080151cc20904",
+        "src/app/mathbox.hpp": "4c7bb0d32f6f53879a2327a719f53f5da1155f01729f8163a922002868173756",
+        "src/cw_runtime/runtime.hpp": "f06b8ba356a311582ae617d895f34806bf20d2728596b051ac3cd9126ee4d407"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        4175208,
+        4366416,
+        4377291,
+        4377458,
+        4586750,
+        4183292,
+        4364333,
+        4189958
+      ],
+      "medianNs": 4365374.5
+    },
+    {
+      "name": "polynomial",
+      "source": "typescript",
+      "target": "cpp",
+      "outputs": {
+        "CMakeLists.txt": "57a2d1d0a7b951e5e19b102cf4559bb7587fc8a6ff61b33f53cfab3153776e7e",
+        "src/app/mathbox.cpp": "576fae2fc0d5cecf23d4b977aab6b17724102f5023224b553a58e4c5bd8ea795",
+        "src/app/mathbox.hpp": "3571523bc7a191a89ada397c994953061c0bc363ea5cd7fca7f82928e41af998",
+        "src/cw_runtime/runtime.hpp": "f06b8ba356a311582ae617d895f34806bf20d2728596b051ac3cd9126ee4d407"
+      },
+      "calls": 4194304,
+      "trialsNs": [
+        3935042,
+        4040959,
+        3977500,
+        3960708,
+        4000500,
+        3951833,
+        3961500,
+        3966916
+      ],
+      "medianNs": 3964208.0
+    },
+    {
+      "name": "loop",
+      "source": "typescript",
+      "target": "c",
+      "outputs": {
+        "CMakeLists.txt": "299f80a85749ebf7ad1cd760cf3cb642a0da836a87b4cadcb6fa92f5633a4caa",
+        "src/app/mathbox.c": "3ee7116663dcc6ed24cb76d799750e6f96d27df73627c080bd54fe525837d06e",
+        "src/app/mathbox.h": "31b6e61d2bbdcaa64b9d66a0b00ce9c616171066a1b166d383fd0fad0b7d3791",
+        "src/cw_runtime/cw.h": "c7d4c44dec6d933f028658ff89c35680b5ca3ee64ed9baf15cde4b4f87637903"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        4605208,
+        4454500,
+        5328625,
+        4631083,
+        4617583,
+        4643875,
+        4402500,
+        5335208
+      ],
+      "medianNs": 4624333.0
+    },
+    {
+      "name": "polynomial",
+      "source": "cpp",
+      "target": "c",
+      "outputs": {
+        "CMakeLists.txt": "299f80a85749ebf7ad1cd760cf3cb642a0da836a87b4cadcb6fa92f5633a4caa",
+        "src/app/mathbox.c": "bb04cbe2a35856efe8b77ee9d1dc008b0ff28eb1a3c821721b713ae078d59984",
+        "src/app/mathbox.h": "d35cccd2de685f40f66f9e0d184331324d322e6fc00694821b4000680c5f0191",
+        "src/cw_runtime/cw.h": "c7d4c44dec6d933f028658ff89c35680b5ca3ee64ed9baf15cde4b4f87637903"
+      },
+      "calls": 4194304,
+      "trialsNs": [
+        4091917,
+        3970208,
+        4080458,
+        4008083,
+        3963667,
+        3991959,
+        3998375,
+        4060666
+      ],
+      "medianNs": 4003229.0
+    },
+    {
+      "name": "recursive",
+      "source": "c",
+      "target": "cpp",
+      "outputs": {
+        "CMakeLists.txt": "57a2d1d0a7b951e5e19b102cf4559bb7587fc8a6ff61b33f53cfab3153776e7e",
+        "src/app/mathbox.cpp": "9ef524da8eacf268bf99cb1ee81fd67d214dcc21509c87271441ee6dd87947bd",
+        "src/app/mathbox.hpp": "3e9273c4a985aa67f34e43467049f781f3cc3aadb30095e569ddbf0aceabb15a",
+        "src/cw_runtime/runtime.hpp": "f06b8ba356a311582ae617d895f34806bf20d2728596b051ac3cd9126ee4d407"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        31823875,
+        31204125,
+        32413000,
+        32205750,
+        31249791,
+        31523041,
+        32749875,
+        31472833
+      ],
+      "medianNs": 31673458.0
+    },
+    {
+      "name": "loop",
+      "source": "python",
+      "target": "cpp",
+      "outputs": {
+        "CMakeLists.txt": "57a2d1d0a7b951e5e19b102cf4559bb7587fc8a6ff61b33f53cfab3153776e7e",
+        "src/app/mathbox.cpp": "917b30813af69640bd1fb6307052be0fb3c61253dd82935724e48b36f69d7239",
+        "src/app/mathbox.hpp": "e4cc31fbbe019a181208f2c3f97154170bd974632aec42cfb9a99f71286caf70",
+        "src/cw_runtime/runtime.hpp": "f06b8ba356a311582ae617d895f34806bf20d2728596b051ac3cd9126ee4d407"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        4256084,
+        4198375,
+        4326291,
+        4154166,
+        4237833,
+        4318208,
+        4227166,
+        4212417
+      ],
+      "medianNs": 4232499.5
+    },
+    {
+      "name": "recursive",
+      "source": "java",
+      "target": "c",
+      "outputs": {
+        "CMakeLists.txt": "299f80a85749ebf7ad1cd760cf3cb642a0da836a87b4cadcb6fa92f5633a4caa",
+        "src/app/mathbox.c": "d405bdb1e5c0fa93096332aad62989dbb11b929a4b9cfacae441ec1dbe9a24eb",
+        "src/app/mathbox.h": "f4aeaa38522f5fb43caca2aef68056c9a145988e06bcc0973c90ccb82782a2ac",
+        "src/cw_runtime/cw.h": "c7d4c44dec6d933f028658ff89c35680b5ca3ee64ed9baf15cde4b4f87637903"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        36368042,
+        36364292,
+        36029125,
+        36385250,
+        36686375,
+        36183291,
+        36452417,
+        36078666
+      ],
+      "medianNs": 36366167.0
+    },
+    {
+      "name": "loop",
+      "source": "python",
+      "target": "c",
+      "outputs": {
+        "CMakeLists.txt": "299f80a85749ebf7ad1cd760cf3cb642a0da836a87b4cadcb6fa92f5633a4caa",
+        "src/app/mathbox.c": "7e1da09e931d8cf956067d922a718570c687cb827118f5bdc1fe429480480e5a",
+        "src/app/mathbox.h": "8de9bf69c40346063c493cbc839838ca0be8d7cbb923e650d1b8dcd4a7c5b7fb",
+        "src/cw_runtime/cw.h": "c7d4c44dec6d933f028658ff89c35680b5ca3ee64ed9baf15cde4b4f87637903"
+      },
+      "calls": 131072,
+      "trialsNs": [
+        4450667,
+        4529583,
+        4421875,
+        4571625,
+        4350541,
+        4525542,
+        4586041,
+        4395291
+      ],
+      "medianNs": 4488104.5
+    }
+  ]
+}
