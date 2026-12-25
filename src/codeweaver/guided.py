@@ -124,7 +124,7 @@ class Program:
         if len(self.sites) > 64:
             raise CodeWeaverError("guided probes support at most 64 sites")
 
-    def trace(self, row, fault=None):
+    def trace(self, row, fault=None, *, taken=None):
         if len(row) != len(self.names):
             raise CodeWeaverError("case arity does not match function")
         env = dict(zip(self.names, row, strict=True))
@@ -189,7 +189,10 @@ class Program:
                         break
                 return result
             if isinstance(n, ast.IfExp):
-                return expr(n.body if expr(n.test) else n.orelse)
+                decision = expr(n.test)
+                if decision and taken is not None:
+                    taken.add((n.lineno, n.col_offset))
+                return expr(n.body if decision else n.orelse)
             raise Undefined
 
         def block(stmts):
@@ -203,7 +206,10 @@ class Program:
                 elif isinstance(n, ast.AugAssign):
                     env[n.target.id] = binary(n, expr(n.target), expr(n.value))
                 elif isinstance(n, ast.If):
-                    value = block(n.body if expr(n.test) else n.orelse)
+                    decision = expr(n.test)
+                    if decision and taken is not None:
+                        taken.add((n.lineno, n.col_offset))
+                    value = block(n.body if decision else n.orelse)
                     if value is not None:
                         return value
                 elif isinstance(n, ast.For | ast.While):
@@ -296,6 +302,54 @@ class Program:
                 break
             pool[(v,) * n] = None
         return [list(r) for r in pool]
+
+
+def guards_first(program, seeds, budget, observe=None, predict=None, *, candidates=None):
+    """Greedily cover complete true arms. Partial short-circuit matches earn no credit."""
+
+    def trace(row):
+        taken = set()
+        program.trace(row, taken=taken)
+        return {f"guard:{line:08d}:{col:05d}" for line, col in taken}
+
+    covered = set()
+    for row in seeds:
+        try:
+            covered.update(trace(row))
+        except Undefined as exc:
+            raise CodeWeaverError("seed outside bounded guided domain") from exc
+    pool = program.candidates() if candidates is None else candidates
+    choices = []
+    excluded = 0
+    seen = {tuple(row) for row in seeds}
+    for row in pool:
+        if tuple(row) in seen:
+            continue
+        seen.add(tuple(row))
+        try:
+            labels = trace(row) - covered
+        except Undefined:
+            excluded += 1
+            continue
+        choices.append((row, labels))
+    if not choices and not seeds:
+        raise CodeWeaverError("no bounded guided candidates")
+    # Source order gives deterministic tie breaking across independent arms.
+    choices.sort(key=lambda pair: min(pair[1], default="~"))
+    rows = [r for r, _ in choices]
+    effects = [e for _, e in choices]
+    chosen, report = adaptive._plan(
+        rows, effects, min(budget, 256 - len(seeds)), seeds, predict, observe
+    )
+    reached = covered.union(*(effects[i] for i in chosen))
+    return {
+        "strategy": "guardsFirst",
+        "added": [rows[i] for i in chosen],
+        "adaptive": report,
+        "distinguished": sorted(reached),
+        "uncovered": sorted(set().union(*effects) - reached),
+        "excludedOutOfDomain": excluded,
+    }
 
 
 def explore(program, seeds, budget, observe=None, predict=None):

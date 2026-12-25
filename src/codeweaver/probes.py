@@ -336,9 +336,12 @@ def verify(
     fault_model: Path | None = None,
     guided_budget: int | None = None,
     around_budget: int | None = None,
+    guards_first: bool = False,
     online: bool = False,
     minimize: int | None = None,
 ) -> dict:
+    if guards_first and guided_budget is None:
+        raise CodeWeaverError("use --guards-first with --guided")
     if around_budget is not None and (
         type(around_budget) is not int
         or not 1 <= around_budget <= 255
@@ -479,7 +482,7 @@ def verify(
         analysis = analyse_project(root, source_language=data["source"])
         if guided_budget is not None:
             from codeweaver.fault_models import predictor
-            from codeweaver.guided import Program, explore
+            from codeweaver import guided
 
             if (
                 data["source"] != "python"
@@ -488,7 +491,7 @@ def verify(
                 or analysis.diagnostics.has_errors
             ):
                 raise CodeWeaverError("guided probes require a single Python library")
-            program = Program(
+            program = guided.Program(
                 (analysis.root / analysis.modules[0].path).read_text(encoding="utf-8"),
                 function,
                 data["target"],
@@ -498,7 +501,8 @@ def verify(
                 if fault_model
                 else None
             )
-            selection = explore(program, seeds, guided_budget, observe if online else None, predict)
+            select = guided.guards_first if guards_first else guided.explore
+            selection = select(program, seeds, guided_budget, observe if online else None, predict)
         else:
             selection = generate(
                 analysis,

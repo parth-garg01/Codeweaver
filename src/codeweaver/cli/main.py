@@ -161,6 +161,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="plan 1–64 bounded Python integer probes including branches and loops",
     )
     verify.add_argument(
+        "--guards-first",
+        action="store_true",
+        help="with --guided, prioritize taking distinct conditional arms over arithmetic effects",
+    )
+    verify.add_argument(
         "--online",
         action="store_true",
         help="use observed responses to choose each next guided input",
@@ -484,6 +489,7 @@ def _cmd_verify(args: argparse.Namespace) -> int:
             adaptive_budget=args.adaptive,
             guided_budget=args.guided,
             around_budget=args.around,
+            guards_first=args.guards_first,
             online=args.online,
             minimize=args.minimize,
             fault_model=args.fault_model,
