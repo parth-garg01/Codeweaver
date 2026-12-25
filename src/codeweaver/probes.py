@@ -481,8 +481,8 @@ def verify(
             check_cases(function, cases)
         analysis = analyse_project(root, source_language=data["source"])
         if guided_budget is not None:
-            from codeweaver.fault_models import predictor
             from codeweaver import guided
+            from codeweaver.fault_models import predictor
 
             if (
                 data["source"] != "python"
