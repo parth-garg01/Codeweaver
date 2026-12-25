@@ -3,7 +3,7 @@
 #set page(paper:"a4",margin:(top:23mm,bottom:23mm,x:23mm),
  header:context {
    set text(size:9pt,font:"Libertinus Sans",fill:teal,weight:600,tracking:0.55pt)
-   [CODEWEAVER    /    SOFTWARE TESTING #h(1fr) RESEARCH DRAFT    ·    24 DEC 2026]
+   [CODEWEAVER    /    SOFTWARE TESTING #h(1fr) RESEARCH DRAFT    ·    25 DEC 2026]
    v(3pt)
    line(length:100%,stroke:.45pt+teal)
  },
@@ -34,7 +34,7 @@
 #v(2pt)
 #text(font:"Libertinus Sans",size:11pt,fill:teal)[An empirical study of fault detection and replay in CodeWeaver]
 = Abstract
-A translated program can compile and still return the wrong answer. Which inputs expose such changes within four calls? On 1,000 generated expressions, following arithmetic effects to the return detected 11,814 of 12,651 detectable modeled faults. Local scoring detected 9,369. Fixed inputs did better on unmodeled operator replacements. Adaptive selection preserved greedy coverage and reached the modeled optimum on 975 of 1,000 further expressions. We reproduced 154 wrong translations from an external archive. On 104 held-out problems, online feedback found disagreements on 95 by four calls and input diversity found 98. In a separate experiment with 160 injected branch faults, path-aware selection found 119 and a specialized constraint solver found all 160. Only seven of 76 whole-file routes across 15 repositories passed validation after compatibility changes. The benefits of effect modeling depend on the fault family, input pool and available analysis time.
+A translated program can compile and still return the wrong answer. Which inputs expose such changes within four calls? On 1,000 generated expressions, following arithmetic effects to the return detected 11,814 of 12,651 detectable modeled faults. Local scoring detected 9,369. Fixed inputs did better on unmodeled operator replacements. Adaptive selection preserved greedy coverage and reached the modeled optimum on 975 of 1,000 further expressions. We reproduced 277 wrong translations from an external archive. On the last 123, neighborhood testing found disagreements on 111 problems versus 108 for diversity, an inconclusive difference. On 200 injected interval faults, prioritizing distinct guards and solving constraints with Z3 each found 179, compared with 152 for our earlier ranker. Across 15 repositories, 17 of 76 isolated file routes passed validation. In a separate dependency-aware study, four targets matched 1,692 calls to 21 date-fns functions. The benefits of test selection depend on the fault family, input pool and source information available.
 
 #text(size:10pt)[*Keywords*  translation validation, mutation testing, test selection, floating point, differential testing]
 = 1. Introduction
@@ -395,6 +395,28 @@ We revised Unicode whitespace and lowercase handling, translated a restricted fo
 
 On the original whole files, seven of 48 routes passed validation, four with warnings. Two were incomplete and 39 failed. Both gains came from one repository. Giving each repository equal weight, the mean improvement was 2.08 points (95% bootstrap interval 0.00 to 6.25, eight repositories). Seven more files from Pillow, NetworkX, date-fns, Commons Lang, libpng, curl and GLFW yielded 27 failures and one incomplete route. These results measure isolated file support. They provide no evidence of successful project migrations.
 #pagebreak()
+== 12.8 Whole programs and local dependencies
+We repeated all 76 routes after extending the C and C++ readers to numeric programs with a main function. We also repaired C++ name collisions, doctest literal positions and TypeScript entry-point checks. Passes rose from seven to 17, including 14 with warnings. The ten gains were confined to three files from TheAlgorithms. No prior pass was lost. Three routes remained incomplete and 56 failed. We executed all four translations of each of the three programs. Exit success and output agreed on the bisection self-test, the probability example and the palindrome checks. These are regression results on known failures.
+
+Separately, we supplied the shared constants module to 21 date-fns conversion files at revision a9739fb3. This included the previously isolated milliseconds conversion. We checked 171 literal expectations from upstream tests and 252 extra signed inputs against the original TypeScript. All 423 results per target matched bitwise on C, C++, Java and Python. These related functions share a narrow grammar. The experiment covers selected exports and excludes the rest of the package.
+
+== 12.9 A third, disjoint block of wrong answers
+We locked the remaining 153 eligible problems under Section 12.4’s rules. Nineteen failed compilation, seven failed execution and four disagreed with the archive. On the 123 confirmed problems we alternated the closest remaining perturbation to the known input with one maximizing minimum distance to the anchor and selected rows. We scaled coordinates by their ranges. We excluded the witness and charged 254 unsuccessful pairs as misses. In 80 problems every variation disagreed.
+
+#tab((1fr,48pt,48pt,48pt,48pt,48pt),
+[Order],[1],[2],[4],[8],[16],
+[Neighborhood],[100],[107],[*111*],[112],[112],
+[Closest first],[100],[108],[110],[112],[112],
+[FSCS-ART],[100],[104],[109],[112],[112],
+[Input diversity],[100],[102],[108],[111],[112],
+[Online feedback],[100],[103],[107],[110],[112])
+#cap("Table 16")[Problems with a disagreement. At four calls the uniform expectation was 107.38. Neighborhood selection beat diversity on four problems and lost on one. The paired gain was 2.44 points (95% interval −0.81 to 6.50, exact #emph[p] = 0.375). Only the first two methods used the witness as an explicit anchor.]
+
+== 12.10 Prioritizing complete guards
+After Table 14 we gave credit for entering a conditional body. The revised order found all 160 development faults. We then generated 40 signed cases per guard count from two to six, varying slopes, offsets, comparison order and fault position. Each suite had four calls. The new order and Z3 both detected the same 179 of 200 injected faults. The previous ranker detected 152 using the same generated pools as our new method, a paired gain of 13.5 points (95% interval 6.0 to 20.5, Holm-adjusted #emph[p] = 0.00092). The new order lost on 15 cases and won on 42. Both it and Z3 favor earlier guards in this template.
+
+Over all 2,048 signed inputs, the four-call diversity and shuffle controls found seven and nine faults. Median planning times were 3.14 ms for guard coverage, 4.04 ms for Z3 and 59.11 ms for the previous ranker. These single-host timings exclude target execution. The new objective gives up the earlier guarantee for arithmetic effects.
+#pagebreak()
 = 13. Interpretation and threats to validity
 == 13.1 What the experiment isolates
 The key distinction is where an input earns credit. A local selector may spend a call on a fault whose effect disappears before the return. The guided selector asks whether any difference survives. Keeping the budget and candidate pool fixed makes this difference measurable. The operator results show a cost of specializing the objective. If defects outside the model are plausible, retaining some general-purpose tests merits direct evaluation.
@@ -415,7 +437,7 @@ Only three logical programs entered the replay study. Only one polynomial entere
 A developer may use risk labels to select review sites, then inspect a failing input before deciding whether a translation is acceptable. A clean record supports repeating the observed tests. It leaves general equivalence, race freedom and memory safety unresolved. Tuning costs can exceed any benefit on short-lived workloads.
 #pagebreak()
 = 14. Conclusion
-Following arithmetic effects to the return found 2,445 more modeled faults than local selection. Adaptive selection preserved greedy coverage and improved on fixed inputs for three new structural changes. Online feedback gave no clear four-call benefit on the additional 104 archived failures. On rare, explicit branch boundaries, a specialized solver was strongest. We recommend reporting the available source information, the cost of analysis and the number of calls together.
+Following arithmetic effects to the return found 2,445 more modeled faults than local selection. Adaptive selection preserved greedy coverage and improved on fixed inputs for three new structural changes. On disjoint affine intervals, prioritizing complete conditions matched a specialized Z3 baseline. The external comparisons gave little evidence of a general advantage over input diversity. Developers should distinguish discovery around a known failure from testing a new program without a witness.
 
 == Reproduction and data availability
 The study ran on one Apple M5 under macOS with CPython 3.13.18, Apple Clang 21, OpenJDK 21, Node 26.13.0 and TypeScript 5.9.3. The private package contains the plans, generators, protocols, source manifests, measurements and audit tests. The follow-ups extend an internal plan without external preregistration. Third-party programs are retrieved from pinned sources. Release awaits author review.
@@ -424,7 +446,7 @@ The study ran on one Apple M5 under macOS with CPython 3.13.18, Apple Clang 21, 
 OpenAI Codex assisted with implementation, experimental design, running analyses and drafting the manuscript. Human authors must review the data, interpretation, citations and disclosure before submission. Author details, contributions, funding and competing interests remain unconfirmed.
 
 == Limits on interpretation
-The external sample was deliberately enriched for wrong answers. Neither those 154 problems nor the four historical fixes support estimates of defect prevalence. Within each group, programs can share algorithms or failure mechanisms. Our parity split can also change the distribution between training and testing. Future evaluations should include independently labeled faults and a second host running native x86-64 code.
+The external sample was deliberately enriched for wrong answers. Neither those 277 problems nor the four historical fixes support estimates of defect prevalence. Within each group, programs can share algorithms or failure mechanisms. Our parity split can also change the distribution between training and testing. Future evaluations should include independently labeled faults and a second host running native x86-64 code.
 #pagebreak()
 = References
 #set text(size:10.5pt)

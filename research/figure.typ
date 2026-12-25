@@ -3,7 +3,7 @@
 #let blue = rgb("#39739f")
 #let gold = rgb("#a65b20")
 #let title = "Coverage-preserving test selection for translated programs"
-#let summary = [On 1,000 generated programs, following arithmetic effects to the return exposed 93.4% of detectable modeled faults in up to four calls. Local selection exposed 74.1%. Fixed inputs did better on unmodeled operators. In a separate test of 104 faulty translations, online feedback found disagreements on 95 problems by four calls and input diversity found 98.]
+#let summary = [Following arithmetic effects to the return exposed 93.4% of detectable modeled faults versus 74.1% for local selection. Fixed inputs did better on unmodeled operators. On 200 injected interval faults, prioritizing complete guards and Z3 each detected 179 within four calls. On 123 faulty translations, neighborhood testing found 111 disagreements by problem versus 108 for diversity. The difference was inconclusive.]
 #let panel() = {
   let data = json("results/probes.json")
   let total = data.reachable.slice(0,4).sum()
