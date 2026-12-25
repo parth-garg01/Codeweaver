@@ -218,6 +218,22 @@ starts with a mismatch at 2,147,483,647. The reducer reached 100,000,000
 in 32 attempts. Below that threshold the example always returns one.
 Above it, TypeScript can round away the unit added to the square.
 
+### Prioritize distinct guards or regression inputs
+
+Use `--guided 4 --guards-first` to prioritize taking different conditional
+arms. Only a complete true condition earns a label. This changes the
+coverage objective to branch arms and gives up arithmetic effect coverage.
+It is useful for exploring narrow intervals with a small test budget.
+A source with no eligible conditions falls back to input diversity.
+
+To look for nearby regressions, put a known failing argument list first
+in a cases file, followed by candidate rows of the same arity. Use
+`--around 4 --cases cases.json` with an explicit integer function. This
+separate mode alternates points near the witness with points far from
+those already selected. Each coordinate is scaled by its range. The witness
+and duplicates are excluded. The reported indices are zero-based. Omit
+`--allow-tests` to preview either order without running code.
+
 ## Adaptive arithmetic probes
 
 Add `--adaptive 4` to `verify --generate` to explore up to four new rows.

@@ -6,6 +6,19 @@ The paper asks whether selecting inputs by their effect on a return value
 improves fault detection under a four-call cap. The measurements are local and
 the draft is private. No manuscript or repository release has been submitted.
 
+## Applicability and specialist comparison
+
+The [next protocol](APPLICABILITY.md) fixes the additional sample and
+comparisons. [Replication instructions](REPLICATION.md#applicability-and-comparators)
+cover the following outcomes.
+
+| Study | Observed outcome |
+| --- | --- |
+| [Whole files](results/oss-drivers.json) and [additional repositories](results/oss-drivers-additional.json) | 17 of the same 76 routes passed validation, including 14 with warnings. [Three complete programs](results/driver-execution.json) matched on 12 entry-point executions. |
+| [Dependency-aware conversions](results/conversions.json) | 21 date-fns functions, 171 upstream assertions and 252 extra cases per target. Four targets matched all 1,692 calls. |
+| [External regression probes](results/around.json) | 123 more reproduced failures. At four calls the new ordering detected 111 disagreements by problem versus 108 for diversity. The difference was inconclusive. |
+| [Signed intervals](results/guard-trials.json) | Guard-first and Z3 each detected 179 of 200 injected faults by four calls. The earlier effect and path ranker detected 152. |
+
 ## Branch and external follow-up
 
 The [protocol](EXTENSION.md) and [replication guide](REPLICATION.md) cover

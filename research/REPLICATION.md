@@ -132,3 +132,52 @@ Scoring rejects missing entries and returns raw agreement, Cohen's kappa
 and contested IDs. Kappa is null when expected agreement is one. Preserve
 the initial forms and document adjudication separately. No human votes
 have been recorded. For native replication see [architecture.md](architecture.md).
+
+## Applicability and comparators
+
+Use the same Python environment and upstream isolation precautions as above.
+The [local plan](APPLICABILITY.md) describes the comparison. The previous
+results remain available. To check the new saved data without executing
+upstream code, run
+
+```sh
+export PYTHONPATH=src:.
+python3.13 -m unittest tests.unit.test_applicability
+python3.13 -m research.around | cmp research/results/around.json -
+```
+
+Use a fresh temporary folder and the archive cache described above.
+The remaining block excludes all 160 prior candidates, including exclusions.
+The fresh generated panel uses five guard counts with 40 programs each.
+The solver reads conditions from the source AST. The two CodeWeaver methods
+share the generated pool restricted to the signed domain. The diversity and
+shuffle controls use the complete signed interval. Planning excludes target
+execution. Expect timing variation and different satisfying models from Z3.
+
+```sh
+python3.13 -m research.external.expand "$work/archive" --remaining | cmp research/external/remaining.json -
+python3.13 -m research.external.expand "$work/archive" --remaining --record "$work/remaining.json"
+uv run --no-project --python python3.13 --with-requirements research/requirements-branches.txt python -m research.guard_trials "$work/guards.json"
+```
+
+Set CHECKOUT to the parent of the local upstream repositories. The [original](oss/files.json),
+[additional](oss/additional.json) and [conversion](oss/conversions.json)
+manifests pin each file. In particular use the date-fns checkout at a9739fb3.
+The following commands compile and run trusted source and generated code.
+Use Node with native TypeScript support and import.meta.main.
+
+```sh
+python3.13 -m research.oss "$work/original.json" --checkout "$CHECKOUT"
+python3.13 -m research.oss "$work/additional.json" --additional --checkout "$CHECKOUT"
+python3.13 -m research.oss.drivers "$CHECKOUT" > "$work/driver-execution.json"
+python3.13 -m research.oss.conversions "$CHECKOUT" "$work/conversions.json"
+```
+
+The entry-point runner compares process success and console text for three
+programs. The conversion runner extracts all literal numeric expectations
+from the 21 upstream test files and checks them against Node before scoring
+the four translations. It compares binary64 bits, including signed zero,
+and stores the source bits and target digests. It does not run the package's
+full Vitest suite. The extra cases include both signed zeros, positive and
+negative values of 0.5, 1, 1000.5, 2^53 and 10^100. Preserve exclusions
+when reusing the data. The earlier blinded review forms cover 154 cases.

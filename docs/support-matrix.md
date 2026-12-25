@@ -60,6 +60,30 @@ numeric types and division are unsupported. Use
 [typed verification](semantic-migration.md#check-binary64-results-in-all-20-directions)
 to check rounding and signed zeros on concrete inputs.
 
+## Numeric entry points
+
+A restricted C/C++ driver can include standard math, assertion, console and
+stream headers, literal numeric macros, double functions, integer counters,
+division by a nonzero literal, comparisons, loops, assertions, a static void
+helper and a final no-argument main returning zero. Use bounded arithmetic
+and keep counters in range. Check target output formatting and build-time
+assertion settings. Generated TypeScript entry points use ES modules with
+`import.meta.main`. The tested host was Node 26.13.0.
+
+For TypeScript, repeat `--ts-entry` with a project-relative path for each
+entry to translate. An entry contains one local named import and one
+exported function over a number. The dependency must be a declaration-only
+constant module. The imported value must be a decimal literal. The reader
+supports a single arithmetic operation on the parameter and literal, an
+optional temporary, Math.trunc and optional normalization of signed zero.
+Other exports are excluded. The manifest fingerprints the input tree and
+records each selected entry and its constant dependency.
+
+```sh
+codeweaver migrate units --from typescript --to c,cpp,java,python --out converted \
+  --ts-entry daysToWeeks/index.ts --ts-entry hoursToSeconds/index.ts
+```
+
 ## Python input
 
 For Python input, an unsupported construct produces a
