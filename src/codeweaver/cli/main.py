@@ -149,6 +149,23 @@ def build_parser() -> argparse.ArgumentParser:
         help="with --generate, explore up to N new arithmetic inputs (1–16) while retaining greedy coverage",
     )
     verify.add_argument(
+        "--guided",
+        type=int,
+        metavar="N",
+        help="plan 1–64 bounded Python integer probes including branches and loops",
+    )
+    verify.add_argument(
+        "--online",
+        action="store_true",
+        help="use observed responses to choose each next guided input",
+    )
+    verify.add_argument(
+        "--minimize",
+        type=int,
+        metavar="N",
+        help="spend up to N additional paired calls reducing an integer mismatch",
+    )
+    verify.add_argument(
         "--fault-model",
         type=Path,
         metavar="FILE",
@@ -459,6 +476,9 @@ def _cmd_verify(args: argparse.Namespace) -> int:
             cases,
             generate_cases=args.generate,
             adaptive_budget=args.adaptive,
+            guided_budget=args.guided,
+            online=args.online,
+            minimize=args.minimize,
             fault_model=args.fault_model,
             repair_to=args.repair_to,
             incremental=args.incremental,

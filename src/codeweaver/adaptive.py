@@ -38,12 +38,27 @@ def _features(row: list) -> set[tuple]:
     return features
 
 
+def response_score(row, history):
+    """Seek the first observed failure or the gap between different responses."""
+    if not history:
+        return 0
+    nearest = {}
+    for previous, (source, target) in history:
+        distance = sum(abs(x - y) for x, y in zip(previous, row, strict=True))
+        if source != target:
+            return 1 / (1 + distance)
+        nearest[source] = min(distance, nearest.get(source, distance))
+    distances = sorted(nearest.values())
+    return -distances[1] if len(distances) > 1 else distances[0]
+
+
 def _plan(
     rows: list[list],
     effects: list[set[str]],
     budget: int,
     seeds: list[list],
     predict: Predictor | None,
+    observe: Callable | None = None,
 ) -> tuple[list[int], dict]:
     if len(rows) != len(effects) or type(budget) is not int or budget < 0:
         raise ValueError("expected one effect set per row and a nonnegative budget")
@@ -69,6 +84,7 @@ def _plan(
     reserved = set(reference)
     observed: set[str] = set()
     steps = []
+    history: list = []
     for position in range(k):
         if position < len(reference):
             reserved.remove(reference[position])
@@ -76,10 +92,11 @@ def _plan(
         secured = observed.union(*(effects[i] for i in reserved))
         required = covered - secured
 
-        def preference(i: int, secured: set[str] = secured) -> tuple[int, int, int]:
+        def preference(i: int, secured: set[str] = secured) -> tuple:
             return (
                 len(learned[i] - tested),
                 len(effects[i] - secured),
+                response_score(rows[i], history) if observe else 0,
                 len(features[i] - explored),
             )
 
@@ -97,6 +114,8 @@ def _plan(
             }
         )
         chosen.append(pick)
+        if observe:
+            history.append((rows[pick], observe(rows[pick])))
         tested.update(learned[pick])
         explored.update(features[pick])
         observed.update(effects[pick])

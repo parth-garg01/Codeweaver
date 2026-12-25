@@ -183,6 +183,41 @@ The CLI returns success on a published repair and reports the original
 `behavior` and corrected `repair.behavior` separately. If the original
 already matches, no new tree is created.
 
+## Probe integer branches and loops
+
+For a trusted single-file Python library with a typed integer function,
+preview an input plan before executing code.
+
+```sh
+codeweaver verify arithmetic --out numbers --function score --guided 4
+codeweaver verify arithmetic --out numbers --function score --guided 4 --online --minimize 8 --allow-tests
+```
+
+The first command only plans probes. The second runs each new input and
+uses its results when breaking ties. Use deterministic functions without
+persistent state. Online verification launches fresh processes for each
+pair, can repeat compilation and cannot use the incremental cache.
+
+`--guided N` adds up to 64 inputs, with up to 256 rows including any
+`--cases` seeds. Use it separately from `--adaptive` and `--observe`.
+Supported expressions include integer addition, subtraction, multiplication,
+simple comparisons, boolean connectives and conditional expressions.
+Local assignments, nested branches, bounded while loops and for loops over
+range are supported. The interpreter caps each trace at 64 iterations per
+loop and 2,048 expression evaluations. A reported uncovered label refers
+only to the explored pool. Threshold estimates can miss feasible paths.
+
+`--minimize N` tries up to 128 additional reductions of the first integer
+mismatch. It moves signed coordinates toward zero and only keeps another
+observed mismatch. This heuristic can miss smaller inputs. Read the
+`minimization` field separately from the original recorded witness.
+Both online selection and minimization require `--allow-tests`.
+
+A [recorded TypeScript example](../research/results/guided-example.json)
+starts with a mismatch at 2,147,483,647. The reducer reached 100,000,000
+in 32 attempts. Below that threshold the example always returns one.
+Above it, TypeScript can round away the unit added to the square.
+
 ## Adaptive arithmetic probes
 
 Add `--adaptive 4` to `verify --generate` to explore up to four new rows.

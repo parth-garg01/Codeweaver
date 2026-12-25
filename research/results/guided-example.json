@@ -1,0 +1,106 @@
+{
+  "source": "def score(x: int) -> int:\n    if x >= 100000000:\n        return (x*x+1)-x*x\n    return 1\n",
+  "target": "typescript",
+  "flags": [
+    "--function",
+    "score",
+    "--guided",
+    "2",
+    "--online",
+    "--minimize",
+    "32",
+    "--allow-tests"
+  ],
+  "result": {
+    "integrity": "matched",
+    "behavior": "different",
+    "cases": 2,
+    "selection": {
+      "added": [
+        [
+          2147483647
+        ],
+        [
+          99999999
+        ]
+      ],
+      "adaptive": {
+        "budget": 2,
+        "candidates": 76,
+        "greedyLabels": [
+          "2:binary64",
+          "2:use-mul",
+          "2:use-sub",
+          "3:binary64",
+          "4:binary64",
+          "boundary:0:-1",
+          "branch:0:0",
+          "branch:0:1"
+        ],
+        "coveredCount": 8,
+        "optimumUpperBound": 9,
+        "steps": [
+          {
+            "required": [
+              "2:binary64",
+              "2:use-mul",
+              "2:use-sub",
+              "3:binary64",
+              "4:binary64",
+              "branch:0:1"
+            ],
+            "newRules": [],
+            "newFeatures": 2
+          },
+          {
+            "required": [
+              "boundary:0:-1",
+              "branch:0:0"
+            ],
+            "newRules": [],
+            "newFeatures": 1
+          }
+        ]
+      },
+      "distinguished": [
+        "2:binary64",
+        "2:use-mul",
+        "2:use-sub",
+        "3:binary64",
+        "4:binary64",
+        "boundary:0:-1",
+        "branch:0:0",
+        "branch:0:1"
+      ],
+      "uncovered": [
+        "boundary:0:0",
+        "boundary:0:1"
+      ],
+      "excludedOutOfDomain": 0
+    },
+    "minimization": {
+      "original": [
+        2147483647
+      ],
+      "reduced": [
+        100000000
+      ],
+      "attempts": 32,
+      "budget": 32,
+      "source": 1,
+      "target": 0
+    },
+    "counterexamples": [
+      {
+        "inputs": [
+          2147483647
+        ],
+        "source": 1,
+        "target": 0
+      }
+    ],
+    "mismatches": [
+      0
+    ]
+  }
+}

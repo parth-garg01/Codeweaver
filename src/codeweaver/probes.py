@@ -334,14 +334,37 @@ def verify(
     observe_types: bool = False,
     adaptive_budget: int | None = None,
     fault_model: Path | None = None,
+    guided_budget: int | None = None,
+    online: bool = False,
+    minimize: int | None = None,
 ) -> dict:
+    if guided_budget is not None and (
+        type(guided_budget) is not int
+        or not 1 <= guided_budget <= 64
+        or adaptive_budget is not None
+        or not function
+        or observe_types
+    ):
+        raise CodeWeaverError(
+            "use --guided 1–64 with an integer function, without --adaptive or --observe"
+        )
+    if online and (guided_budget is None or incremental):
+        raise CodeWeaverError("use --online with --guided and without a replay cache")
+    if minimize is not None and (
+        type(minimize) is not int or not 1 <= minimize <= 128 or observe_types or not function
+    ):
+        raise CodeWeaverError("use --minimize 1–128 with an explicit integer function")
+    if (online or minimize is not None) and not (policy.allow_tests and policy.allow_typecheck):
+        raise CodeWeaverError("online or minimized execution requires --allow-tests")
+    if guided_budget is not None:
+        generate_cases = True
     if fault_model is not None:
         fault_model = fault_model.expanduser()
         if fault_model.is_symlink() or any(
             fault_model.resolve().is_relative_to(tree.resolve()) for tree in (root, output)
         ):
             raise CodeWeaverError("keep a regular fault model file outside source and output trees")
-        if generate_cases and adaptive_budget is None:
+        if generate_cases and adaptive_budget is None and guided_budget is None:
             raise CodeWeaverError("use --adaptive to generate with a fault model")
         if not function or (not generate_cases and (cases is None or not policy.allow_tests)):
             raise CodeWeaverError(
@@ -395,7 +418,26 @@ def verify(
         )
     if data.get("numericDomain") == "binary64" and (function or cases or generate_cases):
         raise CodeWeaverError("use --observe with decimal inputs for binary64 functions")
+
+    def pair(rows):
+        left = sample(
+            root, data["inputs"], data["source"], function, rows, policy, generated=False
+        )["values"]
+        right = sample(
+            output, data["outputs"], data["target"], function, rows, policy, generated=True
+        )["values"]
+        return left, right
+
+    live: list[tuple[int, int]] = []
+
+    def observe(row):
+        left, right = pair([row])
+        live.append((left[0], right[0]))
+        return live[-1]
+
     selection = None
+    program = None
+    seeds = cases or []
     if generate_cases:
         from codeweaver.counterexamples import generate
         from codeweaver.pipeline import analyse_project
@@ -405,14 +447,37 @@ def verify(
         if cases is not None:
             check_cases(function, cases)
         analysis = analyse_project(root, source_language=data["source"])
-        selection = generate(
-            analysis,
-            function,
-            data["target"],
-            cases or [],
-            adaptive_budget=adaptive_budget,
-            fault_model=fault_model,
-        )
+        if guided_budget is not None:
+            from codeweaver.fault_models import predictor
+            from codeweaver.guided import Program, explore
+
+            if (
+                data["source"] != "python"
+                or len(analysis.modules) != 1
+                or analysis.parse_failures
+                or analysis.diagnostics.has_errors
+            ):
+                raise CodeWeaverError("guided probes require a single Python library")
+            program = Program(
+                (analysis.root / analysis.modules[0].path).read_text(encoding="utf-8"),
+                function,
+                data["target"],
+            )
+            predict = (
+                predictor(fault_model, "python", data["target"], "integer", len(program.names))
+                if fault_model
+                else None
+            )
+            selection = explore(program, seeds, guided_budget, observe if online else None, predict)
+        else:
+            selection = generate(
+                analysis,
+                function,
+                data["target"],
+                cases or [],
+                adaptive_budget=adaptive_budget,
+                fault_model=fault_model,
+            )
         cases = [*(cases or []), *selection["added"]]
         if not policy.allow_tests:
             return {
@@ -441,18 +506,41 @@ def verify(
         if not cases[0]:
             raise CodeWeaverError("fault models require at least one argument")
     reuse: dict = {}
-    if incremental is None:
-        expected = sample(
-            root, data["inputs"], data["source"], function, cases, policy, generated=False
-        )["values"]
-        actual = sample(
-            output, data["outputs"], data["target"], function, cases, policy, generated=True
-        )["values"]
+    expected: list[int]
+    actual: list[int]
+    if online:
+        expected, actual = [], []
+        if seeds:
+            expected, actual = pair(seeds)
+        expected.extend(a for a, _ in live)
+        actual.extend(b for _, b in live)
+    elif incremental is None:
+        expected, actual = pair(cases)
     else:
         expected, actual, reuse = _cached_pair(
             incremental, root, output, data, function, cases, policy
         )
-    witness = {
+    reduction = {}
+    if minimize is not None and expected != actual:
+        from codeweaver.guided import Undefined, shrink
+
+        first = next(i for i, (a, b) in enumerate(zip(expected, actual, strict=True)) if a != b)
+        smaller: dict = {"source": expected[first], "target": actual[first]}
+
+        def fails(row):
+            if program is not None:
+                try:
+                    program.trace(row)
+                except Undefined:
+                    return False
+            a, b = pair([row])
+            if a != b:
+                smaller.update(source=a[0], target=b[0])
+            return a != b
+
+        reduced = shrink(cases[first], fails, minimize)
+        reduction["minimization"] = {**reduced, **smaller}
+    witness: dict = {
         "function": function,
         "cases": cases,
         "sourceValues": expected,
@@ -477,6 +565,7 @@ def verify(
         "behavior": "matched" if expected == actual else "different",
         "cases": len(cases),
         **({"selection": selection} if selection else {}),
+        **reduction,
         **reuse,
         **_feedback(fault_model, data, "integer", witness),
         "counterexamples": [
