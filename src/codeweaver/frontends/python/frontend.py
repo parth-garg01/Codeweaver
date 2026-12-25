@@ -137,6 +137,12 @@ def _example_checks(tree: ast.Module, ctx: ConversionContext) -> None:
                     msg=None,
                 )
                 checks.append(ast.fix_missing_locations(ast.copy_location(check, guard.body[1])))
+                # Example offsets refer to the doctest snippet. Use an empty
+                # source span so emitters unparse literals from their AST.
+                for node in ast.walk(check):
+                    if isinstance(node, ast.Constant):
+                        node.lineno = node.end_lineno = guard.body[1].lineno
+                        node.col_offset = node.end_col_offset = 0
         except (ValueError, SyntaxError, TypeError, RecursionError):
             return
     if checks:

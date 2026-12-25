@@ -666,6 +666,10 @@ def _emit_main(module: IRModule, layout: CppLayout, ctx: CppContext) -> CodeWrit
     writer.line("return cw::run_main([] {")
     writer.indent()
     writer.line(f"using namespace ::{ctx.namespace};")
+    for function in module.functions:
+        name = safe_identifier(function.name)
+        if name == ctx.namespace.split("::")[0]:
+            writer.line(f"using ::{ctx.namespace}::{name};")
     writer.line("using namespace std::string_literals;")
     guard = next(statement for statement in module.body if is_main_guard(statement))
     fake = IRFunction("__main__", body=guard.then_body)  # type: ignore[attr-defined]

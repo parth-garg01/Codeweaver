@@ -16,6 +16,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from codeweaver.backends.common.analysis import is_main_guard
 from codeweaver.backends.typescript.context import EmitContext
 from codeweaver.backends.typescript.exceptions import (
     COLLAPSED_TO_ERROR,
@@ -160,7 +161,15 @@ def _return(node: IRReturn, writer: CodeWriter, ctx: EmitContext) -> None:
 
 
 def _if(node: IRIf, writer: CodeWriter, ctx: EmitContext) -> None:
-    test = emit_expression(node.test, ctx).text
+    if is_main_guard(node):
+        ctx.warn(
+            "CW0609",
+            "the entry point requires an ES module host supporting import.meta.main",
+            span=node.span,
+        )
+        test = "(import.meta as ImportMeta & { main?: boolean }).main"
+    else:
+        test = emit_expression(node.test, ctx).text
     writer.line(f"if ({test}) {{", node.span)
     writer.indent()
     emit_block(node.then_body, writer, ctx)
