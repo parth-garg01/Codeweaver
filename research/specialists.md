@@ -87,3 +87,14 @@ another modeled mask. Replacing a subset with its superset never decreases
 the union. If the superset was already selected, any unused row can fill
 the vacated slot. Enumerating combinations of up to four remaining maximal
 masks therefore suffices to check the optimal count.
+
+## Sensitivity to ties
+
+After scoring the solver, we enumerated attainable unions of exactly four
+distinct rows, retaining multiplicities for identical masks. For each
+modeled optimum we computed the minimum and maximum operator hits. On 323
+expressions that range was nonzero. Summing extrema yielded 4,515 to
+4,938, spanning both the solver's 4,803 and adaptive selection's 4,855.
+This diagnostic uses operator labels after selection. It cannot serve as
+a blind baseline. Recompute [the ranges](results/specialist-ties.json)
+with `PYTHONPATH=src:. python3.13 -m research.specialist_ties`.
