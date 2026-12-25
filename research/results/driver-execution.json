@@ -1,0 +1,71 @@
+[
+  {
+    "file": 0,
+    "source": "c",
+    "stdout": "All tests have successfully passed!\n",
+    "targets": {
+      "cpp": {
+        "status": "matched",
+        "stdout": "All tests have successfully passed!\n"
+      },
+      "java": {
+        "status": "matched",
+        "stdout": "All tests have successfully passed!\n"
+      },
+      "typescript": {
+        "status": "matched",
+        "stdout": "All tests have successfully passed!\n"
+      },
+      "python": {
+        "status": "matched",
+        "stdout": "All tests have successfully passed!\n"
+      }
+    }
+  },
+  {
+    "file": 2,
+    "source": "cpp",
+    "stdout": "independent P(A or B) = 0.625\ndependent P(A or B) = 0.725\n",
+    "targets": {
+      "c": {
+        "status": "matched",
+        "stdout": "independent P(A or B) = 0.625\ndependent P(A or B) = 0.725\n"
+      },
+      "java": {
+        "status": "matched",
+        "stdout": "independent P(A or B) = 0.625\ndependent P(A or B) = 0.725\n"
+      },
+      "typescript": {
+        "status": "matched",
+        "stdout": "independent P(A or B) = 0.625\ndependent P(A or B) = 0.725\n"
+      },
+      "python": {
+        "status": "matched",
+        "stdout": "independent P(A or B) = 0.625\ndependent P(A or B) = 0.725\n"
+      }
+    }
+  },
+  {
+    "file": 10,
+    "source": "python",
+    "stdout": "",
+    "targets": {
+      "c": {
+        "status": "matched",
+        "stdout": ""
+      },
+      "cpp": {
+        "status": "matched",
+        "stdout": ""
+      },
+      "java": {
+        "status": "matched",
+        "stdout": ""
+      },
+      "typescript": {
+        "status": "matched",
+        "stdout": ""
+      }
+    }
+  }
+]
