@@ -73,7 +73,7 @@ def eligible(py, java):
     return True
 
 
-def choose(root):
+def choose(root, *, remaining=False):
     files = dict(archive(root, False))
     ids = files["test.java-python.id"].splitlines()
     prior = {r["task"] for r in MANIFEST["items"]}
@@ -143,7 +143,8 @@ def choose(root):
         chosen.setdefault(item["task"], item)
     if len(chosen) < 110:
         raise ValueError(f"only {len(chosen)} eligible problems")
-    return list(chosen.values())[:110]
+    ordered = list(chosen.values())
+    return ordered[110:] if remaining else ordered[:110]
 
 
 def lock(pairs):
@@ -174,14 +175,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cache", type=Path)
     parser.add_argument("--record", type=Path)
+    parser.add_argument("--remaining", action="store_true", help="use the disjoint follow-up panel")
     args = parser.parse_args()
-    pairs = choose(args.cache)
+    pairs = choose(args.cache, remaining=args.remaining)
+    manifest = LOCK.with_name("remaining.json") if args.remaining else LOCK
     identities = lock(pairs)
     if not args.record:
         print(json.dumps(identities, indent=2))
         return
     if (
-        identities != json.loads(LOCK.read_bytes())
+        identities != json.loads(manifest.read_bytes())
         or args.record.exists()
         or platform.system() != "Darwin"
     ):
