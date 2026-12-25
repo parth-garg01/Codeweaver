@@ -149,6 +149,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="with --generate, explore up to N new arithmetic inputs (1–16) while retaining greedy coverage",
     )
     verify.add_argument(
+        "--around",
+        type=int,
+        metavar="N",
+        help="prioritize N distinct cases around the first row, excluding that witness",
+    )
+    verify.add_argument(
         "--guided",
         type=int,
         metavar="N",
@@ -477,6 +483,7 @@ def _cmd_verify(args: argparse.Namespace) -> int:
             generate_cases=args.generate,
             adaptive_budget=args.adaptive,
             guided_budget=args.guided,
+            around_budget=args.around,
             online=args.online,
             minimize=args.minimize,
             fault_model=args.fault_model,

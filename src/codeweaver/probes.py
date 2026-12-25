@@ -335,9 +335,22 @@ def verify(
     adaptive_budget: int | None = None,
     fault_model: Path | None = None,
     guided_budget: int | None = None,
+    around_budget: int | None = None,
     online: bool = False,
     minimize: int | None = None,
 ) -> dict:
+    if around_budget is not None and (
+        type(around_budget) is not int
+        or not 1 <= around_budget <= 255
+        or not function
+        or not cases
+        or generate_cases
+        or guided_budget is not None
+        or observe_types
+    ):
+        raise CodeWeaverError(
+            "use --around 1–255 with an integer function and a witness followed by cases"
+        )
     if guided_budget is not None and (
         type(guided_budget) is not int
         or not 1 <= guided_budget <= 64
@@ -438,6 +451,23 @@ def verify(
     selection = None
     program = None
     seeds = cases or []
+    if around_budget is not None:
+        from codeweaver.adaptive import around
+
+        assert function and cases
+        check_cases(function, cases)
+        order = around(cases[1:], cases[0], around_budget)
+        if not order:
+            raise CodeWeaverError("supply at least one input distinct from the witness")
+        selection = {"anchor": cases[0], "caseIndices": [i + 1 for i in order]}
+        cases = [cases[i + 1] for i in order]
+        if not policy.allow_tests:
+            return {
+                "integrity": "matched",
+                "behavior": "unverified",
+                "inputs": cases,
+                "selection": selection,
+            }
     if generate_cases:
         from codeweaver.counterexamples import generate
         from codeweaver.pipeline import analyse_project

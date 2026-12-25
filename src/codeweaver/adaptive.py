@@ -135,6 +135,36 @@ def rank(rows: list[list], effects: list[set[str]], budget: int) -> list[int]:
     return _plan(rows, effects, budget, [], None)[0]
 
 
+def around(rows: list[list[int]], witness: list[int], budget: int) -> list[int]:
+    """Alternate nearest perturbations with farthest-point sampling, excluding the witness."""
+    if type(budget) is not int or budget < 0 or any(len(r) != len(witness) for r in rows):
+        raise ValueError("expected a nonnegative budget and equal arity")
+    scales = [max(1, max(c) - min(c)) for c in zip(witness, *rows, strict=True)]
+
+    def distance(a, b):
+        return sum(((x - y) / scale) ** 2 for x, y, scale in zip(a, b, scales, strict=True))
+
+    chosen: list[int] = []
+    seen = {tuple(witness)}
+    nearest: dict[int, float] = {}
+    for i, row in enumerate(rows):
+        if tuple(row) not in seen:
+            seen.add(tuple(row))
+            nearest[i] = distance(witness, row)
+    origin = nearest.copy()
+    while nearest and len(chosen) < budget:
+        index = (
+            min(nearest, key=origin.__getitem__)
+            if len(chosen) % 2 == 0
+            else max(nearest, key=nearest.__getitem__)
+        )
+        chosen.append(index)
+        del nearest[index]
+        for i in nearest:
+            nearest[i] = min(nearest[i], distance(rows[index], rows[i]))
+    return chosen
+
+
 def select(
     candidates: list[tuple[list, set[str]]],
     covered: set[str],
