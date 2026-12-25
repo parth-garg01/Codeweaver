@@ -23,6 +23,7 @@ from typing import Any
 from codeweaver.backends.c.context import RUNTIME_HEADER, SOURCE_ROOT, CLayout
 from codeweaver.backends.c.module import generate_module_files
 from codeweaver.backends.common.files import GeneratedFile
+from codeweaver.backends.common.unicode_text import text_helpers
 from codeweaver.diagnostics import DiagnosticBag
 from codeweaver.graph.project_index import ProjectIndex
 from codeweaver.ir.declarations import IRModule
@@ -36,6 +37,7 @@ def runtime_header() -> str:
         resources.files("codeweaver.backends.c")
         .joinpath("runtime/cw.h")
         .read_text(encoding="utf-8")
+        .replace("/* CW_UTF8 */", text_helpers())
     )
 
 

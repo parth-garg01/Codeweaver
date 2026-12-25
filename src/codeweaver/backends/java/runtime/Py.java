@@ -809,7 +809,7 @@ public final class Py {
 
     public static List<String> split(String text) {
         List<String> out = new ArrayList<>();
-        for (String part : text.strip().split("\\s+")) if (!part.isEmpty()) out.add(part);
+        for (String part : text.split("[\\p{IsWhite_Space}\\x1c-\\x1f]+")) if (!part.isEmpty()) out.add(part);
         return out;
     }
 

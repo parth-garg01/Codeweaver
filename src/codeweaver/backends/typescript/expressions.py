@@ -294,6 +294,39 @@ def _call(node: IRCall, ctx: EmitContext) -> Emitted:
         super_args = ", ".join(emit_expression(item, ctx).text for item in node.args)
         return Emitted(f"super({super_args})", _MEMBER)
     arguments = [emit_expression(argument, ctx).text for argument in node.args]
+    if isinstance(node.callee, IRAttribute) and not (
+        node.keywords or node.star_args or node.star_keywords
+    ):
+        receiver = node.callee.target
+        method = node.callee.name
+        if receiver.value_type.name == "str" or (
+            isinstance(receiver, IRLiteral) and isinstance(receiver.value, str)
+        ):
+            if method == "split" and not arguments:
+                text = emit_expression(receiver, ctx).at_least(_MEMBER)
+                return Emitted(
+                    rf"({text}.match(/[^\p{{White_Space}}\x1c-\x1f]+/gu) ?? [])", _MEMBER
+                )
+            if method == "join" and len(arguments) == 1 and isinstance(receiver, IRLiteral):
+                sep = emit_expression(receiver, ctx).text
+                return Emitted(f"globalThis.Array.from({arguments[0]}).join({sep})", _MEMBER)
+        if (
+            method == "lower"
+            and not arguments
+            and (
+                receiver.value_type.name == "str"
+                or (
+                    isinstance(receiver, IRCall)
+                    and isinstance(receiver.callee, IRAttribute)
+                    and receiver.callee.name == "join"
+                    and isinstance(receiver.callee.target, IRLiteral)
+                    and isinstance(receiver.callee.target.value, str)
+                )
+            )
+        ):
+            return Emitted(
+                f"{emit_expression(receiver, ctx).at_least(_MEMBER)}.toLowerCase()", _MEMBER
+            )
     if (
         isinstance(node.callee, IRAttribute)
         and node.callee.name == "append"

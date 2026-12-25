@@ -234,10 +234,12 @@ static inline cw_str cw_str_upper(cw_str text) {
   return out;
 }
 
+/* CW_UTF8 */
 static inline cw_str cw_str_lower(cw_str text) {
-  size_t length = strlen(text);
-  char* out = (char*)cw_alloc(length + 1);
-  for (size_t i = 0; i <= length; ++i) out[i] = (char)(text[i] >= 'A' && text[i] <= 'Z' ? text[i] + 32 : text[i]);
+  char* out = (char*)cw_alloc(2 * strlen(text) + 1);
+  char* end = out;
+  while (*text) end = cw_lower_one(&text, end);
+  *end = 0;
   return out;
 }
 
@@ -887,10 +889,11 @@ static inline cw_list_str* cw_str_split(cw_str text, cw_str separator) {
   if (separator == NULL) {
     const char* at = text;
     while (*at) {
-      while (*at && cw_is_space(*at)) ++at;
+      unsigned width;
+      while ((width = cw_space_width(at)) != 0) at += width;
       if (!*at) break;
       const char* start = at;
-      while (*at && !cw_is_space(*at)) ++at;
+      while (*at && !cw_space_width(at)) ++at;
       cw_list_str_append(out, cw_strdup_n(start, (size_t)(at - start)));
     }
     return out;

@@ -17,6 +17,7 @@ from importlib import resources
 from typing import Any
 
 from codeweaver.backends.common.files import GeneratedFile
+from codeweaver.backends.common.unicode_text import text_helpers
 from codeweaver.backends.cpp.bindings import version_bindings
 from codeweaver.backends.cpp.context import RUNTIME_HEADER, SOURCE_ROOT, CppLayout
 from codeweaver.backends.cpp.module import generate_module_files
@@ -33,6 +34,7 @@ def runtime_header() -> str:
         resources.files("codeweaver.backends.cpp")
         .joinpath("runtime/runtime.hpp")
         .read_text(encoding="utf-8")
+        .replace("/* CW_UTF8 */", text_helpers())
     )
 
 

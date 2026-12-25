@@ -1322,9 +1322,14 @@ inline std::string upper(std::string text) {
   for (char& c : text) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
   return text;
 }
+/* CW_UTF8 */
 inline std::string lower(std::string text) {
-  for (char& c : text) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-  return text;
+  std::string out(text.size() * 2, '\0');
+  const char* src = text.data();
+  char* end = out.data();
+  while (src < text.data() + text.size()) end = cw_lower_one(&src, end);
+  out.resize(end - out.data());
+  return out;
 }
 inline std::string strip(const std::string& text, const std::string& chars = " \t\n\r\v\f") {
   std::size_t start = text.find_first_not_of(chars);
@@ -1381,10 +1386,10 @@ inline std::vector<std::string> split(const std::string& text) {
   std::vector<std::string> out;
   std::size_t i = 0;
   while (i < text.size()) {
-    while (i < text.size() && std::isspace(static_cast<unsigned char>(text[i]))) ++i;
+    while (unsigned width = cw_space_width(text.c_str() + i)) i += width;
     if (i >= text.size()) break;
     std::size_t start = i;
-    while (i < text.size() && !std::isspace(static_cast<unsigned char>(text[i]))) ++i;
+    while (i < text.size() && !cw_space_width(text.c_str() + i)) ++i;
     out.push_back(text.substr(start, i - start));
   }
   return out;
