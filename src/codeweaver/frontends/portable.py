@@ -25,6 +25,7 @@ EXTENSIONS = {
 }
 _TOKEN = re.compile(
     r"\s+|//[^\n]*|/\*.*?\*/|[a-zA-Z_][a-zA-Z_0-9]*|[0-9]+(?:\.[0-9]+)?|"
+    r'"(?:[^"\\\r\n]|\\.)*"|&&|\|\||::|<<|'
     r"===|!==|==|!=|<=|>=|\+\+|--|\+=|-=|\*=|.",
     re.S,
 )
@@ -312,12 +313,22 @@ class PortableFrontend:
     known_limitations: tuple[str, ...] = (
         "Use one numeric domain per file. Built-in readers accept double functions or "
         "TypeScript with // codeweaver: binary64 on the first line. Otherwise use signed "
-        "32-bit integers. No division, imports or entry points.",
+        "32-bit integers. Standard-header numeric C/C++ drivers support a restricted main and literal divisors.",
     )
 
     def parse_module(self, source: str, path: str) -> ParseResult:
         wrap = self.language == "java" or self.wrap32
-        parser = _Parser(
+        parser_class: type[_Parser] = _Parser
+        if (
+            self.language in ("c", "cpp")
+            and not self.grammar
+            and self.tokens is None
+            and re.search(r"(?m)^\s*#\s*include\b", source)
+        ):
+            from codeweaver.frontends.native_driver import NativeDriver
+
+            parser_class = NativeDriver
+        parser = parser_class(
             source,
             self.grammar or self.language,
             self.tokens,
@@ -329,6 +340,12 @@ class PortableFrontend:
                 raise ValueError("line splicing is unsupported")
             normalized = parser.parse()
             result = parse_source(normalized, path)
+            if parser_class is not _Parser:
+                result.diagnostics.warning(
+                    "CW0422",
+                    "bounded numeric driver. Check counter ranges, assert settings and target output formatting",
+                    stage=f"frontend/{self.language}",
+                )
         except (ValueError, RecursionError) as exc:
             offset = parser.current.start() if parser.current else len(source)
             diagnostics = DiagnosticBag()
